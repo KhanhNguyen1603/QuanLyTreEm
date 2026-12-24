@@ -1,7 +1,7 @@
 """Khay OGK trên máy bé. Phiên 1: DỮ LIỆU GIẢ, không khóa máy, không chặn gì.
 
     python -m agent.khay                       biểu tượng khay và menu
-    python -m agent.khay --xem con_gio         mở thẳng một cửa sổ để xem
+    python -m agent.khay --xem ghep_doi        mở thẳng một cửa sổ để xem
     python -m agent.khay --xem con_gio --kieu khoa --con 2
 """
 
@@ -17,9 +17,16 @@ import customtkinter as ctk
 from agent.khay import noi_dung as nd
 from agent.khay import ve
 from agent.khay.bieu_tuong import BieuTuong
-from agent.khay.cua_so import CUA_SO
+from agent.khay.cua_so import ConGio
+from agent.khay.cua_so_be import BaoChan, BiChan, CanhBao, DemNguoc, GhiNhan, KhoiDong, XinGio
+from agent.khay.ghep_doi import GhepDoi
 from agent.khay.nguon_gia import KIEU, NguonGia
 
+CUA_SO = {  # tên việc: (cửa sổ, tham số)
+    "con_gio": (ConGio, {}), "xin_gio": (XinGio, {}), "bao_chan": (BaoChan, {}), "ghi_nhan": (GhiNhan, {}),
+    "khoi_dong": (KhoiDong, {}), "bi_chan": (BiChan, {}), "dem_nguoc": (DemNguoc, {}), "ghep_doi": (GhepDoi, {}),
+    **{f"canh_bao_{p}": (CanhBao, {"phut": p}) for p in (10, 5, 1)},
+}
 WEB = ("127.0.0.1", 8000)
 CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
 
@@ -32,14 +39,17 @@ class UngDung:
         self.goc = ctk.CTk()
         self.goc.withdraw()
 
-    def mo(self, ten):
+    def mo(self, ten, **kem):
         cu = self.dang_mo.get(ten)
+        if cu and cu.winfo_exists() and kem:  # ví dụ báo chặn một thứ khác: mở lại từ đầu
+            cu.destroy()
         if cu and cu.winfo_exists():
             cu.deiconify()
             cu.lift()
             cu.focus_force()
         else:
-            self.dang_mo[ten] = CUA_SO[ten](self)
+            lop, san = CUA_SO[ten]
+            self.dang_mo[ten] = lop(self, **{**san, **kem})
 
     def mo_web(self):
         """Mở web của bé. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
@@ -58,6 +68,7 @@ class UngDung:
             viec = self.viec.get()
             if viec == "khay_da_hien":
                 self.khay_hien = True
+                self.mo("khoi_dong")
             elif viec in ("khay_hong", "thoat"):
                 self.dung(1 if viec == "khay_hong" else 0)
                 return
@@ -70,6 +81,13 @@ class UngDung:
     def _doi_chu_khay(self):
         self.khay.doi_chu(nd.chu_khay(self.nguon.tinh_trang()))
         self.goc.after(5000, self._doi_chu_khay)
+
+    def _doi_dong_het(self):
+        """Chế độ xem thử: đóng cửa sổ cuối cùng thì thoát."""
+        if any(c.winfo_exists() for c in self.dang_mo.values()):
+            self.goc.after(300, self._doi_dong_het)
+        else:
+            self.goc.quit()
 
     def _kiem_khay(self):
         if not self.khay_hien:
@@ -86,7 +104,7 @@ class UngDung:
         self.ma_thoat = 0
         if xem:
             self.mo(xem)
-            self.dang_mo[xem].bind("<Destroy>", lambda e: e.widget is self.dang_mo[xem] and self.goc.quit())
+            self._doi_dong_het()
         else:
             self.khay = BieuTuong(self.viec.put, nd.chu_khay(self.nguon.tinh_trang()), ban_thu=self.nguon.la_gia)
             self.khay.bat()

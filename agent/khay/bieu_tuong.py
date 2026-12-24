@@ -13,6 +13,9 @@ MUC = [  # (việc, chữ). Mục đầu cũng là việc của bấm trái.
     ("ghi_nhan", "Ứng dụng này ghi nhận gì về em"),
 ]
 
+XEM_THU = [("khoi_dong", "Thông báo khởi động"), ("bi_chan", "Bị chặn"), ("canh_bao_10", "Còn 10 phút"), ("canh_bao_5", "Còn 5 phút"),
+           ("canh_bao_1", "Còn 1 phút"), ("dem_nguoc", "Đếm ngược 60 giây"), ("ghep_doi", "Ghép đôi (cho ba mẹ)")]
+
 
 class BieuTuong:
     def __init__(self, gui, chu, ban_thu=False):
@@ -20,9 +23,12 @@ class BieuTuong:
             return lambda icon, muc_bam: gui(viec)
 
         muc = []
-        for m in MUC + ([None, ("thoat", "Thoát (chỉ có ở bản thử)")] if ban_thu else []):
+        for m in MUC + ([None] if ban_thu else []):
             muc.append(pystray.Menu.SEPARATOR if m is None else
                        pystray.MenuItem(m[1], khi_bam(m[0]), default=m[0] == "mo_web"))
+        if ban_thu:  # những cửa sổ tự hiện thì ở bản giả phải bấm mới thấy
+            muc.append(pystray.MenuItem("Bản thử: xem cửa sổ tự hiện", pystray.Menu(*(pystray.MenuItem(chu, khi_bam(v)) for v, chu in XEM_THU))))
+            muc.append(pystray.MenuItem("Bản thử: thoát", khi_bam("thoat")))
         self.gui = gui
         self.icon = pystray.Icon("OGK", Image.open(ve.GOC / "hinh" / "ogk.png").resize((64, 64), Image.LANCZOS), chu, pystray.Menu(*muc))
 

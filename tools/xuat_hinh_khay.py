@@ -48,6 +48,18 @@ def lich():
     return f'<rect x="16" y="22" width="68" height="62" rx="11" fill="#fff" {n}/><path d="M16 42V33A11 11 0 0 1 27 22H73A11 11 0 0 1 84 33V42Z" fill="#ff8d78" {n}/><path d="M34 14V28M66 14V28" {n}/><path d="M35 62l10 10 20-19" fill="none" stroke="#22b573" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
 
 
+def dau(dung):
+    net = "M30 52l14 14 27-30" if dung else "M34 34L66 66M66 34L34 66"
+    return (f'<circle cx="50" cy="50" r="44" fill="{"#37d08a" if dung else "#ff8d78"}"/>'
+            f'<path d="{net}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def o_danh_dau(chon):
+    nen, vien = ("#37d08a", "#14a866") if chon else ("#ffffff", "#7f9db3")
+    net = '<path d="M28 52l15 15 29-32" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>' if chon else ""
+    return f'<rect x="6" y="6" width="88" height="88" rx="24" fill="{nen}" stroke="{vien}" stroke-width="7"/>{net}'
+
+
 def ra_png(svg, ten, rong):
     subprocess.run(["rsvg-convert", "-w", str(rong * GAP), "-o", RA / "hinh" / f"{ten}.png", svg], check=True)
 
@@ -82,7 +94,12 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tam:
         ve.RA = Path(tam)
         for ten, khung, noi_dung, rong in (("nen", "0 0 400 680", nen_khay(), 400), ("dong-ho-cat", "0 0 100 100", dong_ho_cat(), 32),
-                                           ("may-tinh", "0 0 100 100", may_tinh(), 32), ("lich", "0 0 100 100", lich(), 32)):
+                                           ("may-tinh", "0 0 100 100", may_tinh(), 32), ("lich", "0 0 100 100", lich(), 32),
+                                           ("co", "0 0 100 100", dau(True), 26), ("khong", "0 0 100 100", dau(False), 26),
+                                           *((f"{t}-chon", "0 0 100 100", o_danh_dau(d), 32) for t, d in (("da", True), ("chua", False))),
+                                           ("ho-cuoi", "8 12 184 178", ve.dau_ho("cuoi", True), 100),
+                                           ("gau-cuoi", "8 12 184 178", ve.dau_gau("cuoi", True), 100),
+                                           *((f"nhom-{t}", "0 0 100 100", h, 76) for t, h in ve.hinh_nhom().items())):
             ve.ghi(ten, khung, noi_dung)
             ra_png(Path(tam) / f"{ten}.svg", ten, rong)
     subprocess.run(["rsvg-convert", "-w", "256", "-o", RA / "hinh" / "ogk.png", WEB / "ogk.svg"], check=True)

@@ -60,3 +60,37 @@ def chu_khay(t):
     """Dòng chữ hiện khi rê chuột lên biểu tượng khay."""
     dau = {"khoa": "đang khóa", "ngoai_lich": "giờ nghỉ máy", "het_gio": "hết giờ hôm nay"}.get(t["trang_thai"], f"còn {chu_phut(t['con_lai'])}")  # cùng số với web
     return f"OGK: {t['ten']} {dau}" + ("" if t["co_mang"] else " (mất mạng)")
+
+
+# ---------- xin thêm giờ, báo chặn nhầm ----------
+SO_PHUT = (15, 30, 45, 60)
+LY_DO = ["Em chưa xong bài", "Em đang làm dở", "Em muốn xem nốt"]  # giống trang web của bé
+KHAC = "Lý do khác"
+
+
+def da_gui(ket_qua, ten_ph):
+    """(câu chính, câu phụ) sau khi bấm gửi. Mất mạng thì không được nói là đã gửi (G4)."""
+    if ket_qua == "luu":
+        return "Đã lưu, sẽ gửi khi có mạng", f"{ten_ph} chưa nhận được. Có mạng là OGK gửi ngay."
+    return f"Đã gửi cho {ten_ph}", "Có câu trả lời thì OGK báo em."
+
+
+# ---------- cảnh báo ----------
+def canh_bao(phut, vi_lich):
+    chinh = "Còn 1 phút thôi!" if phut == 1 else f"Còn {phut} phút nữa"
+    vi = "Sắp tới giờ nghỉ máy." if vi_lich else "Sắp hết giờ hôm nay."
+    return chinh, f"{vi} " + ("Em lưu bài ngay nhé." if phut <= 5 else "Em làm nốt nhé.")
+
+
+# ---------- ghi nhận gì về em (NT1, NT2): viết cho học sinh cấp 1 ----------
+CO_GHI = ["Tên ứng dụng và em dùng bao lâu", "Tên trang web, không ghi em xem gì", "Thứ bị chặn và lần em xin thêm giờ",
+          "Lúc nào em dùng, lúc nào máy khóa"]
+KHONG_GHI = ["Đọc tin nhắn hay bài của em", "Chụp màn hình, ghi phím em gõ", "Gửi cho công ty nào khác"]
+
+# ---------- ghép đôi ----------
+CHU_MA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # giống bảng chữ của server
+
+
+def sach_ma(chu):
+    """Chỉ giữ chữ và số có trong mã, để dán cả dấu gạch hay khoảng trắng cũng được."""
+    return "".join(k for k in chu.upper() if k in CHU_MA)[:8]

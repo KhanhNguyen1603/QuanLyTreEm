@@ -7,9 +7,14 @@ import copy
 from datetime import timedelta
 
 from server import tinh
-from server.kho_gia import KhoGia
+from server.kho_gia import DuLieuSai, KhoGia
 
+MA_THU, MA_HET_HAN = "ABCD2345", "CCCC2222"  # mã ghép đôi để bấm thử ở bản giả
 KIEU = ["binh_thuong", "sap_het", "het_gio", "khoa", "ngoai_lich", "mat_mang"]  # để xem thử từng tình huống
+
+
+class Loi(Exception):
+    """Lỗi viết sẵn bằng lời để hiện lên cửa sổ."""
 
 
 class NguonGia:
@@ -42,3 +47,42 @@ class NguonGia:
                 "da_dung": s["da_dung"], "tong": s["tong"], "con_lai": s["con_lai"], "cong_them": s["cong_them"],
                 "trang_thai": s["trang_thai"], "bay_gio": kho.nay, "moc_lich": tinh.moc_doi_lich(luat, kho.nay),
                 "khung": khung, "co_mang": self.kieu != "mat_mang"}
+
+    def bi_chan(self):
+        """Thứ bị chặn trong 7 ngày và hiện vẫn bị chặn: [{ten, ly_do, nhom, da_bao}]."""
+        nhom = {a["name"]: a["category"] for a in self.kho.luat(self.child_id)["apps"]}
+        return [{**b, "nhom": nhom.get(b["ten"], "chua_phan_loai"), "la_web": b["ten"] not in nhom}
+                for b in self.kho.bi_chan_cua_be(self.child_id, 7) if b["ly_do"]]
+
+    def dang_xin(self):
+        """Yêu cầu xin giờ còn chờ ba mẹ trả lời: (số phút, lúc gửi) hoặc None."""
+        for y in self.kho.yeu_cau_cua_be(self.child_id):
+            if y["kind"] == "more_time" and y["status"] == "pending":
+                return y["minutes"], tinh.chu_ngay(y["created_at"], self.kho.nay)
+        return None
+
+    def gui_yeu_cau(self, loai, phut=None, ten="", ly_do=""):
+        """Trả "gui" nếu ba mẹ nhận được, "luu" nếu đang mất mạng. Nhập thiếu thì báo Loi."""
+        try:
+            self.kho.gui_yeu_cau(self.child_id, loai, phut, ten, ly_do.strip())
+        except DuLieuSai as loi:
+            raise Loi(str(loi)) from None
+        return "luu" if self.kieu == "mat_mang" else "gui"
+
+    # ---------- ghép đôi ----------
+    def kiem_ma(self, ma):
+        """Tên con ứng với mã ghép đôi, hoặc Loi nói rõ sai, hết hạn hay mất mạng."""
+        if self.kieu == "mat_mang":
+            raise Loi("Không tới được server. Bạn kiểm tra mạng rồi thử lại.")
+        if ma == MA_HET_HAN:
+            raise Loi("Mã này đã hết hạn. Bạn tạo mã mới trên web.")
+        if ma != MA_THU:
+            raise Loi("Mã chưa đúng. Bạn xem lại trên web, mục Con và máy.")
+        con = next(c for c in self.kho.d["children"] if c["id"] == self.child_id)
+        return con["name"], con["avatar"]
+
+    def tai_khoan_windows(self):
+        return [("Be", False), ("Khach", False), ("BaMe", True)]  # (tên, có phải quản trị không)
+
+    def ghep(self, ma, tai_khoan):
+        self.kiem_ma(ma)
