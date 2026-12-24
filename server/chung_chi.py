@@ -75,9 +75,10 @@ def _con_han(chung_chi, so_ngay=7):
     return chung_chi.not_valid_after_utc > datetime.now(timezone.utc) + timedelta(days=so_ngay)
 
 
-def chuan_bi(thu_muc, dia_chi=None):
+def chuan_bi(thu_muc, dia_chi=None, them_ip=()):
     """Trả (tệp chứng chỉ, tệp khóa, tệp CA). Tạo mới khi chưa có, sắp hết hạn, hoặc IP của máy đã đổi."""
     ten, ip = dia_chi or dia_chi_may()
+    ip = sorted({*ip, *them_ip})
     tep_ca, khoa_ca = thu_muc / "ogk-ca.crt", thu_muc / "ogk-ca.key"
     tep, khoa = thu_muc / "server.crt", thu_muc / "server.key"
 

@@ -14,9 +14,12 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import and_, delete, func, insert, or_, select, update
 
+from agent.tinh_toan import luat_gio
+from agent.tinh_toan.ten_mien import BoLoc
 from server import bang as b
 from server import co_so, mac_dinh, mat_ma, tinh
 from server.chung import DuLieuSai, KhongCo, sach_email, sach_ma, sach_ten_mien, tao_ma
+from server.kho_thiet_bi import KhoThietBi
 
 HAN_PHIEN = timedelta(hours=12)
 SAI_TOI_DA, KHOA_TAM = 5, timedelta(minutes=15)
@@ -40,13 +43,14 @@ def _iso(luc):
     return luc.astimezone(tinh.GIO_VN).isoformat(timespec="seconds")
 
 
-class Kho:
+class Kho(KhoThietBi):
     def __init__(self, tep, dong_ho=None):
         self.engine = co_so.mo(tep)
         self._doc_engine = self.engine.execution_options(ghi=False)
         self.dong_ho = dong_ho or (lambda: datetime.now(tinh.GIO_VN))
         self._luong = threading.local()
-        self.ve_khay = {}  # vé vào web từ khay: dấu vân -> (tài khoản, hết hạn). Cách xin vé sẽ chốt ở Q5
+        self.khi_doi = None  # có .bao(child_id): gọi sau khi lưu xong, để máy của con cập nhật ngay
+        self.ve_khay = {}  # vé vào web từ khay: dấu vân -> (tài khoản, hết hạn), xem Q5
 
     @property
     def nay(self):
@@ -60,12 +64,19 @@ class Kho:
         if dang_co is not None:
             yield dang_co
             return
+        self._luong.doi = set()
         with engine.begin() as conn:
             self._luong.conn = conn
             try:
                 yield conn
             finally:
                 self._luong.conn = None
+        for child_id in self._luong.doi if self.khi_doi else ():
+            self.khi_doi.bao(child_id)
+
+    def _bao_may(self, child_id):
+        """Hẹn báo cho máy của con khi giao dịch này lưu xong. Báo sớm hơn thì máy hỏi lại sẽ thấy số cũ."""
+        self._luong.doi.add(child_id)
 
     def doc(self):
         return self._mo(self._doc_engine)
@@ -298,6 +309,8 @@ class Kho:
 
     def _thu_hoi(self, c, dieu_kien):
         """Máy bị gỡ thì xóa tên, chỉ giữ id và dấu vân bí mật để từ chối nếu nó còn gọi về."""
+        for child_id in c.scalars(select(b.devices.c.child_id).where(dieu_kien, b.devices.c.revoked_at.is_(None))).all():
+            self._bao_may(child_id)
         c.execute(update(b.devices).where(dieu_kien, b.devices.c.revoked_at.is_(None)).values(
             revoked_at=_iso(self.nay), name="", windows_user="", locked_by_parent=False))
 
@@ -328,20 +341,22 @@ class Kho:
         return (tinh.giay_cua_ngay(ev, child_id, ngay, "app_stop") + (giu.used_sec if giu else 0),
                 tinh.giay_cua_ngay(ev, child_id, ngay, "override_granted") + (giu.granted_sec if giu else 0))
 
+    def _cong_hom_nay(self, c, child_id, nay):
+        """[(lúc cộng, số phút)] của hôm nay. Phần giữ lại sau khi xóa dữ liệu thì chỉ còn tổng, tính từ 0 giờ."""
+        ngay = nay.date()
+        ds = [(datetime.fromisoformat(e["ts"]), e["duration_sec"] // 60) for e in self._su_kien(c, child_id, ngay) if e["type"] == "override_granted"]
+        giu = c.scalar(select(b.kept_usage.c.granted_sec).where(b.kept_usage.c.child_id == child_id, b.kept_usage.c.day == ngay.isoformat()))
+        return ([(datetime.combine(ngay, datetime.min.time(), tinh.GIO_VN), giu // 60)] if giu else []) + ds
+
     def tinh_hinh(self, parent_id, child_id):
-        """Mọi thứ trang Tổng quan cần cho một con."""
+        """Mọi thứ trang Tổng quan cần cho một con. Cách tính giờ dùng chung với máy của bé, để hai bên không nói khác nhau."""
         with self.doc() as c:
             nay, con, luat = self.nay, self.mot_con(parent_id, child_id), self.luat(child_id)
-            dung, cong = (giay // 60 for giay in self._giay_hom_nay(c, child_id, nay))
+            dung, _ = self._giay_hom_nay(c, child_id, nay)
             may = [{**m, "online": nay - datetime.fromisoformat(m["last_seen"]) < timedelta(minutes=3)}
                    for m in self.may_cua_con(child_id)]
-            tong = tinh.han_muc(luat, nay.date()) + cong
-            khoa = any(m["locked_by_parent"] for m in may)
-            trong_lich = tinh.duoc_dung_theo_lich(luat, nay)
-            trang_thai = ("khoa" if khoa else "ngoai_lich" if not trong_lich
-                          else "het_gio" if dung >= tong else "mo")
-            return {"con": con, "may": may, "da_dung": dung, "tong": tong, "cong_them": cong, "con_lai": max(0, tong - dung),
-                    "trang_thai": trang_thai, "trong_lich": trong_lich, "moc_lich": tinh.moc_doi_lich(luat, nay),
+            t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
+            return {"con": con, "may": may, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
                     "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 
     def bao_cao(self, parent_id, child_id, ngay=None):
@@ -365,19 +380,19 @@ class Kho:
                 "ten_mien": tinh.dem(ev, child_id, tu, den, {"domain_query"}), "so_yeu_cau": so_yeu_cau}
 
     # --- nhật ký kiểm toán ---
-    def _nhat_ky(self, c, actor_id, child_id, muc, cu, moi, ip, device_id=None):
-        c.execute(insert(b.audit).values(ts=_iso(self.nay), actor_id=actor_id, device_id=device_id, ip=ip, child_id=child_id,
+    def _nhat_ky(self, c, actor_id, child_id, muc, cu, moi, ip, device_id=None, luc=None):
+        c.execute(insert(b.audit).values(ts=luc or _iso(self.nay), actor_id=actor_id, device_id=device_id, ip=ip, child_id=child_id,
                                          field=muc, old=cu, new=moi))
 
-    def ghi_tu_may(self, device_id, muc, cu, moi, ip):
-        """Q9: máy của bé báo chỉnh đồng hồ (clock), tắt khay (tray), gỡ cài đặt (uninstall). Phiên 5 nối vào giao thức."""
+    def ghi_tu_may(self, device_id, muc, cu, moi, ip, luc=None):
+        """Q9: máy của bé báo chỉnh đồng hồ (clock), tắt khay (tray), gỡ cài đặt (uninstall). `luc` là lúc xảy ra, có thể trước khi có mạng."""
         if muc not in ("clock", "tray", "uninstall"):
             raise DuLieuSai("Loại ghi nhận không đúng.")
         with self.ghi() as c:
             child_id = c.scalar(select(b.devices.c.child_id).where(b.devices.c.id == device_id, b.devices.c.revoked_at.is_(None)))
             if not child_id:
                 raise KhongCo
-            self._nhat_ky(c, None, child_id, muc, cu, moi, ip, device_id)
+            self._nhat_ky(c, None, child_id, muc, cu, moi, ip, device_id, luc)
 
     def nhat_ky(self, parent_id, child_id=None, trang=None):
         t = b.audit.c
@@ -412,6 +427,7 @@ class Kho:
         t = b.policies
         c.execute(update(t).where(t.c.child_id == child_id).values(version=t.c.version + 1, **cot))
         self._nhat_ky(c, parent_id, child_id, muc, cu, moi, ip)
+        self._bao_may(child_id)
 
     def _luat_cua_con(self, parent_id, child_id):
         self.mot_con(parent_id, child_id)
@@ -497,6 +513,7 @@ class Kho:
                 raise DuLieuSai("Con chưa có máy nào được ghép nên chưa cộng giờ được.")
             self._them_su_kien(c, child_id, may[0]["id"], "override_granted", "", phut * 60)
             self._nhat_ky(c, parent_id, child_id, "command", "", f"cộng {phut} phút", ip)
+            self._bao_may(child_id)
 
     def _them_su_kien(self, c, child_id, device_id, loai, subject, giay):
         c.execute(insert(b.events).values(
@@ -509,6 +526,7 @@ class Kho:
             c.execute(update(b.devices).where(b.devices.c.child_id == child_id, b.devices.c.revoked_at.is_(None))
                       .values(locked_by_parent=khoa))
             self._nhat_ky(c, parent_id, child_id, "command", "", "khóa ngay" if khoa else "mở khóa", ip)
+            self._bao_may(child_id)
 
     # --- yêu cầu ---
     def yeu_cau(self, parent_id, dang_cho=None, trang=None):
@@ -543,10 +561,23 @@ class Kho:
             tu = nay - timedelta(days=so_ngay - 1)
             ev = self._su_kien(c, child_id, tu)
             da_bao = {y["subject"] for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"}
-        return [{"ten": ten, "luot": luot, "ly_do": tinh.ly_do_chan(luat, ten), "da_bao": ten in da_bao}
+        return [{"ten": ten, "luot": luot, "ly_do": self._ly_do_chan(luat, ten), "da_bao": ten in da_bao}
                 for ten, luot in tinh.dem(ev, child_id, tu, nay, {"blocked_app", "blocked_domain"}, toi_da=20)]
 
-    def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do):
+    def _luat_chan_rieng(self, luat, ten):
+        """Các tên miền con của `ten` đang bị chặn riêng. Sự kiện chỉ ghi tên cấp hai nên phải tìm ngược lại (NT2)."""
+        return [d["domain"] for d in luat["domains"] if d["action"] == "block" and (d["domain"] == ten or d["domain"].endswith("." + ten))]
+
+    def _ly_do_chan(self, luat, ten):
+        """Vì sao đang bị chặn, theo đúng cách máy của bé quyết định: cả luật riêng lẫn nhóm. Không còn bị chặn thì None."""
+        if any(a["name"] == ten for a in luat["apps"]):
+            return tinh.ly_do_chan(luat, ten)
+        rieng = self._luat_chan_rieng(luat, ten)
+        return "ba mẹ chặn riêng trang này" if rieng == [ten] else BoLoc(luat, self.luon_mo()).hoi(ten)["ly_do"] or (
+            f"ba mẹ chặn riêng {', '.join(rieng)}" if rieng else None)
+
+    def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do, device_id=None):
+        """`device_id` có khi bé gửi từ khay; gửi từ web thì không biết máy nào nên lấy máy đầu tiên."""
         with self.ghi() as c:
             may = self.may_cua_con(child_id)
             cho = [y for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"]
@@ -567,11 +598,12 @@ class Kho:
                 raise KhongCo
             if not ly_do:
                 raise DuLieuSai("Em nói lý do để ba mẹ hiểu nhé.")
-            may_id = may[0]["id"] if may else None
+            may_id = device_id or (may[0]["id"] if may else None)
             c.execute(insert(b.requests).values(child_id=child_id, device_id=may_id, kind=loai, minutes=phut, subject=ten,
                                                 reason=ly_do[:200], created_at=_iso(self.nay), status="pending", reply=""))
             if may:
                 self._them_su_kien(c, child_id, may_id, "unlock_request", ten, 0)
+            self._bao_may(child_id)
 
     def tra_loi(self, parent_id, id_, dong_y, phut, loi_nhan, ip):
         """Trả lời một yêu cầu. Đã trả lời rồi thì trả False, để bấm hai lần không cộng giờ hai lần."""
@@ -586,14 +618,19 @@ class Kho:
             if dong_y and y.kind == "more_time":
                 self.cong_gio(parent_id, y.child_id, phut, ip)
             elif dong_y:
-                app = next((a for a in self.luat(y.child_id)["apps"] if a["name"] == y.subject), None)
+                luat = self.luat(y.child_id)
+                app = next((a for a in luat["apps"] if a["name"] == y.subject), None)
                 if app:
                     self.dat_ung_dung(parent_id, y.child_id, app["sha256"], True, ip)
-                else:
-                    self.dat_ten_mien(parent_id, y.child_id, y.subject, True, ip)
+                else:  # mở đúng những tên đang bị chặn, rồi mở cả tên chính nếu nhóm của nó bị chặn
+                    for ten in self._luat_chan_rieng(luat, y.subject):
+                        self.dat_ten_mien(parent_id, y.child_id, ten, True, ip)
+                    if self._ly_do_chan(self.luat(y.child_id), y.subject) or not self._luat_chan_rieng(luat, y.subject):
+                        self.dat_ten_mien(parent_id, y.child_id, y.subject, True, ip)
             c.execute(update(b.requests).where(t.id == id_).values(
                 status="approved" if dong_y else "denied", granted_minutes=phut if dong_y and y.kind == "more_time" else None,
                 reply=loi_nhan.strip()[:200], answered_at=_iso(self.nay), answered_by=parent_id))
+            self._bao_may(y.child_id)
             return True
 
     # --- vé vào web từ khay ---
@@ -644,7 +681,7 @@ class Kho:
             "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "audit": b.audit.c.ts < moc,
             "admin_log": b.admin_log.c.ts < moc, "sessions": b.sessions.c.expires_at <= _iso(nay),
             "enrollments": b.enrollments.c.expires_at <= _iso(nay), "kept_usage": b.kept_usage.c.day < nay.date().isoformat(),
-            "login_attempts": b.login_attempts.c.last_at < _iso(nay - timedelta(days=1)),
+            "batches": b.batches.c.at < moc, "login_attempts": b.login_attempts.c.last_at < _iso(nay - timedelta(days=1)),
         }
         with self.ghi() as c:
             return {ten: c.execute(delete(b.meta.tables[ten]).where(dk)).rowcount for ten, dk in viec.items()}

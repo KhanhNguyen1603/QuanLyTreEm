@@ -1,5 +1,7 @@
 """Máy Windows giả, cùng tên hàm với MayWindows. Dùng cho test và cho agent giả lập: KHÔNG khóa máy, không đụng DNS."""
 
+import base64
+import hashlib
 from datetime import datetime, timedelta
 
 from server.tinh import GIO_VN
@@ -53,6 +55,19 @@ class MayGia:
 
     def ung_dung(self, pid):
         return self.app
+
+    @staticmethod
+    def cat_kin(chu):
+        """Chỉ viết lại cho khác, KHÔNG mã hóa. Bản thật dùng DPAPI của Windows."""
+        return base64.b64encode(chu.encode()).decode()
+
+    @staticmethod
+    def mo_kin(kin):
+        return base64.b64decode(kin).decode()
+
+    @staticmethod
+    def van_tay():
+        return hashlib.sha256(b"may gia").hexdigest()
 
     def xoa_dem_dns(self):
         self.da_lam.append("xoa_dem_dns")

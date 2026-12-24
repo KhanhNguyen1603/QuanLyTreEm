@@ -75,6 +75,15 @@ def da_gui(ket_qua, ten_ph):
     return f"Đã gửi cho {ten_ph}", "Có câu trả lời thì OGK báo em."
 
 
+def tra_loi(y, ten_ph):
+    """(câu chính, câu phụ) khi ba mẹ trả lời. Lời nhắn của ba mẹ được đưa nguyên văn."""
+    if y["loai"] == "more_time":
+        chinh = f"Em được thêm {y['phut']} phút!" if y["dong_y"] else f"{ten_ph} chưa thêm giờ được"
+    else:
+        chinh = f"{ten_ph} đã mở {y['ten']}" if y["dong_y"] else f"{ten_ph} vẫn chặn {y['ten']}"
+    return chinh, f"{ten_ph}: {y['loi_nhan']}" if y["loi_nhan"] else f"{ten_ph} đã đọc lý do của em."
+
+
 # ---------- cảnh báo ----------
 def canh_bao(phut, vi_lich):
     chinh = "Còn 1 phút thôi!" if phut == 1 else f"Còn {phut} phút nữa"

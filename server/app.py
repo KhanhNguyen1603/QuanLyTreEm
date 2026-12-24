@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
-from server import mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
+from server import api_may, mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
 from server.chung import DuLieuSai, KhongCo
 from server.gioi_han import GioiHan, QuaNhieu
 from server.kho import HAN_PHIEN
@@ -64,7 +64,7 @@ class SaiMaTrang(Exception):
     """Mã chống CSRF thiếu hoặc sai."""
 
 
-def tao_app(kho):
+def tao_app(kho, tep_ca=None):
     async def don_dinh_ky():
         while True:
             try:
@@ -101,6 +101,8 @@ def tao_app(kho):
     app.state.cham_moi_thu = cham = GioiHan(600, 60)
     app.state.cham_mat_khau = cham_mk = GioiHan(30, 300)
     app.mount("/static", StaticFiles(directory=GIAO_DIEN / "static"), name="static")
+
+    app.mount("/api", api_may.tao_api(kho, GioiHan(30, 300), tep_ca))  # dành cho agent, không dùng cookie
 
     def nguoi_dung(request):
         if not hasattr(request.state, "nguoi"):

@@ -8,15 +8,19 @@ Không gọi Windows trực tiếp. Mọi việc đụng tới máy đi qua `may
     ngat_phien(so)           đưa về màn hình đăng nhập, ứng dụng của bé vẫn còn nguyên
     ung_dung(pid)            tên ứng dụng đang ở trước mặt bé
     xoa_dem_dns()            quên các tên miền Windows đang nhớ
+    cat_kin(chữ), mo_kin(chữ)  cất và mở bí mật, chỉ máy này mở được
 """
 
+import hashlib
+import hmac
+import json
 import logging
 import threading
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
 from agent.tinh_toan.ten_mien import BoLoc
-from agent.tinh_toan.thoi_gian import DemGio, DongHoTin
+from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DongHoTin
 from server import mac_dinh
 
 LAN_MO_KHAY = 3      # Q3, tạm chọn: ba lần liền không hiện được biểu tượng thì agent dừng
@@ -30,22 +34,63 @@ DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi m�
 GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nhất một lần
 BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
 GIU_NGAY = 90
+HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
 KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
 log = logging.getLogger("ogk")
 
 LUAT_THU = {  # luật để thử khi máy chưa ghép với server: mở cả ngày, chặn một trang trung tính
     "id": 0, "version": 0, "quota_weekday": 90, "quota_weekend": 90, "schedule": ["1" * 48] * 7, "apps": [],
     "domains": [{"domain": "example.com", "action": "block"}], "categories": mac_dinh.NHOM, "luon_mo": mac_dinh.LUON_MO}
+LUAT_TAM = {  # đã ghép nhưng chưa có luật đọc được (mới ghép, hoặc luật trên máy bị sửa): dùng mức mặc định của server
+    **LUAT_THU, "version": -1, "quota_weekday": mac_dinh.HAN_THUONG, "quota_weekend": mac_dinh.HAN_CUOI_TUAN,
+    "schedule": mac_dinh.LICH, "domains": []}
+LUAT_NGHI = {**LUAT_THU, "quota_weekday": 1440, "quota_weekend": 1440, "domains": [], "categories": {}}  # đã bị gỡ: không áp gì
+
+
+def doc_bi_mat(kho, may):
+    """{device_id, refresh, khoa_luat} của máy đã ghép, hoặc None nếu chưa ghép hay không mở được."""
+    kin = kho.doc("bi_mat")
+    try:
+        return json.loads(may.mo_kin(kin)) if kin else None
+    except (OSError, ValueError):
+        log.error("Không mở được bí mật của máy. Phải ghép lại.")
+        return None
+
+
+def mo_goi(goi, chu_ky, bi_mat):
+    """Đọc gói luật nếu đúng chữ ký và đúng là gói cho máy này, không thì None."""
+    dung = hmac.new(bi_mat["khoa_luat"].encode(), goi.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(dung.encode(), chu_ky.encode()):
+        return None
+    luat = json.loads(goi)
+    return luat if luat["device_id"] == bi_mat["device_id"] else None
+
+
+def doc_luat(kho, bi_mat):
+    """Luật phải áp lúc này. Máy đã ghép thì chỉ tin gói còn đúng chữ ký."""
+    ch = kho.doc("cau_hinh", {})
+    if ch.get("da_go"):
+        return LUAT_NGHI
+    if not ch.get("server"):
+        return kho.doc("luat", LUAT_THU)
+    goi = kho.doc("goi_luat")
+    luat = goi and bi_mat and mo_goi(*goi, bi_mat)
+    if goi and not luat:
+        log.error("Luật trên máy sai chữ ký, có thể đã bị sửa. Tạm dùng luật mặc định và xin lại từ server")
+    return luat or LUAT_TAM
 
 
 class DieuPhoi:
     def __init__(self, may, kho, cho_phat_trien=()):
         self.may, self.kho, self.phat_trien = may, kho, cho_phat_trien
         self._khoa_luong = threading.RLock()  # vòng chính, khay và DNS ở ba luồng khác nhau
+        self.noi = None  # KetNoi khi máy đã ghép
         self.dung = None  # có giá trị thì dịch vụ phải dừng, giá trị là lý do
         mono = may.mono()
         self.dong_ho = DongHoTin(may.gio(), mono, kho.doc("gio"))
+        self._bat_dau = self.dong_ho.bay_gio(mono)
         self.dem, self.bao, self.co_mang = DemGio(kho.doc("dem")), BaoGio(), False
+        self.nghi = False  # True: máy đã bị gỡ khỏi OGK, chỉ còn biểu tượng, không đếm, không lọc, không ghi
         self._viec, self._mono_cu, self._luu_luc = [], mono, mono
         self.phien, self._phien_tu, self._ngat_luc = None, mono, None
         # khay
@@ -55,15 +100,16 @@ class DieuPhoi:
         self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
         # ghi nhận
         self._app, self._app_giay, self._da_ghi, self._da_bao = None, 0.0, {}, {}
+        self.nap()
         if self.dong_ho.lui_khi_tat:
             self._ghi_dong_ho(*self.dong_ho.lui_khi_tat)
-        self.nap()
 
     def nap(self):
         """Đọc lại cấu hình và luật từ kho. Gọi mỗi khi luật đổi."""
         with self._khoa_luong:
             self.cau_hinh = self.kho.doc("cau_hinh", {})
-            self.luat = self.kho.doc("luat", LUAT_THU)
+            self.nghi, self.bi_mat = bool(self.cau_hinh.get("da_go")), doc_bi_mat(self.kho, self.may)
+            self.luat = doc_luat(self.kho, self.bi_mat)
             self.loc = BoLoc(self.luat, self.luat.get("luon_mo", mac_dinh.LUON_MO), self.phat_trien)
         self.may.xoa_dem_dns()
 
@@ -74,16 +120,30 @@ class DieuPhoi:
     def _cong(self, ngay):
         return [(luc, p) for luc, p in ((datetime.fromisoformat(l), p) for l, p in self.kho.doc("cong", [])) if luc.date() == ngay]
 
+    def _da_dung(self, ngay):
+        """Số giây đã dùng hôm nay, gồm cả ở máy khác của bé (Q12, tạm chọn)."""
+        n, giay = self.kho.doc("dung_noi_khac", ["", 0])
+        return self.dem.da_dung(ngay) + (giay if n == ngay.isoformat() else 0)
+
+    def _khoa(self, nay):
+        """Ba mẹ đang bấm Khóa ngay. Mất liên lạc quá 7 ngày thì thôi, để server hỏng không khóa máy mãi mãi."""
+        lan_cuoi = self.kho.doc("lien_lac")
+        return self.kho.doc("khoa", False) and not (lan_cuoi and nay - datetime.fromisoformat(lan_cuoi) > HAN_LIEN_LAC)
+
     def _ghi_dong_ho(self, cu, moi):
         self.nhat_ky("clock", f"{cu:%H:%M %d/%m}", f"{moi:%H:%M %d/%m}")
 
     # ---------- ghi lại để gửi lên server ----------
     def su_kien(self, loai, subject="", giay=0):
+        if self.nghi:
+            return
         luc = self.nay().isoformat(timespec="seconds")
         self.kho.xep_hang("su_kien", luc, {"ts": luc, "type": loai, "subject": subject, "duration_sec": int(giay), "policy_id": self.luat["id"]})
 
     def nhat_ky(self, muc, cu, moi):
         """Q9: chỉnh đồng hồ, tắt khay, gỡ cài đặt."""
+        if self.nghi:
+            return
         log.info("Ghi nhật ký %s: %s -> %s", muc, cu, moi)
         luc = self.nay().isoformat(timespec="seconds")
         self.kho.xep_hang("nhat_ky", luc, {"ts": luc, "field": muc, "old": cu, "new": moi})
@@ -105,9 +165,10 @@ class DieuPhoi:
                 self.may.xoa_dem_dns()  # bé vừa ngồi vào hoặc vừa rời đi: luật lọc web đổi theo (Q8)
             self.phien = phien
             self._trong_khay(mono)
+            if self.nghi:
+                return
 
-            cong, khoa = self._cong(nay.date()), self.kho.doc("khoa", False)
-            t = tinh_trang(self.luat, nay, self.dem.da_dung(nay.date()), cong, khoa)
+            t = tinh_trang(self.luat, nay, self._da_dung(nay.date()), self._cong(nay.date()), self._khoa(nay))
             mo_man = bool(phien and not phien[1])
             # Khay im thì coi như bé vẫn đang dùng: tắt khay không làm đồng hồ ngừng đếm.
             ranh = self._ranh if mono - self._nhip_khay < 5 else 0
@@ -211,22 +272,27 @@ class DieuPhoi:
             self._viec.append(viec)
 
     def khay_goi(self, y):
-        """Trả lời một câu của khay. Khay gọi "nhip" mỗi giây."""
+        """Trả lời một câu của khay. Khay gọi "nhip" mỗi giây. Phần phải chờ mạng thì không giữ khóa, để nhịp vẫn chạy."""
+        viec = y.get("viec")
+        noi = self.noi
+        if viec == "mo_web":
+            duong = noi and noi.duong_web()
+            return {"duong": duong} if duong else {"loi": "Chưa tới được server."}
         with self._khoa_luong:
-            viec = y.get("viec")
             if viec == "nhip":
                 self._nhip_khay, self.khay_hien = self.may.mono(), bool(y.get("hien"))
                 self._ranh, self._pid = max(0, float(y.get("ranh", 0))), y.get("pid")
                 lam, self._viec = self._viec, []
                 return {"t": self.tinh_trang(), "bi_chan": self.bi_chan(), "dang_xin": self.dang_xin(), "viec": lam}
-            if viec == "yeu_cau":
-                return self.nhan_yeu_cau(y.get("loai"), y.get("phut"), str(y.get("ten") or ""), str(y.get("ly_do") or "").strip()[:200])
-            return {"loi": "Không hiểu yêu cầu."}
+            if viec != "yeu_cau":
+                return {"loi": "Không hiểu yêu cầu."}
+            tra = self.nhan_yeu_cau(y.get("loai"), y.get("phut"), str(y.get("ten") or ""), str(y.get("ly_do") or "").strip()[:200])
+        return {"ket_qua": "gui"} if "loi" not in tra and noi and noi.gui_ngay() else tra
 
     def tinh_trang(self):
         """Đúng hình dạng mà các cửa sổ cần, xem agent/khay/noi_dung.py."""
         nay, ch = self.nay(), self.cau_hinh
-        t = tom_tat(self.luat, nay, self.dem.da_dung(nay.date()), self._cong(nay.date()), self.kho.doc("khoa", False))
+        t = tom_tat(self.luat, nay, self._da_dung(nay.date()), self._cong(nay.date()), self._khoa(nay))
         return {**t, "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
                 "bay_gio": nay.isoformat(), "moc_lich": t["moc_lich"] and t["moc_lich"].isoformat(), "co_mang": self.co_mang}
 
@@ -239,6 +305,8 @@ class DieuPhoi:
         return next(([y["phut"], y["luc"]] for y in self.yeu_cau_cho() if y["loai"] == "more_time"), None)
 
     def nhan_yeu_cau(self, loai, phut, ten, ly_do):
+        if self.nghi:
+            return {"loi": "Máy này chưa ghép với OGK nên chưa gửi được."}
         if loai == "more_time":
             ten = ""
             if phut not in (15, 30, 45, 60):
@@ -272,7 +340,7 @@ class DieuPhoi:
     # ---------- DNS proxy hỏi vào ----------
     def hoi_ten_mien(self, ten):
         """Quyết định cho một tên miền. Chỉ lọc khi bé đang ngồi trước máy (Q8, tạm chọn); lúc khác trả None và không ghi gì."""
-        if not self.phien:
+        if not self.phien or self.nghi:
             return None
         q = self.loc.hoi(ten)
         ghi = q["ghi"]
@@ -318,6 +386,62 @@ class DieuPhoi:
         if self._app:
             self._ghi_doan()
             self._app = None  # phần lẻ dưới một giây để dành cho ứng dụng sau
+
+    def chot_doan(self):
+        """Ghi phần đang đếm dở ngay trước khi gửi, để số phút trên web khớp với máy."""
+        with self._khoa_luong:
+            if self._app:
+                self._ghi_doan()
+
+    # ---------- server trả lời ----------
+    def ap_nhip(self, y):
+        """Theo đúng trạng thái server vừa đưa. Trả True nếu phải lấy luật mới."""
+        with self._khoa_luong, self.kho.ghi():
+            gio, ngay = datetime.fromisoformat(y["gio"]), date.fromisoformat(y["ngay"])
+            sai = self.dong_ho.theo_server(gio, self.may.mono())
+            if abs(sai) > NGUONG_CHINH:
+                log.warning("Giờ tin cậy đã sai %d giây, sửa theo server", sai)
+                self.kho.sua_gio(self._bat_dau, sai, gio)
+            self._bat_dau = gio
+            self.dem.sua_ngay(ngay)
+            self.dem.it_nhat(ngay, y["dung_may_nay"])
+            self.kho.dat("dung_noi_khac", [y["ngay"], y["dung_noi_khac"]])
+            self.kho.dat("khoa", y["khoa"])
+            self.kho.dat("cong", y["cong"])
+            self.kho.dat("yeu_cau_cho", y["cho"])
+            self.kho.dat("lien_lac", y["gio"])
+            da_biet, ids = self.kho.doc("da_tra_loi"), [t["id"] for t in y["tra_loi"]]
+            self.kho.dat("da_tra_loi", ids)
+            if da_biet is not None:  # nhịp đầu sau khi ghép thì chỉ ghi nhớ, không hiện lại câu trả lời cũ
+                for t in reversed(y["tra_loi"]):
+                    if t["id"] not in da_biet:
+                        self._gui("mo", "tra_loi", {k: t[k] for k in ("loai", "dong_y", "phut", "ten", "loi_nhan")})
+            self.luu()
+            return y["phien_ban"] != self.luat["version"]
+
+    def ap_luat(self, goi, chu_ky):
+        """Áp gói luật mới. Từ chối gói sai chữ ký, của máy khác, hoặc cũ hơn bản đang áp."""
+        luat = mo_goi(goi, chu_ky, self.bi_mat)
+        if not luat or luat["version"] < self.luat["version"]:
+            log.error("Từ chối luật từ server: %s", "phiên bản cũ hơn" if luat else "sai chữ ký")
+            return False
+        self.kho.dat("goi_luat", [goi, chu_ky])
+        self.nap()
+        log.info("Đã áp luật phiên bản %s", luat["version"])
+        return True
+
+    def quen_het(self):
+        """Ba mẹ đã gỡ máy hoặc xóa dữ liệu của con: xóa sạch trên máy này. Biểu tượng khay vẫn còn, ghi là chưa ghép."""
+        with self._khoa_luong:
+            with self.kho.ghi():
+                ch = self.cau_hinh
+                self.kho.xoa_het()
+                self.kho.dat("cau_hinh", {"sid": ch["sid"], "tai_khoan": ch.get("tai_khoan", ""), "ten": ch.get("tai_khoan") or "Em", "da_go": True})
+            self.kho.don_wal()
+            self.dem, self.bao, self.co_mang, self.noi = DemGio(), BaoGio(), False, None
+            self._app, self._app_giay, self._da_ghi, self._da_bao, self._viec = None, 0.0, {}, {}, []
+            self._sai_tu = self._gui_khoa_luc = self._trang_thai = None
+            self.nap()
 
     # ---------- lệnh của ba mẹ ----------
     def dat_khoa(self, khoa):

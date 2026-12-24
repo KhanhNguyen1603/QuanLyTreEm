@@ -32,7 +32,7 @@ Sinh viên chưa mở được máy ảo Windows trong ngày, nên làm trước
 2. **Phiên 3: server thật**, làm trên Linux.
 3. **Phần tính toán của phiên 4**, chưa gọi Windows.
 4. **Phiên 2: agent trên Windows**, đã cài và thử trong máy ảo Windows 11 ngày 24/12.
-5. **Phiên 5: nối agent với server**, thử bằng agent giả lập trước.
+5. **Phiên 5: nối agent với server**, đã thử bằng agent giả lập ngày 24/12. Phần ghép trên Windows CHƯA THỬ TRÊN WINDOWS.
 6. Phần còn lại của phiên 4 (chặn ứng dụng, tường lửa), rồi phiên 6, 7.
 
 Máy của thầy chạy server bằng **Windows**, nên server phải chạy được trên Windows trước hết: chỉ dùng thư viện có bản cài sẵn cho Windows, không cần bash hay openssl, đọc ghi file ghi rõ UTF-8. Phần nào mới chạy trên Linux thì ghi "CHƯA THỬ TRÊN WINDOWS".
@@ -69,6 +69,7 @@ Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QU
 | Q21 | 5 phút không chạm chuột phím đầu tiên có tính giờ không | 4 |
 | Q22 | Trang bị chặn thì trả lời DNS thế nào, bao lâu hiện lại cửa sổ lý do | 2 |
 | Q23 | Dữ liệu của server trên Windows để ở đâu | 3 |
+| Q24 | Lần đầu ghép máy, làm sao biết đúng là server của mình | 5 |
 
 Phát sinh thêm thì đánh số tiếp.
 
@@ -183,17 +184,17 @@ Còn lại trên Windows:
 **Sinh viên thử:** hạn mức 3 phút; đổi tên một ứng dụng bị chặn; lùi đồng hồ 3 giờ; đổi DNS sang 8.8.8.8.
 
 ## Phiên 5: Nối agent với server
-- [ ] Ghi đặc tả giao thức vào `docs/GIAO_THUC.md` trước khi code: ghép đôi, nhịp tim, lệnh khẩn, ngoại tuyến, hết hạn (mục 4.3 của đề)
-- [ ] Ghép đôi bằng mã 8 ký tự hạn 10 phút, kèm device fingerprint, chọn tài khoản Windows của trẻ (từ chối nếu tài khoản đó thuộc nhóm Administrators), ghi nhận sự đồng ý của phụ huynh
-- [ ] Token 15 phút + refresh token, thu hồi khi gỡ thiết bị; ghim chứng chỉ
-- [ ] Nhịp tim 60 giây; đổi chính sách được báo qua WebSocket, có hiệu lực trong 60 giây
-- [ ] Lệnh khẩn qua WebSocket dưới 5 giây
-- [ ] Chính sách có phiên bản và chống sửa đổi
-- [ ] Mất mạng vẫn chạy, có mạng thì gửi bù không trùng
-- [ ] Tự đăng nhập từ khay theo Q5
-- [ ] Xin thêm giờ, báo chặn nhầm và phản hồi của phụ huynh
-- [ ] Không còn chỗ nào dùng dữ liệu giả
-- [ ] Xóa dữ liệu trên web thì bộ đệm của agent cũng bị xóa
+- [~] Ghi đặc tả giao thức vào `docs/GIAO_THUC.md` trước khi code: ghép đôi, nhịp tim, lệnh khẩn, ngoại tuyến, hết hạn (mục 4.3 của đề)
+- [~] Ghép đôi bằng mã 8 ký tự hạn 10 phút, kèm device fingerprint, chọn tài khoản Windows của trẻ (từ chối nếu tài khoản đó thuộc nhóm Administrators), ghi nhận sự đồng ý của phụ huynh
+- [~] Token 15 phút + refresh token, thu hồi khi gỡ thiết bị; ghim chứng chỉ
+- [~] Nhịp tim 60 giây; đổi chính sách được báo qua WebSocket, có hiệu lực trong 60 giây
+- [~] Lệnh khẩn qua WebSocket dưới 5 giây
+- [~] Chính sách có phiên bản và chống sửa đổi
+- [~] Mất mạng vẫn chạy, có mạng thì gửi bù không trùng
+- [~] Tự đăng nhập từ khay theo Q5
+- [~] Xin thêm giờ, báo chặn nhầm và phản hồi của phụ huynh
+- [~] Không còn chỗ nào dùng dữ liệu giả (trừ tài khoản mẫu của lệnh `du-lieu-mau`, web có ghi DỮ LIỆU GIẢ)
+- [~] Xóa dữ liệu trên web thì bộ đệm của agent cũng bị xóa
 - [ ] Gỡ cài đặt bằng mật khẩu phụ huynh (NÊN CÓ)
 
 **Sinh viên thử:** bấm "Khóa ngay" và bấm giờ; ngắt mạng 3 phút rồi nối lại; mở lại link tự đăng nhập đã dùng.

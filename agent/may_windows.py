@@ -3,7 +3,9 @@
 Dịch vụ chạy ở Session 0, tách khỏi màn hình của bé, nên việc cần màn hình (khóa máy, đo chuột phím) là của khay.
 """
 
+import base64
 import ctypes
+import hashlib
 import logging
 import subprocess
 import time
@@ -16,6 +18,7 @@ import psutil
 import pywintypes
 import win32api
 import win32con
+import win32crypt
 import win32event
 import win32gui
 import win32net
@@ -29,6 +32,7 @@ from server.tinh import GIO_VN
 
 HE_THONG = Path(win32api.GetSystemDirectory())
 THONG_TIN_PHIEN = 25  # WTSSessionInfoEx
+KHOA_CUA_MAY = 4  # CRYPTPROTECT_LOCAL_MACHINE
 log = logging.getLogger("ogk")
 
 
@@ -49,6 +53,29 @@ def tai_khoan():
                 ds.append((u["name"], quan_tri in nhom))
         if not tiep:
             return ds
+
+
+# ---------- bí mật của máy ----------
+def cat_kin(chu):
+    """Mã hóa bằng DPAPI của Windows: chép tệp sang máy khác thì không mở được.
+
+    Dùng khóa của máy (cờ LOCAL_MACHINE), vì lúc ghép là tài khoản quản trị còn lúc chạy là SYSTEM. Khóa này tài khoản nào
+    trên máy cũng gọi được, nên thứ ngăn bé là quyền của thư mục OGKAgent trong ProgramData.
+    """
+    return base64.b64encode(win32crypt.CryptProtectData(chu.encode("utf-8"), "OGK", None, None, None, KHOA_CUA_MAY)).decode("ascii")
+
+
+def mo_kin(kin):
+    try:
+        return win32crypt.CryptUnprotectData(base64.b64decode(kin), None, None, None, 0)[1].decode("utf-8")
+    except pywintypes.error as loi:
+        raise OSError(loi.winerror, loi.strerror) from None
+
+
+def van_tay():
+    """SHA-256 của mã cài đặt Windows, để server nhận ra cùng một máy. Không gửi mã gốc."""
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography") as k:
+        return hashlib.sha256(f"OGK {winreg.QueryValueEx(k, 'MachineGuid')[0]}".encode()).hexdigest()
 
 
 # ---------- DNS ----------
@@ -117,6 +144,8 @@ class MayWindows:
         self.lenh_khay, self.thu_muc = lenh_khay, str(thu_muc)
         self._khay = None  # (handle, pid)
         self._sid, self._ten_app = {}, {}
+
+    cat_kin, mo_kin, van_tay = staticmethod(cat_kin), staticmethod(mo_kin), staticmethod(van_tay)
 
     # ---------- giờ ----------
     def gio(self):

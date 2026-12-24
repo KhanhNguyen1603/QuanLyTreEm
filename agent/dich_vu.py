@@ -1,5 +1,6 @@
 """Dịch vụ Windows OGKAgent và các lệnh quản lý nó. Mọi lệnh cần PowerShell mở bằng Run as administrator.
 
+    ogk ghep DIA_CHI_SERVER     ghép máy này với web, mở cửa sổ để nhập mã
     ogk trang-thai              đang áp luật gì, đã dùng bao lâu, DNS đang trỏ đi đâu
     ogk khoa | ogk mo-khoa      khóa máy của bé ngay, hoặc gỡ lệnh khóa đó
     ogk cong 15                 cộng thêm 15 phút
@@ -9,7 +10,7 @@
     ogk khoi-phuc-dns           trả DNS như cũ khi dịch vụ đã dừng
     ogk chay-thu                chạy ngay trong cửa sổ này để xem lỗi (KHÔNG mở được khay)
 
-Bốn lệnh khoa, cong, han-muc, chan chỉ để thử khi máy chưa ghép với server.
+Các lệnh khoa, cong, han-muc, chan chỉ để thử khi máy chưa ghép. Ghép rồi thì ba mẹ đổi trên web.
 """
 
 import argparse
@@ -30,9 +31,11 @@ import win32serviceutil
 
 from agent import may_windows as mw
 from agent import ong
-from agent.dieu_phoi import LUAT_THU, DieuPhoi
+from agent.dieu_phoi import DieuPhoi, doc_bi_mat, doc_luat
 from agent.dns_may import MINH, DnsMay
 from agent.dns_proxy import DnsProxy
+from agent.ket_noi import DaGo, KetNoi, TuChoi, dau_van_ca, lay_ca, sach_dia_chi
+from agent.ket_noi import ghep as ghep_may
 from agent.kho_may import KhoMay
 from server.chung import DuLieuSai, sach_ten_mien
 
@@ -67,6 +70,8 @@ class DichVu:
         lenh = subprocess.list2cmdline([str(Path(sys.executable).with_name("pythonw.exe")), "-I", "-m", "agent.khay", "--ong", ten_ong])
         self.may = mw.MayWindows(lenh, Path(sys.executable).parent)
         self.dp = DieuPhoi(self.may, self.kho, PHAT_TRIEN if self.kho.doc("phat_trien") else ())
+        if self.dp.cau_hinh.get("server"):
+            self.dp.noi = KetNoi(self.dp)
         self.dns_may, self.dns, self._thu_dns = mo_dns_may(), None, 0
         self.ong = ong.MayChuOng(ten_ong, self.dp.cau_hinh["sid"], self.may.pid_khay, self.dp.khay_goi) if self.dp.cau_hinh.get("sid") else None
 
@@ -78,6 +83,8 @@ class DichVu:
         try:
             self.ong.bat()
             self.dp.don_cu()
+            if self.dp.noi:
+                self.dp.noi.bat()
             sau = time.monotonic()
             while not da_dung(max(0, sau - time.monotonic())):
                 sau = max(sau + 1, time.monotonic())
@@ -92,7 +99,8 @@ class DichVu:
 
     def dung(self):
         """Luôn trả DNS trước, rồi mới tắt proxy, để máy không có lúc nào mất mạng."""
-        for viec in (self.dns_may.tra, lambda: self.dns and self.dns.tat(), self.dp.ket_thuc, self.may.xoa_dem_dns):
+        noi = self.dp.noi
+        for viec in (self.dns_may.tra, lambda: self.dns and self.dns.tat(), lambda: noi and noi.tat(), self.dp.ket_thuc, self.may.xoa_dem_dns):
             try:
                 viec()
             except Exception:
@@ -138,6 +146,8 @@ class DichVu:
             tep.unlink(missing_ok=True)
 
     def _lam(self, y):
+        if self.dp.cau_hinh.get("server"):
+            return log.warning("Máy đã ghép nên bỏ qua lệnh gõ tay")
         viec, luat = y["viec"], dict(self.dp.luat)
         if viec in ("khoa", "mo-khoa"):
             return self.dp.dat_khoa(viec == "khoa")
@@ -182,6 +192,11 @@ class OGKAgent(win32serviceutil.ServiceFramework):
 
 # ---------- lệnh gõ tay ----------
 def _ra_lenh(viec, **kem):
+    kho = KhoMay(NHA / "agent.db")
+    da_ghep = kho.doc("cau_hinh", {}).get("server")
+    kho.dong()
+    if da_ghep:
+        sys.exit("Máy này đã ghép với web. Ba mẹ đổi luật trên web, lệnh gõ tay không còn dùng được.")
     if win32serviceutil.QueryServiceStatus(TEN)[1] != win32service.SERVICE_RUNNING:
         sys.exit("Dịch vụ OGKAgent chưa chạy. Chạy: sc start OGKAgent")
     d = NHA / "lenh"
@@ -199,16 +214,82 @@ def _ten_mien(chu):
         sys.exit(str(loi))
 
 
-def tai_khoan(a):
-    """Chọn tài khoản của bé. Tài khoản quản trị thì từ chối: nó tắt được OGK, và khóa nhầm luôn ba mẹ."""
+def _tai_khoan_be(chu):
+    """Tên đúng của tài khoản. Tài khoản quản trị thì từ chối: nó tắt được OGK, và khóa nhầm luôn ba mẹ."""
     ds = {ten.lower(): (ten, qt) for ten, qt in mw.tai_khoan()}
-    if a.ten.lower() not in ds:
-        sys.exit(f"Không có tài khoản Windows tên {a.ten}. Đang có: {', '.join(t for t, _ in ds.values())}")
-    ten, quan_tri = ds[a.ten.lower()]
+    if chu.lower() not in ds:
+        raise TuChoi(0, f"Không có tài khoản Windows tên {chu}. Đang có: {', '.join(t for t, _ in ds.values())}")
+    ten, quan_tri = ds[chu.lower()]
     if quan_tri:
-        sys.exit(f"{ten} là tài khoản quản trị nên không dùng cho bé được. Hãy tạo một tài khoản thường.")
+        raise TuChoi(0, f"{ten} là tài khoản quản trị nên không dùng cho bé được. Hãy tạo một tài khoản thường.")
+    return ten
+
+
+def _doi_dich_vu(lenh, muon):
+    """Ra lệnh cho dịch vụ rồi đợi nó tới trạng thái `muon`, tối đa 40 giây."""
+    if win32serviceutil.QueryServiceStatus(TEN)[1] != muon:
+        lenh(TEN)
+        win32serviceutil.WaitForServiceStatus(TEN, muon, 40)
+
+
+def _ghep_that(dia_chi, ca, ma, ten):
+    """Dừng dịch vụ, ghép, rồi bật lại. Ghép không được thì bật lại như cũ, không mất gì."""
+    ten = _tai_khoan_be(ten)
+    _doi_dich_vu(win32serviceutil.StopService, win32service.SERVICE_STOPPED)
+    try:
+        kho = KhoMay(NHA / "agent.db")
+        try:
+            return ghep_may(kho, mw, dia_chi, ca, ma, os.environ.get("COMPUTERNAME", "Máy tính"), mw.sid_cua(ten), ten)
+        finally:
+            kho.dong()
+    finally:
+        _doi_dich_vu(win32serviceutil.StartService, win32service.SERVICE_RUNNING)
+
+
+def ghep(a):
+    try:
+        dia_chi = sach_dia_chi(a.server)
+        ca = lay_ca(dia_chi)
+    except TuChoi as loi:
+        sys.exit(str(loi))
+    except OSError as loi:
+        sys.exit(f"Không tới được {a.server}: {loi}\nServer phải chạy với --lan, và tường lửa trên máy đó phải cho qua cổng 8443.")
+    print(f"Dấu vân CA của server: {dau_van_ca(ca)}\nSo với dòng server in ra lúc khởi động. Khác nhau thì DỪNG, có thể có người giả làm server.")
+    if a.ma:
+        if not a.dong_y:
+            sys.exit("Cần cha mẹ hoặc người giám hộ đồng ý cho OGK ghi nhận việc dùng máy của con: thêm --dong-y")
+        try:
+            con = _ghep_that(dia_chi, ca, a.ma, a.tai_khoan)
+        except (TuChoi, OSError) as loi:
+            sys.exit(f"Chưa ghép được: {loi}")
+        return print(f"Đã ghép máy này cho {con['ten']}.")
+    from agent.khay.__main__ import UngDung
+    from agent.khay.ghep_that import NguonGhep
+    UngDung(NguonGhep(dia_chi, ca, mw.tai_khoan(), lambda ma, ten: _ghep_that(dia_chi, ca, ma, ten))).chay("ghep_doi")
+
+
+def bao_go(_):
+    """Script gỡ gọi trước khi xóa: báo ba mẹ biết máy này vừa bị gỡ OGK (Q9). Không báo được thì vẫn gỡ."""
     kho = KhoMay(NHA / "agent.db")
-    kho.dat("cau_hinh", {**kho.doc("cau_hinh", {}), "sid": mw.sid_cua(ten), "tai_khoan": ten, "ten": ten})
+    if kho.doc("cau_hinh", {}).get("server"):
+        dp = DieuPhoi(mw.MayWindows("", "."), kho)
+        dp.nhat_ky("uninstall", "đang cài", "gỡ khỏi máy")
+        try:
+            KetNoi(dp).mot_nhip()
+            print("Đã báo cho ba mẹ trên web.")
+        except (OSError, TuChoi, DaGo):
+            print("Không báo được cho server, vẫn gỡ tiếp.")
+    kho.dong()
+
+
+def tai_khoan(a):
+    """Chọn tài khoản của bé."""
+    try:
+        ten = _tai_khoan_be(a.ten)
+    except TuChoi as loi:
+        sys.exit(str(loi))
+    kho = KhoMay(NHA / "agent.db")
+    kho.dat("cau_hinh", {**kho.doc("cau_hinh", {}), "sid": mw.sid_cua(ten), "tai_khoan": ten, **({} if kho.doc("bi_mat") else {"ten": ten})})
     if a.phat_trien:
         kho.dat("phat_trien", True)
     kho.dong()
@@ -219,8 +300,12 @@ def trang_thai(_):
     ten = {1: "đã dừng", 2: "đang bật", 3: "đang dừng", 4: "đang chạy"}
     print("Dịch vụ:       ", ten.get(win32serviceutil.QueryServiceStatus(TEN)[1], "không rõ"))
     kho = KhoMay(NHA / "agent.db")
-    luat, dem = kho.doc("luat", LUAT_THU), kho.doc("dem", {})
-    print("Tài khoản bé:  ", kho.doc("cau_hinh", {}).get("tai_khoan", "chưa chọn"))
+    ch, luat, dem = kho.doc("cau_hinh", {}), doc_luat(kho, doc_bi_mat(kho, mw)), kho.doc("dem", {})
+    print("Tài khoản bé:  ", ch.get("tai_khoan", "chưa chọn"))
+    print("Server:        ", f"{ch['server']}, liên lạc lần cuối {kho.doc('lien_lac', 'chưa có')[:19]}" if ch.get("server")
+          else "đã bị gỡ trên web" if ch.get("da_go") else "chưa ghép")
+    if ch.get("server"):
+        print("Luật:           phiên bản", luat["version"], "| chờ gửi:", len(kho.hang(toi_da=100000)), "mục")
     print("Hạn mức:       ", luat["quota_weekday"], "phút ngày thường,", luat["quota_weekend"], "phút cuối tuần")
     print("Đã dùng (giây):", dem or "chưa có")
     print("Khóa ngay:     ", "có" if kho.doc("khoa") else "không")
@@ -266,6 +351,8 @@ def main():
             m.add_argument(t, **kem)
         m.set_defaults(viec=ham)
     so_phut = ("phut", {"type": int, "choices": range(0, 1441), "metavar": "PHUT"})
+    them("ghep", ghep, ("server", {}), ("--ma", {}), ("--tai-khoan", {"default": "Be"}), ("--dong-y", {"action": "store_true"}))
+    them("bao-go", bao_go)
     them("trang-thai", trang_thai)
     them("khoa", lambda a: _ra_lenh("khoa"))
     them("mo-khoa", lambda a: _ra_lenh("mo-khoa"))

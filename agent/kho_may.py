@@ -4,9 +4,11 @@ Tệp nằm ở %ProgramData%\\OGKAgent, chỉ SYSTEM và Administrators mở đ
 """
 
 import json
+import secrets
 import sqlite3
 import threading
 from contextlib import contextmanager
+from datetime import datetime, timedelta
 
 BANG = """
 CREATE TABLE IF NOT EXISTS o (ten TEXT PRIMARY KEY, gia_tri TEXT NOT NULL);
@@ -67,9 +69,51 @@ class KhoMay:
         return [(i, l, json.loads(nd)) for i, l, nd in self._hoi(
             "SELECT id, loai, nd FROM hang WHERE ? IS NULL OR loai = ? ORDER BY id LIMIT ?", loai, loai, toi_da)]
 
-    def bo_hang(self, ids):
+    # ---------- gửi theo lô, mỗi lô một khóa chống trùng ----------
+    def lay_lo(self, toi_da=500):
+        """(khóa, id cuối, [(loại, nội dung)]) của lô phải gửi, hoặc None khi không còn gì.
+
+        Khóa và ranh giới được ghi xuống đĩa trước khi gửi. Đứt mạng hay mất điện giữa chừng thì lần sau gửi lại đúng lô đó
+        bằng đúng khóa đó, nên server nhận ra và không ghi hai lần.
+        """
         with self.ghi() as c:
-            c.executemany("DELETE FROM hang WHERE id = ?", [(i,) for i in ids])
+            lo = self.doc("lo")
+            if not lo:
+                den = c.execute("SELECT max(id) FROM (SELECT id FROM hang ORDER BY id LIMIT ?)", (toi_da,)).fetchone()[0]
+                if den is None:
+                    return None
+                lo = [secrets.token_hex(16), den]
+                self.dat("lo", lo)
+            return *lo, [(l, json.loads(nd)) for l, nd in c.execute("SELECT loai, nd FROM hang WHERE id <= ? ORDER BY id", (lo[1],))]
+
+    def xong_lo(self, den, yeu_cau):
+        """Server đã nhận. Yêu cầu của bé chuyển sang danh sách đang chờ ba mẹ trả lời."""
+        with self.ghi() as c:
+            c.execute("DELETE FROM hang WHERE id <= ?", (den,))
+            c.execute("DELETE FROM o WHERE ten = 'lo'")
+            if yeu_cau:
+                self.dat("yeu_cau_cho", self.doc("yeu_cau_cho", []) + yeu_cau)
+
+    def sua_gio(self, tu, lech, nay):
+        """Giờ tin cậy đã sai `lech` giây kể từ `tu`: sửa lại giờ của những mục chưa gửi. Không để mục nào ở tương lai."""
+        with self.ghi() as c:
+            for id_, luc, nd in c.execute("SELECT id, luc, nd FROM hang").fetchall():
+                cu = datetime.fromisoformat(luc)
+                moi = min(cu - timedelta(seconds=lech) if cu >= tu else cu, nay)
+                if moi != cu:
+                    chu, nd = moi.isoformat(timespec="seconds"), json.loads(nd)
+                    nd["luc" if "luc" in nd else "ts"] = chu
+                    c.execute("UPDATE hang SET luc = ?, nd = ? WHERE id = ?", (chu, json.dumps(nd, ensure_ascii=False), id_))
+
+    def xoa_het(self):
+        """Xóa mọi thứ về bé, kể cả phần còn nằm ở tệp -wal."""
+        with self.ghi() as c:
+            for bang in ("o", "hang", "chan"):
+                c.execute(f"DELETE FROM {bang}")
+
+    def don_wal(self):
+        with self._khoa:
+            self._c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
     # ---------- thứ vừa bị chặn, để hiện lý do và để bé báo chặn nhầm ----------
     def ghi_chan(self, ten, luc, nd):

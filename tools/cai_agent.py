@@ -165,6 +165,9 @@ Cài xong. Đăng nhập tài khoản {a.tai_khoan} để thấy biểu tượng
 def go(a):
     app, du_lieu = noi()
     dung_dich_vu()
+    if (app / "ogk.bat").exists() and (du_lieu / "agent.db").exists():
+        buoc("Báo cho ba mẹ biết OGK bị gỡ, nếu máy đã ghép")
+        print("  " + chay(app / "python" / "python.exe", "-I", "-m", "agent.dich_vu", "bao-go", bo_qua_loi=True)[1])
     if trang_thai() is not None:
         buoc("Gỡ dịch vụ")
         chay("sc.exe", "delete", TEN)

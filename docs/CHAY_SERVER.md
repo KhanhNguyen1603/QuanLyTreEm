@@ -39,6 +39,17 @@ Lệnh `du-lieu-mau` in ra mật khẩu chung của các tài khoản mẫu, và
 
 Hết cảnh báo chứng chỉ: `certutil -user -addstore Root "$env:LOCALAPPDATA\OGKServer\du_lieu\ogk-ca.crt"`, bấm Yes. Thử xong thì gỡ: `certutil -user -delstore Root "OGK CA phong lab"`.
 
+## Thử ghép máy mà không cần cài agent
+Agent giả lập chạy đúng phần tính giờ và kết nối của agent thật, nhưng **không khóa máy, không đổi DNS**. Server đang chạy thì mở thêm một cửa sổ PowerShell:
+
+```powershell
+cd C:\OGK
+.venv-win\Scripts\python -m pip install -r agent\requirements.txt
+.venv-win\Scripts\python -m demo.agent_gia_lap --ma MÃ_8_KÝ_TỰ
+```
+
+Lấy mã ở web của mẹ: **Con và máy**, **Ghép thêm máy**. Trong lúc chạy gõ được: `mo example.com`, `xin 15`, `web`, `ngat`, `noi`, `thoat`.
+
 ## Dữ liệu nằm ở đâu
 
 | | Windows | Linux |

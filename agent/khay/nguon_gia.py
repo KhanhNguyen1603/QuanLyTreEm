@@ -4,12 +4,14 @@ Chỉ còn dùng để xem thử cửa sổ. Khay thật dùng nguon_that.py, c�
 """
 
 import copy
+import socket
 from datetime import timedelta
 
 from server import tinh
 from server.chung import DuLieuSai
 from server.kho_gia import KhoGia
 
+WEB = ("127.0.0.1", 8443)
 MA_THU, MA_HET_HAN = "ABCD2345", "CCCC2222"  # mã ghép đôi để bấm thử ở bản giả
 KIEU = ["binh_thuong", "sap_het", "het_gio", "khoa", "ngoai_lich", "mat_mang"]  # để xem thử từng tình huống
 
@@ -20,6 +22,11 @@ class Loi(Exception):
 
 class NguonGia:
     la_gia, co_web = True, True
+
+    def duong_web(self):
+        """Địa chỉ trang của bé. Bản giả chỉ mở được khi server đang chạy trên chính máy này."""
+        socket.create_connection(WEB, 1.5).close()
+        return f"https://{WEB[0]}:{WEB[1]}/be"
 
     def theo_doi(self, gui, hien):
         """Bản giả không có dịch vụ nào để nghe."""

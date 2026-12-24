@@ -47,6 +47,7 @@ devices = Table(
     Column("last_seen", String, nullable=False),
     Column("locked_by_parent", Boolean, nullable=False),
     Column("revoked_at", String),  # đã gỡ: giữ dòng để từ chối token cũ của máy đó
+    Column("fingerprint", String),  # dấu vân của mã cài đặt Windows, để ghép lại đúng máy cũ thì thay bản ghép cũ
 )
 policies = Table(
     "policies", meta,
@@ -85,6 +86,12 @@ events = Table(
     Column("policy_id", ForeignKey("policies.id"), nullable=False),
     Index("ix_events_child_ts", "child_id", "ts"),
     Index("ix_events_ts", "ts"),
+)
+batches = Table(  # lô sự kiện đã nhận: gặp lại khóa cũ thì không ghi thêm
+    "batches", meta,
+    Column("device_id", ForeignKey("devices.id"), primary_key=True),
+    Column("key", String, primary_key=True),
+    Column("at", String, nullable=False),
 )
 kept_usage = Table(  # Q15: số giây đã dùng và được cộng hôm nay, giữ lại khi lịch sử bị xóa
     "kept_usage", meta,

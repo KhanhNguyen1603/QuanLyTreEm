@@ -22,12 +22,13 @@ VAI = {"parent": "phụ huynh", "child-view": "bé", "admin": "quản trị"}
 def chay(a):
     import uvicorn
 
+    from agent.ket_noi import dau_van_ca
     from server.app import tao_app
-    tep, khoa, ca = chung_chi.chuan_bi(cau_hinh.thu_muc())
-    app = tao_app(_kho())
+    tep, khoa, ca = chung_chi.chuan_bi(cau_hinh.thu_muc(), them_ip=a.dia_chi)
+    app = tao_app(_kho(), ca)
     # proxy_headers tắt: không tin địa chỉ IP do người gửi tự khai, vì IP dùng để giới hạn tần suất và ghi nhật ký.
     ch = uvicorn.Config(app, host="0.0.0.0" if a.lan else "127.0.0.1", port=cau_hinh.cong(), log_level="warning",
-                        ssl_certfile=tep, ssl_keyfile=khoa, proxy_headers=False, server_header=False,
+                        ssl_certfile=tep, ssl_keyfile=khoa, proxy_headers=False, server_header=False, ws="websockets-sansio",
                         timeout_graceful_shutdown=2)  # trình duyệt còn mở thì Ctrl+C vẫn tắt được sau 2 giây
     # Lời báo này viết như lỗi nhưng chỉ có nghĩa là trình duyệt còn mở lúc tắt server.
     logging.getLogger("uvicorn.error").addFilter(lambda dong: "graceful shutdown exceeded" not in dong.getMessage())
@@ -38,7 +39,8 @@ def chay(a):
         for ip in chung_chi.dia_chi_may()[1]:
             if ":" not in ip and not ip.startswith("127."):
                 print(f"  Máy khác: https://{ip}:{cau_hinh.cong()}")
-    print(f"  Trình duyệt cảnh báo chứng chỉ là đúng, vì đây là chứng chỉ phòng lab.\n  Hết cảnh báo khi cài CA này: {ca}", flush=True)
+    print(f"  Trình duyệt cảnh báo chứng chỉ là đúng, vì đây là chứng chỉ phòng lab.\n  Hết cảnh báo khi cài CA này: {ca}"
+          f"\n  Dấu vân CA, so với dòng hiện ra lúc ghép máy: {dau_van_ca(ca.read_text(encoding='ascii'))}", flush=True)
     uvicorn.Server(ch).run()
 
 
@@ -92,6 +94,7 @@ def main():
             luong.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="python -m server")
     p.add_argument("--lan", action="store_true", help="cho máy khác trong mạng vào")
+    p.add_argument("--dia-chi", action="append", default=[], metavar="IP", help="địa chỉ IP khác của máy này mà agent sẽ gọi tới")
     p.set_defaults(viec=chay)
     con = p.add_subparsers()
     m = con.add_parser("du-lieu-mau", help="tạo dữ liệu mẫu và tài khoản demo")

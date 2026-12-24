@@ -82,6 +82,11 @@ def dau_van(chu, viec):
     return hmac.new(_khoa(viec), chu.encode(), hashlib.sha256).hexdigest()
 
 
+def hmac_chu(khoa, chu):
+    """Chữ ký trên một đoạn chữ bằng khóa cho trước, dùng để ký luật gửi xuống máy."""
+    return hmac.new(khoa.encode(), chu.encode(), hashlib.sha256).hexdigest()
+
+
 def khop(a, b):
     return hmac.compare_digest(a or "", b or "") and bool(a)
 

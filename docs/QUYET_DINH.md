@@ -174,3 +174,36 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 - **Tạm chọn:** `%LOCALAPPDATA%\OGKServer`, luôn ở ổ C:, tài khoản của bé không đọc được.
 - **Bị loại:** để trong thư mục dự án, vì `C:\OGK` mọi tài khoản đều đọc được, kể cả khóa mã hóa.
 - **Đổi ở đâu:** `NHA` trong `server/cau_hinh.py`, hoặc đặt `OGK_THU_MUC`.
+
+## Phiên 5, ngày 24/12/2026
+Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đặc tả đầy đủ: `docs/GIAO_THUC.md`.
+
+### Q5. Bấm khay thì tự đăng nhập web bằng gì
+- **Tạm chọn:** vé dùng một lần, sống 60 giây. Khay hỏi dịch vụ, dịch vụ xin server bằng token của máy.
+- **Bị loại:** lưu mật khẩu web của bé trên máy, vì ai đọc được tệp là có mật khẩu dùng mãi.
+- **Nhược điểm:** ai ngồi ở tài khoản Windows của bé cũng mở được trang của bé. Trình duyệt báo chứng chỉ không tin cậy cho tới khi cài CA; OGK không tự cài CA vào Windows.
+- **Đổi ở đâu:** `duong_web` trong `agent/ket_noi.py`, `tao_ve_khay` trong `server/kho.py`.
+
+### Q6. Chống sửa chính sách
+- **Tạm chọn:** HMAC-SHA256, mỗi máy một khóa riêng. Có số phiên bản để không ai đưa luật cũ vào lại.
+- **Bị loại:** chữ ký số. Nó hơn ở chỗ máy của bé không giữ khóa ký được, nhưng kẻ đọc được khóa trên máy bé thì đã có quyền quản trị và tắt được cả OGK.
+- **Nhược điểm:** lấy được khóa của một máy thì giả được luật cho đúng máy đó.
+- **Đổi ở đâu:** `luat_cho_may` trong `server/kho_thiet_bi.py`, `mo_goi` trong `agent/dieu_phoi.py`.
+
+### Q7. Mất liên lạc với server nhiều ngày
+- **Tạm chọn:** luật cũ vẫn áp mãi. Riêng "Khóa ngay" tự gỡ sau 7 ngày.
+- **Lý do:** ngắt mạng không được thành cách thoát luật, nhưng server hỏng cũng không được khóa máy của bé mãi mãi.
+- **Rủi ro:** bé ngắt mạng, tắt máy, chỉnh đồng hồ tới 8 ngày sau rồi bật lại thì "Khóa ngay" bị gỡ, và được tính là ngày mới. Có mạng lại thì giờ và số phút được sửa đúng, việc chỉnh đồng hồ hiện trong nhật ký. Phải nêu ở M3 và M6.
+- **Đổi ở đâu:** `HAN_LIEN_LAC` trong `agent/dieu_phoi.py`.
+
+### Q12. Bé có nhiều máy thì hạn mức tính thế nào
+- **Tạm chọn:** chung cho bé. Server cộng các máy, mỗi nhịp tim báo cho từng máy.
+- **Bị loại:** riêng từng máy, vì có hai máy là được gấp đôi giờ.
+- **Nhược điểm:** hai máy cùng mất mạng thì không biết của nhau, số được cộng lại khi có mạng.
+- **Đổi ở đâu:** `nhip` trong `server/kho_thiet_bi.py`, `_da_dung` trong `agent/dieu_phoi.py`.
+
+### Q24. Lần đầu ghép, làm sao biết đúng server
+- **Tạm chọn:** agent tải CA từ server rồi ghim lại. Người cài so dấu vân CA với dòng server in ra.
+- **Bị loại:** chép tệp CA sang máy bé bằng tay (chắc hơn nhưng khó làm); tin kho chứng chỉ của Windows (chứng chỉ phòng lab không có trong đó).
+- **Rủi ro:** người cài không so thì kẻ ở giữa mạng có thể giả làm server.
+- **Đổi ở đâu:** `lay_ca` trong `agent/ket_noi.py`.

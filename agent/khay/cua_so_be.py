@@ -209,6 +209,19 @@ class KhoiDong(ThongBao):
                               ("OGK ghi gì?", self.ghi_nhan, False), ("Đã biết", self.destroy, True))
 
 
+class TraLoi(ThongBao):
+    """Ba mẹ vừa trả lời điều bé xin."""
+
+    GIAY = 30
+
+    def bat_dau(self, **y):
+        self.y = y or {"loai": "more_time", "dong_y": True, "phut": 15, "ten": "", "loi_nhan": "Con làm xong bài nhé."}  # để xem thử
+        super().bat_dau()
+
+    def ve(self, c, t):
+        return self.khung_bao(c, t, *nd.tra_loi(self.y, t["ten_ph"]), ("Đã biết", self.destroy, True))
+
+
 class CanhBao(ThongBao):
     def bat_dau(self, phut=10):
         self.phut = phut

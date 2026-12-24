@@ -9,7 +9,6 @@ Bản thật do dịch vụ OGKAgent mở, kèm --ong. Tự chạy không có --
 
 import argparse
 import queue
-import socket
 import sys
 import threading
 import webbrowser
@@ -20,16 +19,16 @@ from agent.khay import noi_dung as nd
 from agent.khay import ve
 from agent.khay.bieu_tuong import BieuTuong
 from agent.khay.cua_so import ConGio
-from agent.khay.cua_so_be import BaoChan, BiChan, CanhBao, DemNguoc, GhiNhan, KhoiDong, XinGio
+from agent.khay.cua_so_be import BaoChan, BiChan, CanhBao, DemNguoc, GhiNhan, KhoiDong, TraLoi, XinGio
 from agent.khay.ghep_doi import GhepDoi
 from agent.khay.nguon_gia import KIEU, NguonGia
 
 CUA_SO = {  # tên việc: (cửa sổ, tham số)
     "con_gio": (ConGio, {}), "xin_gio": (XinGio, {}), "bao_chan": (BaoChan, {}), "ghi_nhan": (GhiNhan, {}),
     "khoi_dong": (KhoiDong, {}), "bi_chan": (BiChan, {}), "dem_nguoc": (DemNguoc, {}), "ghep_doi": (GhepDoi, {}),
+    "tra_loi": (TraLoi, {}),
     **{f"canh_bao_{p}": (CanhBao, {"phut": p}) for p in (10, 5, 1)},
 }
-WEB = ("127.0.0.1", 8443)
 CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
 
 
@@ -57,11 +56,9 @@ class UngDung:
         """Mở web của bé. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
         def thu():
             try:
-                socket.create_connection(WEB, 1.5).close()
+                webbrowser.open(self.nguon.duong_web())
             except OSError:
                 self.viec.put("con_gio")
-                return
-            webbrowser.open(f"https://{WEB[0]}:{WEB[1]}/be")  # phiên 5: kèm vé để tự đăng nhập (Q5)
         if not self.nguon.co_web:
             return self.mo("con_gio")
         threading.Thread(target=thu, daemon=True).start()

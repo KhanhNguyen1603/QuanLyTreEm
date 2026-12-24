@@ -45,6 +45,11 @@ class DemGio:
             self.ngay[ngay_that] = self.ngay.get(ngay_that, 0) + self.ngay.pop(n)
 
 
+    def it_nhat(self, ngay, giay):
+        """Server đã nhận chừng này giây từ máy này. Database trên máy bị mất thì số đã dùng cũng không về 0."""
+        self.ngay[ngay] = max(self.ngay.get(ngay, 0), giay)
+
+
 class DongHoTin:
     """Giờ tin cậy = giờ server lần cuối + đồng hồ đơn điệu. Đồng hồ Windows chỉ dùng lúc chưa có gì hơn."""
 

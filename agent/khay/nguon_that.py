@@ -16,7 +16,6 @@ MAT_DICH_VU = 4  # nhịp liền không gọi được thì khay tự thoát: kh
 
 class NguonThat:
     la_gia = False
-    co_web = False  # phiên 5: có server thì mở web của bé
 
     def __init__(self, goi, tay):
         self.goi, self.tay = goi, tay
@@ -56,6 +55,17 @@ class NguonThat:
         threading.Thread(target=vong, daemon=True, name="nhip").start()
 
     # ---------- cùng tên hàm với NguonGia ----------
+    @property
+    def co_web(self):
+        return self._t["da_ghep"]
+
+    def duong_web(self):
+        """Địa chỉ trang của bé kèm vé dùng một lần (Q5). Không tới được server thì OSError."""
+        tra = self.goi({"viec": "mo_web"})
+        if "loi" in tra:
+            raise OSError(tra["loi"])
+        return tra["duong"]
+
     def tinh_trang(self):
         return self._t
 

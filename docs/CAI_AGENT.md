@@ -37,6 +37,20 @@ cd "C:\Program Files\OGKAgent"
 .\ogk bo-chan example.org
 ```
 
+## Ghép với web
+CHƯA THỬ TRÊN WINDOWS, mới thử bằng agent giả lập.
+
+1. Máy chạy server: bật bằng `-m server --lan`, nhớ dòng **Dấu vân CA** và địa chỉ **Máy khác** nó in ra.
+2. Trên web của mẹ: **Con và máy**, **Ghép thêm máy**, được mã 8 ký tự, dùng trong 10 phút.
+3. Máy của bé, tài khoản quản trị, PowerShell mở bằng **Run as administrator** (thay bằng địa chỉ ở bước 1):
+   ```powershell
+   cd "C:\Program Files\OGKAgent"
+   .\ogk ghep https://192.168.1.5:8443
+   ```
+4. So dấu vân CA hiện ra với bước 1, khác thì dừng. Giống thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
+
+Ghép xong thì luật lấy từ web, các lệnh thử ở trên không dùng được nữa. Đổi luật, khóa máy, cộng giờ đều làm trên web. Muốn dùng lại lệnh thử thì gỡ rồi cài lại agent.
+
 ## Khôi phục DNS
 Dừng dịch vụ là DNS tự về như cũ:
 
@@ -49,7 +63,7 @@ Vẫn mất mạng thì chuột phải **khoi_phuc_dns.bat** (trong `C:\OGK\tool
 Làm bằng tay khi không có tệp nào: Settings, Network & internet, Ethernet hoặc Wi-Fi, DNS server assignment, Edit, chọn **Automatic (DHCP)**.
 
 ## Gỡ
-Chuột phải **go_agent.bat**, chọn **Run as administrator**. Tệp này trả DNS, gỡ dịch vụ, xóa cả hai thư mục trên, gồm số phút đã dùng.
+Chuột phải **go_agent.bat**, chọn **Run as administrator**. Tệp này trả DNS, gỡ dịch vụ, xóa cả hai thư mục trên, gồm số phút đã dùng. Máy đã ghép thì lịch sử trên web có thêm một dòng ghi OGK bị gỡ.
 
 ## Hỏng thì xem gì
 Đọc 20 dòng cuối của nhật ký, trong PowerShell quản trị:

@@ -1,4 +1,4 @@
-"""Bộ điều phối của agent, chạy trên máy giả: khóa máy, trông khay, đếm giờ, ghi nhận. CHƯA THỬ TRÊN WINDOWS."""
+"""Bộ điều phối của agent, chạy trên máy giả: khóa máy, trông khay, đếm giờ, ghi nhận."""
 
 import json
 import os
