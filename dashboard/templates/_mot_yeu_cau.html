@@ -13,7 +13,7 @@
   </div>
   <div class="thoai"><p>{% if not gio %}<strong class="ten-mien">{{ y.subject }}</strong><br>{% endif %}“{{ y.reason }}”</p></div>
   {% if cho %}
-  <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#yc-{{ y.id }}" hx-swap="outerHTML" hx-disabled-elt="find .nut">
+  <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#yc-{{ y.id }}" hx-swap="outerHTML" hx-disabled-elt="find .nut"><input type="hidden" name="csrf" value="{{ csrf }}">
     {% if gio %}
     <fieldset class="chon">
       <legend>Cho thêm bao nhiêu</legend>

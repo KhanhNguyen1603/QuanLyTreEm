@@ -8,10 +8,11 @@ Xem nhanh:  python -m demo.du_lieu_gia
 
 import hashlib
 import random
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 
-# Việt Nam không đổi giờ theo mùa, nên dùng độ lệch cố định, khỏi cần cài dữ liệu múi giờ trên Windows.
-GIO_VN = timezone(timedelta(hours=7))
+from server import mac_dinh
+from server.tinh import GIO_VN
+
 GIO_GIA = time(19, 30)  # bản giả luôn coi bây giờ là 19:30, để hôm nào mở lên cũng có số liệu
 
 LOAI_SU_KIEN = {
@@ -42,29 +43,17 @@ def _gio_dau(ngay):
     return 14 if ngay.weekday() >= 5 else 17
 
 
-def _lich(*khoang):
-    """Đổi các khoảng giờ cho phép thành chuỗi 48 ký tự, mỗi ký tự là 30 phút: 1 là cho dùng."""
-    o = ["0"] * 48
-    for dau, cuoi in khoang:
-        for i in range(int(dau * 2), int(cuoi * 2)):
-            o[i] = "1"
-    return "".join(o)
-
-
 def _luat(id_, child_id, version, thuong, cuoi_tuan):
-    ngay_thuong = _lich((17, 20.5))
-    nghi = _lich((8, 11), (14, 20.5))
     bam = lambda ten: hashlib.sha256(("du-lieu-gia:" + ten).encode()).hexdigest()
     return {
-        "id": id_, "child_id": child_id, "version": version, "timezone": "Asia/Ho_Chi_Minh",
+        "id": id_, "child_id": child_id, "version": version, "timezone": mac_dinh.MUI_GIO,
         "quota_weekday": thuong, "quota_weekend": cuoi_tuan,
-        "schedule": [ngay_thuong] * 5 + [nghi] * 2,  # thứ Hai đứng đầu
+        "schedule": list(mac_dinh.LICH),
         "apps": [{"name": t, "sha256": bam(t), "category": n, "action": "allow"} for t, (n, _) in UNG_DUNG.items()]
         + [{"name": t, "sha256": bam(t), "category": "tro_choi" if t == "Roblox" else "mang_xa_hoi",
             "action": "block"} for t in APP_CHAN],
         "domains": [{"domain": t, "action": "block"} for t in TEN_MIEN_CHAN],
-        "categories": {"giao_duc": "allow", "giai_tri": "allow", "tro_choi": "allow", "mang_xa_hoi": "block",
-                       "khong_phu_hop": "block", "chua_phan_loai": None},  # None: chờ chốt Q11
+        "categories": dict(mac_dinh.NHOM),
     }
 
 
@@ -185,12 +174,7 @@ def tao(ngay=None):
             yeu_cau(6, 2, 2, "wrong_block", None, "thu-vien-sach.example", "Con cần tìm truyện cho bài tập đọc.",
                     luc(0, 18, 52)),
         ],
-        # Miễn chặn vĩnh viễn (NT6): không ai tắt được, kể cả phụ huynh.
-        "always_allowed": [
-            {"name": "Cổng thông tin của trường", "domain": "truong-cua-con.example"},
-            {"name": "Tổng đài bảo vệ trẻ em 111", "domain": "tongdai111.vn"},
-            {"name": "Dịch vụ khẩn cấp 113, 114, 115", "domain": "khan-cap.example"},
-        ],
+        "always_allowed": mac_dinh.LUON_MO,
         "enrollments": [],  # mã ghép đôi: {code, child_id, expires_at}
         "admin_log": [
             {"id": 1, "ts": luc(6, 9, 30), "actor_id": 4, "ip": "192.168.1.5", "account_id": 6, "action": "lock"},

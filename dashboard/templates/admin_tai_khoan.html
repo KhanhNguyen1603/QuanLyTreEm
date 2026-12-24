@@ -6,7 +6,8 @@
 <ul class="the nhat-ky">
   {% for a in ds %}<li><div><h3>{{ a.name }}</h3><p class="mo ten-mien">{{ a.email }}</p><p class="mo">Tạo {{ luc(a.created_at) }}</p></div>
     <span class="nhan {{ 'xanh' if a.status == 'active' else 'do' }}">{{ 'Đang dùng' if a.status == 'active' else 'Đang khóa' }}</span>
-    <form method="post" action="/quan-tri/{{ a.id }}/{{ 'khoa' if a.status == 'active' else 'mo' }}">
+    <form method="post" action="/quan-tri/{{ a.id }}/{{ 'khoa' if a.status == 'active' else 'mo' }}"><input type="hidden" name="csrf" value="{{ csrf }}">
       <button class="nut nho {{ 'do' if a.status == 'active' else 'xanh' }}" aria-label="{{ 'Khóa' if a.status == 'active' else 'Mở lại' }} {{ a.email }}">{{ 'Khóa' if a.status == 'active' else 'Mở lại' }}</button></form></li>{% endfor %}
 </ul>
+{% with ds_trang = ds, duong = '/quan-tri?', neo = '' %}{% include "_trang.html" %}{% endwith %}
 {% endblock %}

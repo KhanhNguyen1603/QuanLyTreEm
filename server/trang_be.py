@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from server.kho_gia import DuLieuSai, KhongCo
+from server.chung import DuLieuSai, KhongCo
 
 LY_DO = ["Em chưa xong bài", "Em đang làm dở", "Em muốn xem nốt"]
 
@@ -34,22 +34,22 @@ def gan(app, c):
         return ve(request, "be_tuan.html", nguoi, ngay=ngay, b=kho.bao_cao(ph, id_, ngay))
 
     @app.get("/be/luat", response_class=HTMLResponse)
-    def luat(request: Request, nguoi=be):
+    def luat(request: Request, trang: int = 1, nguoi=be):
         ph, id_, ten_ph = ho_so(nguoi)
         return ve(request, "be_luat.html", nguoi, luat=kho.luat(id_), ten_ph=ten_ph, thu_nay=kho.nay.weekday(),
-                  luon_mo=kho.d["always_allowed"], nhat_ky=kho.nhat_ky(ph, id_))
+                  luon_mo=kho.luon_mo(), nhat_ky=kho.nhat_ky(ph, id_, trang))
 
     # ---------- yêu cầu (NT3) ----------
-    def ve_yeu_cau(request, nguoi, ma=200, **kem):
+    def ve_yeu_cau(request, nguoi, ma=200, trang=1, **kem):
         ph, id_, ten_ph = ho_so(nguoi)
-        ds = kho.yeu_cau_cua_be(id_)
-        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=ds, ten_ph=ten_ph, LY_DO=LY_DO, co_may=bool(kho.may_cua_con(id_)),
-                  dang_xin=next((y for y in ds if y["kind"] == "more_time" and y["status"] == "pending"), None),
+        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO,
+                  co_may=bool(kho.may_cua_con(id_)),
+                  dang_xin=next((y for y in kho.yeu_cau_cua_be(id_) if y["kind"] == "more_time" and y["status"] == "pending"), None),
                   chan=kho.bi_chan_cua_be(id_, 7), **kem)
 
     @app.get("/be/yeu-cau", response_class=HTMLResponse)
-    def trang_yeu_cau(request: Request, bao: str = "", nguoi=be):
-        return ve_yeu_cau(request, nguoi, chon=bao)
+    def trang_yeu_cau(request: Request, bao: str = "", trang: int = 1, nguoi=be):
+        return ve_yeu_cau(request, nguoi, trang=trang, chon=bao)
 
     @app.post("/be/yeu-cau")
     def gui(request: Request, loai: str = Form(...), phut: int = Form(15), ve_cai_gi: str = Form(""), san: str = Form(""),
@@ -62,13 +62,7 @@ def gan(app, c):
         return c.ve_trang(request, "/be/yeu-cau", f"Đã gửi cho {ten_ph}. {ten_ph} trả lời thì em thấy ngay ở đây.")
 
     # ---------- mở web từ khay (G5) ----------
-    @app.get("/gia/bam-khay/{child_id}")
-    def gia_bam_khay(child_id: int):
-        """CHỈ CÓ Ở BẢN GIẢ: thay cho việc bấm trái vào biểu tượng khay. Bản thật xin vé theo cách chốt ở Q5."""
-        if not kho.la_gia:
-            raise KhongCo
-        return RedirectResponse(f"/tu-khay?vao={kho.tao_ve_khay(child_id)}", 303)
-
+    # Cách khay xin vé (kho.tao_ve_khay) sẽ chốt ở Q5, phiên 5. Hiện chưa có đường nào trên web để xin vé.
     @app.get("/tu-khay", response_class=HTMLResponse)
     def tu_khay(request: Request, vao: str = ""):
         be_moi = kho.dung_ve_khay(vao)

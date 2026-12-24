@@ -3,7 +3,10 @@
 Web phụ huynh và web của bé gọi chung các hàm này nên số liệu hai bên luôn giống nhau.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+# Việt Nam không đổi giờ theo mùa, nên dùng độ lệch cố định, khỏi cần cài dữ liệu múi giờ trên Windows.
+GIO_VN = timezone(timedelta(hours=7))
 
 
 def _cua_ngay(events, child_id, ngay, loai):
@@ -11,12 +14,16 @@ def _cua_ngay(events, child_id, ngay, loai):
             and datetime.fromisoformat(e["ts"]).date() == ngay)
 
 
+def giay_cua_ngay(events, child_id, ngay, loai):
+    return sum(e["duration_sec"] for e in _cua_ngay(events, child_id, ngay, loai))
+
+
 def phut_da_dung(events, child_id, ngay):
-    return sum(e["duration_sec"] for e in _cua_ngay(events, child_id, ngay, "app_stop")) // 60
+    return giay_cua_ngay(events, child_id, ngay, "app_stop") // 60
 
 
 def phut_cong_them(events, child_id, ngay):
-    return sum(e["duration_sec"] for e in _cua_ngay(events, child_id, ngay, "override_granted")) // 60
+    return giay_cua_ngay(events, child_id, ngay, "override_granted") // 60
 
 
 def han_muc(luat, ngay):
@@ -139,6 +146,7 @@ TEN_MUC = {
     "quota_weekday": "Hạn mức ngày thường", "quota_weekend": "Hạn mức cuối tuần", "schedule": "Lịch tuần",
     "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "command": "Lệnh ngay",
     "child": "Tài khoản của con", "device": "Máy của con", "data": "Dữ liệu", "recovery": "Mã khôi phục",
+    "clock": "Đồng hồ máy của con", "tray": "Biểu tượng khay", "uninstall": "Gỡ cài đặt OGK",  # do máy của con báo lên (Q9)
 }
 
 

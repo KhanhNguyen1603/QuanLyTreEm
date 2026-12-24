@@ -1,47 +1,27 @@
 import re
-from datetime import date
 
-import pytest
-from fastapi.testclient import TestClient
-
-from server.app import tao_app
-from server.kho_gia import KhoGia
+from tests.ho_tro import Khach, vao
 
 HTMX = {"HX-Request": "true"}
 
 
-@pytest.fixture
-def app():
-    return tao_app(KhoGia(date(2026, 12, 24)))
-
-
-def vao(app, email):
-    c = TestClient(app)
-    assert c.post("/dang-nhap", data={"email": email, "mat_khau": "gi cung duoc"}).status_code == 200
-    return c
-
-
-@pytest.fixture
-def me(app):
-    return vao(app, "me.lan@example.com")
-
-
-def test_moi_trang_mo_duoc_va_hien_du_lieu_gia(app, me):
+def test_moi_trang_mo_duoc_va_gia_dinh_mau_ghi_ro_du_lieu_gia(app, me):
     for duong in ("/tong-quan", "/yeu-cau", "/bao-cao", "/gio-dung", "/ung-dung", "/con-va-may", "/lich-su", "/muc-khac"):
         r = me.get(duong)
         assert r.status_code == 200 and "DỮ LIỆU GIẢ" in r.text, duong
     for duong in ("/dang-nhap", "/dang-ky"):
-        assert "DỮ LIỆU GIẢ" in TestClient(app).get(duong).text
+        r = Khach(app).get(duong)
+        assert r.status_code == 200 and "DỮ LIỆU GIẢ" not in r.text  # chưa đăng nhập thì không có số liệu nào
 
 
 def test_khong_tai_gi_tu_ben_ngoai(app, me):
-    for trang in (me.get("/tong-quan"), TestClient(app).get("/dang-nhap")):
+    for trang in (me.get("/tong-quan"), Khach(app).get("/dang-nhap")):
         assert not re.search(r'(src|href)="(https?:)?//', trang.text)
         assert "default-src 'self'" in trang.headers["content-security-policy"]
 
 
 def test_chua_dang_nhap_thi_ve_trang_dang_nhap(app):
-    c = TestClient(app, follow_redirects=False)
+    c = Khach(app, follow_redirects=False)
     assert c.get("/tong-quan").headers["location"] == "/dang-nhap"
     assert c.post("/con/1/lenh/khoa", headers=HTMX).headers["hx-redirect"] == "/dang-nhap"
 
@@ -54,10 +34,11 @@ def test_be_khong_vao_duoc_trang_va_lenh_cua_phu_huynh(app):
 
 
 def test_phu_huynh_khac_khong_dung_duoc_vao_con_cua_me_lan(app):
-    c = TestClient(app)
+    c = Khach(app)
     r = c.post("/dang-ky", data={"ten": "Bố Nam", "email": "bo.nam@example.com", "mat_khau": "x" * 10, "nhap_lai": "x" * 10})
     assert "Mã khôi phục của bạn" in r.text
-    assert "Chưa có con nào" in c.get("/tong-quan").text
+    trang = c.get("/tong-quan").text
+    assert "Chưa có con nào" in trang and "DỮ LIỆU GIẢ" not in trang  # gia đình thật, số liệu thật
     assert c.post("/con/1/lenh/khoa").status_code == 404
     assert c.post("/yeu-cau/5", data={"quyet_dinh": "dong_y"}).status_code == 404
 
@@ -65,7 +46,7 @@ def test_phu_huynh_khac_khong_dung_duoc_vao_con_cua_me_lan(app):
 def test_dang_ky_bao_loi(app):
     dung = {"ten": "Bố Nam", "email": "bo.nam@example.com", "mat_khau": "x" * 10, "nhap_lai": "x" * 10}
     for sai in ({"mat_khau": "ngan", "nhap_lai": "ngan"}, {"nhap_lai": "khac"}, {"email": "me.lan@example.com"}, {"ten": " "}):
-        assert TestClient(app).post("/dang-ky", data={**dung, **sai}).status_code == 400
+        assert Khach(app).post("/dang-ky", data={**dung, **sai}).status_code == 400
 
 
 def test_cong_gio_khoa_va_mo_khoa(me):

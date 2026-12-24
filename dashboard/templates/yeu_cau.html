@@ -5,7 +5,8 @@
 {% if dang_cho %}<div class="luoi">{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% else %}<div class="the trong"><img src="/static/hinh/gau.svg" alt="" width="110" height="106"><p>Không có yêu cầu nào đang chờ.</p></div>{% endif %}
 {% if da_xong %}
-<h2 class="tach">Đã trả lời</h2>
+<h2 class="tach" id="da-xong">Đã trả lời</h2>
 <div class="the ds-xong">{% for y in da_xong %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
+{% with ds_trang = da_xong, duong = '/yeu-cau?', neo = '#da-xong' %}{% include "_trang.html" %}{% endwith %}
 {% endif %}
 {% endblock %}

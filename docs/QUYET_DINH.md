@@ -81,8 +81,31 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Lý do của sinh viên:** giữ số phút để bé không được thêm giờ nhờ việc xóa.
 - **Bị loại:** xóa luôn tài khoản của bé.
 - **Ai chốt:** sinh viên; phần giữ tài khoản của bé là yêu cầu riêng của sinh viên.
+- **AI tạm hiểu, chờ sinh viên xác nhận:** "lịch sử" là lịch sử dùng máy, không phải lịch sử đổi luật, vì đó là nhật ký kiểm toán. Số phút mẹ đã cộng hôm nay cũng giữ, nếu không thì bé bị mất giờ mẹ cho.
 
 ### G9. Server phải chạy được trên Windows trước hết
 - **Chọn:** Windows là nơi chạy chính của server, Linux chỉ là máy phát triển.
 - **Lý do của sinh viên:** máy của thầy dùng để chạy server là Windows.
 - **Ai chốt:** sinh viên.
+
+### Q17. Tên miền thật trong danh sách luôn mở (NT6)
+- **AI tạm chọn, chờ sinh viên chốt:** `tongdai111.vn` là tên thật. Cổng trường và dịch vụ khẩn cấp đang là tên giữ chỗ `.example`, vì AI không tự bịa tên miền.
+- **Đổi ở đâu:** `LUON_MO` trong `server/mac_dinh.py`.
+
+### Q18. Khóa 15 phút tính theo cái gì
+- **AI tạm chọn, chờ sinh viên chốt:** theo email người ta gõ, lưu trong database. Kèm giới hạn mỗi IP 30 lần gõ mật khẩu trong 5 phút. Gõ sai mật khẩu ở form xóa dữ liệu, gỡ máy cũng tính chung.
+- **Lý do:** tắt server mở lại vẫn còn khóa; email không có thật cũng bị khóa y như vậy, nên không dò được email nào có tài khoản.
+- **Bị loại:** khóa theo IP, vì cả nhà chung một IP; bé gõ sai thì mẹ cũng bị khóa ở mọi máy.
+- **Rủi ro:** bé biết email của mẹ thì cố ý gõ sai 5 lần để mẹ không đăng nhập được trong 15 phút. Phiên mẹ đang mở vẫn dùng được, và mẹ có thể vào bằng mã khôi phục.
+
+### Q19. Trường nào được mã hóa AES-GCM
+- **AI tạm chọn, chờ sinh viên chốt:** tên và email mọi người, tên máy, tài khoản Windows, tên ứng dụng và trang web trong lịch sử, lời bé viết và lời mẹ trả lời, giá trị cũ và mới trong nhật ký.
+- **Không mã hóa:** thời gian, số phút, loại sự kiện, địa chỉ IP, danh sách ứng dụng và trang web trong luật, vì cần lọc và so khớp.
+- **Rủi ro:** ai lấy được cả database lẫn tệp `.env` thì đọc được hết.
+- **Đổi ở đâu:** cột kiểu `MaHoa` trong `server/bang.py`, kèm một migration.
+
+### Q20. Nhật ký kiểm toán giữ bao lâu
+- **AI tạm chọn, chờ sinh viên chốt:** 90 ngày, giống sự kiện và yêu cầu. Server tự xóa lúc bật và mỗi 6 giờ.
+- **Lý do:** đề ghi thời hạn lưu trữ là 90 ngày, không nói ngoại lệ.
+- **Nhược điểm:** sau 90 ngày không tra được ai đã đổi luật.
+- **Đổi ở đâu:** hàm `don_cu` trong `server/kho.py`.

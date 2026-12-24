@@ -31,6 +31,7 @@
         {% for ten, phut, nhom in b.ung_dung %}<li>{{ hinh_nhom(nhom) }}<div><p><b>{{ ten }}</b><span>{{ phut | phut }}</span></p>{{ o_phut(phut) }}</div></li>{% endfor %}
       </ul>
       <p class="chu-thich"><span class="o-phut"><i></i></span>Mỗi ô là 5 phút.</p>
+      {% elif t.da_dung %}<p class="mo">{{ ten_ph }} đã xóa chi tiết của hôm nay. OGK chỉ còn nhớ em đã dùng {{ t.da_dung | phut }}.</p>
       {% else %}<p class="mo">Hôm nay em chưa dùng máy.</p>{% endif %}
     </section>
     {% if b.ten_mien %}<section class="the khung">

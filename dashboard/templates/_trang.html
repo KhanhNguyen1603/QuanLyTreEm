@@ -1,0 +1,6 @@
+{# Chuyển trang của danh sách dài, chỉ hiện khi có hơn một trang. Cần: ds_trang, duong (kết thúc bằng ? hoặc &) #}
+{% if ds_trang.so_trang > 1 %}<nav class="chuyen-trang" aria-label="Chuyển trang">
+  {% if ds_trang.trang > 1 %}<a class="nut nho trang" href="{{ duong }}trang={{ ds_trang.trang - 1 }}{{ neo }}">Mới hơn</a>{% endif %}
+  <span class="mo">Trang {{ ds_trang.trang }} / {{ ds_trang.so_trang }}</span>
+  {% if ds_trang.trang < ds_trang.so_trang %}<a class="nut nho trang" href="{{ duong }}trang={{ ds_trang.trang + 1 }}{{ neo }}">Cũ hơn</a>{% endif %}
+</nav>{% endif %}

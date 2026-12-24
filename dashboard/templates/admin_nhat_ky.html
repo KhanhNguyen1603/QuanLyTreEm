@@ -6,4 +6,5 @@
   {% for n in nhat_ky %}<li><div><h3>{{ 'Khóa' if n.action == 'lock' else 'Mở lại' }} tài khoản</h3><p class="ten-mien">{{ n.email }}</p></div>
     <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}
 </ol>
+{% with ds_trang = nhat_ky, duong = '/quan-tri/nhat-ky?', neo = '' %}{% include "_trang.html" %}{% endwith %}
 {% endblock %}

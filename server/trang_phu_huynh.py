@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from server.kho_gia import DuLieuSai, KhongCo
+from server.chung import DuLieuSai, KhongCo
 from server.trang_tai_khoan import loi_mat_khau
 
 HINH = {"ho": "Hổ", "gau": "Gấu", "gau-truc": "Gấu trúc", "tho": "Thỏ"}
@@ -48,9 +48,9 @@ def gan(app, c):
 
     # ---------- Yêu cầu ----------
     @app.get("/yeu-cau", response_class=HTMLResponse)
-    def trang_yeu_cau(request: Request, nguoi=phu_huynh):
+    def trang_yeu_cau(request: Request, trang: int = 1, nguoi=phu_huynh):
         return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True),
-                  da_xong=kho.yeu_cau(nguoi["id"], False))
+                  da_xong=kho.yeu_cau(nguoi["id"], False, trang))
 
     @app.post("/yeu-cau/{id_}")
     def tra_loi(request: Request, id_: int, quyet_dinh: str = Form(...), phut: int = Form(15),
@@ -95,7 +95,7 @@ def gan(app, c):
     def ung_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
         ds, x = chon_con(nguoi, con)
         return ve(request, "ung_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None,
-                  luon_mo=kho.d["always_allowed"])
+                  luon_mo=kho.luon_mo())
 
     @app.post("/con/{child_id}/{loai}")
     def bat_tat(request: Request, child_id: int, loai: str, muc: str = Form(...), cho: bool = Form(...), nguoi=phu_huynh):
@@ -131,7 +131,7 @@ def gan(app, c):
             loi = loi_mat_khau(mat_khau, nhap_lai)
             if loi or hinh not in HINH:
                 raise DuLieuSai(loi or "Bạn chọn một hình cho con.")
-            kho.them_con(nguoi["id"], ten, tuoi, hinh, email, ip(request))
+            kho.them_con(nguoi["id"], ten, tuoi, hinh, email, mat_khau, ip(request))
         except DuLieuSai as loi:
             ds = [{**x, "email": kho.email_cua_con(x["id"]), "may": kho.may_cua_con(x["id"])} for x in kho.con_cua(nguoi["id"])]
             return ve(request, "con_va_may.html", nguoi, 400, ds=ds, HINH=HINH, loi=str(loi),
@@ -143,44 +143,37 @@ def gan(app, c):
         ma = kho.tao_ma_ghep(nguoi["id"], child_id, ip(request))
         return ve(request, "ma_ghep.html", nguoi, x=kho.mot_con(nguoi["id"], child_id), ma_ghep=ma)
 
-    def can_mat_khau(request, mat_khau):
-        """Việc khó lấy lại thì hỏi mật khẩu lần nữa (G5). Bản giả chỉ kiểm là có gõ."""
-        if not mat_khau:
-            return c.ve_trang(request, "/con-va-may", "Bạn cần gõ mật khẩu của mình.", True)
-
-    @app.post("/con-va-may/{child_id}/mat-khau")
+    @app.post("/con-va-may/{child_id}/mat-khau", dependencies=[c.han_che])
     def mat_khau_con(request: Request, child_id: int, mat_khau: str = Form(""), moi: str = Form(""), nhap_lai: str = Form(""),
                      nguoi=phu_huynh):
         ten = kho.mot_con(nguoi["id"], child_id)["name"]
         loi = loi_mat_khau(moi, nhap_lai)
         if loi:
             return c.ve_trang(request, "/con-va-may", loi, True)
-        thieu = can_mat_khau(request, mat_khau)
-        if thieu:
-            return thieu
-        c.huy_phien(kho.dat_lai_mat_khau_con(nguoi["id"], child_id, ip(request)))
+        if sai := c.sai_mat_khau(request, nguoi, mat_khau):
+            return sai
+        kho.dat_lai_mat_khau_con(nguoi["id"], child_id, moi, ip(request))
         return c.ve_trang(request, "/con-va-may", f"Đã đặt mật khẩu mới cho {ten}. {ten} cần đăng nhập lại ở các máy khác.")
 
-    @app.post("/con-va-may/{child_id}/xoa-du-lieu")
+    @app.post("/con-va-may/{child_id}/xoa-du-lieu", dependencies=[c.han_che])
     def xoa_du_lieu(request: Request, child_id: int, mat_khau: str = Form(""), nguoi=phu_huynh):
         ten = kho.mot_con(nguoi["id"], child_id)["name"]
-        thieu = can_mat_khau(request, mat_khau)
-        if thieu:
-            return thieu
+        if sai := c.sai_mat_khau(request, nguoi, mat_khau):
+            return sai
         kho.xoa_du_lieu(nguoi["id"], child_id, ip(request))
-        return c.ve_trang(request, "/con-va-may", f"Đã xóa toàn bộ dữ liệu sử dụng của {ten}.")
+        return c.ve_trang(request, "/con-va-may", f"Đã xóa toàn bộ dữ liệu sử dụng của {ten}. Muốn dùng tiếp thì ghép lại máy.")
 
-    @app.post("/may/{device_id}/go")
+    @app.post("/may/{device_id}/go", dependencies=[c.han_che])
     def go_may(request: Request, device_id: int, mat_khau: str = Form(""), nguoi=phu_huynh):
-        thieu = can_mat_khau(request, mat_khau)
-        if thieu:
-            return thieu
+        kho.mot_may(nguoi["id"], device_id)
+        if sai := c.sai_mat_khau(request, nguoi, mat_khau):
+            return sai
         return c.ve_trang(request, "/con-va-may", f"Đã gỡ {kho.go_may(nguoi['id'], device_id, ip(request))}.")
 
     # ---------- Lịch sử, mục khác ----------
     @app.get("/lich-su", response_class=HTMLResponse)
-    def lich_su(request: Request, con: int | None = None, nguoi=phu_huynh):
-        return ve(request, "lich_su.html", nguoi, ds=kho.con_cua(nguoi["id"]), con=con, nhat_ky=kho.nhat_ky(nguoi["id"], con))
+    def lich_su(request: Request, con: int | None = None, trang: int = 1, nguoi=phu_huynh):
+        return ve(request, "lich_su.html", nguoi, ds=kho.con_cua(nguoi["id"]), con=con, nhat_ky=kho.nhat_ky(nguoi["id"], con, trang))
 
     @app.get("/muc-khac", response_class=HTMLResponse)
     def muc_khac(request: Request, nguoi=phu_huynh):

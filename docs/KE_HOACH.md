@@ -57,7 +57,16 @@ Máy của thầy chạy server bằng **Windows**, nên server phải chạy đ
 | Q12 | Hạn mức tính chung cho trẻ hay riêng từng máy? Gợi ý: chung cho trẻ, server cộng dồn | 5 |
 | Q16 | Phụ huynh quên mật khẩu: admin đặt lại, hay mã khôi phục đưa lúc đăng ký? (admin đặt lại được thì có thể vào xem dữ liệu của trẻ) | 1 |
 
-Phát sinh thêm thì đánh số tiếp từ Q17.
+Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QUYET_DINH.md`):
+
+| # | Quyết định | Chốt ở phiên |
+|---|---|---|
+| Q17 | Tên miền thật của cổng trường và dịch vụ khẩn cấp trong danh sách luôn mở | 4 |
+| Q18 | Khóa 15 phút theo email: bé cố ý gõ sai để khóa mẹ thì sao? | 3 |
+| Q19 | Mã hóa những trường nào | 3 |
+| Q20 | Nhật ký kiểm toán có tự xóa sau 90 ngày không | 3 |
+
+Phát sinh thêm thì đánh số tiếp.
 
 ## Những chỗ dễ sai, đọc trước khi code
 
@@ -127,16 +136,17 @@ Bản mỏng nhất chạy xuyên suốt, dùng lại các cửa sổ của phi�
 **Sinh viên thử:** đăng nhập `Be`, mở trang bị chặn và trang bình thường, tắt khay, tắt dịch vụ, xem mạng có còn.
 
 ## Phiên 3: Server thật, thay dữ liệu giả trên web
-- [ ] Mô hình 1 phụ huynh : n trẻ : m thiết bị; migration; dữ liệu mẫu và tài khoản demo
-- [ ] Đăng nhập email + mật khẩu cho phụ huynh và trẻ; ba vai trò `parent`, `child-view`, `admin`
-- [ ] Phụ huynh tạo tài khoản cho con và đặt lại mật khẩu
-- [ ] Argon2id, tối thiểu 10 ký tự, khóa 15 phút sau 5 lần sai, giới hạn tần suất theo IP
-- [ ] Cookie HttpOnly, Secure, SameSite=Lax, hạn 12 giờ, đăng xuất hủy phiên ở server, chống CSRF
-- [ ] TLS 1.2 trở lên; AES-GCM cho trường nhạy cảm; khóa lấy từ biến môi trường; băm bí mật thiết bị
-- [ ] Kiểm tra quyền sở hữu ở tầng truy vấn; có test phụ huynh A không xem được con của B
-- [ ] Nhật ký kiểm toán: ai, lúc nào, IP, giá trị cũ và mới
-- [ ] Mọi trang web dùng dữ liệu thật; phân trang cho các danh sách dài
-- [ ] "Xóa toàn bộ dữ liệu của con tôi"; tự xóa sau 90 ngày
+Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ngày 24/12/2026, CHƯA THỬ TRÊN WINDOWS, chờ sinh viên kiểm.
+- [~] Mô hình 1 phụ huynh : n trẻ : m thiết bị; migration; dữ liệu mẫu và tài khoản demo
+- [~] Đăng nhập email + mật khẩu cho phụ huynh và trẻ; ba vai trò `parent`, `child-view`, `admin`
+- [~] Phụ huynh tạo tài khoản cho con và đặt lại mật khẩu
+- [~] Argon2id, tối thiểu 10 ký tự, khóa 15 phút sau 5 lần sai, giới hạn tần suất theo IP
+- [~] Cookie HttpOnly, Secure, SameSite=Lax, hạn 12 giờ, đăng xuất hủy phiên ở server, chống CSRF
+- [~] TLS 1.2 trở lên; AES-GCM cho trường nhạy cảm; khóa lấy từ biến môi trường; băm bí mật thiết bị (đã có cột và hàm băm; bí mật thật sinh ra lúc ghép máy, phiên 5)
+- [~] Kiểm tra quyền sở hữu ở tầng truy vấn; có test phụ huynh A không xem được con của B
+- [~] Nhật ký kiểm toán: ai, lúc nào, IP, giá trị cũ và mới
+- [~] Mọi trang web dùng dữ liệu thật; phân trang cho các danh sách dài (số liệu dùng máy vẫn là mẫu tới khi có agent, web ghi rõ DỮ LIỆU GIẢ)
+- [~] "Xóa toàn bộ dữ liệu của con tôi"; tự xóa sau 90 ngày
 - [ ] Xuất báo cáo tuần ra CSV (NÊN CÓ)
 
 **Sinh viên thử:** đổi một luật rồi tải lại trang xem có còn; nhập sai mật khẩu 5 lần; đổi số id trên thanh địa chỉ để xem trộm; dùng tài khoản trẻ gõ thẳng địa chỉ trang phụ huynh.

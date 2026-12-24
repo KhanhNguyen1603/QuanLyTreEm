@@ -181,6 +181,7 @@ summary { cursor: pointer; color: #0b66a8; font-weight: 700; padding: .4rem 0; }
 .bao { margin: 0 0 1rem; padding: .75rem 1.1rem; border-radius: 18px; background: var(--xanh-nhat); color: var(--xanh-chu); font-weight: 700; animation: hien .3s; }
 .bao.loi { background: var(--do-nhat); color: var(--do-chu); }
 select { appearance: none; background: #fff url(hinh/xuong.svg) right .8rem center / 1rem no-repeat; padding-right: 2.2rem; }
+.chuyen-trang { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 1rem 0; }
 .vien-con, .vien-ngay { display: flex; gap: .5rem; margin-bottom: 1rem; }
 .vien-con a, .vien-ngay a { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.9rem; padding: .2rem 1.1rem; border-radius: 99px; background: #fff; box-shadow: var(--bong); color: var(--chu); font: 600 1.0625rem/1.2 var(--tieu-de); text-decoration: none; white-space: nowrap; }
 .vien-con .thu { width: 2.1rem; margin-left: -.35rem; }

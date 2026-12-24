@@ -14,12 +14,12 @@
   {% block them_dau %}{% endblock %}
 </head>
 <body class="{{ 'co-menu' if nguoi and MENU[nguoi.role] else '' }}">
-{% if du_lieu_gia %}<p class="bang-gia"><strong>DỮ LIỆU GIẢ</strong> Không có máy nào bị khóa thật.</p>{% endif %}
+{% if du_lieu_mau %}<p class="bang-gia"><strong>DỮ LIỆU GIẢ</strong> Số liệu dùng máy là mẫu, không có máy nào bị khóa thật. Thay đổi của bạn được lưu thật.</p>{% endif %}
 {% if nguoi %}
 <header class="dau">
   <a class="ten-sp" href="/"><img src="/static/ogk.svg" alt="" width="34" height="34">OGK</a>
   {% if MENU[nguoi.role] %}{% include "_menu.html" %}{% endif %}
-  <form class="thoat" method="post" action="/dang-xuat">
+  <form class="thoat" method="post" action="/dang-xuat"><input type="hidden" name="csrf" value="{{ csrf }}">
     <span>{{ nguoi.name }}</span><button class="nut-chu">{{ bt('ra') }} Đăng xuất</button>
   </form>
 </header>

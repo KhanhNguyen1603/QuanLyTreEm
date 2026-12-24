@@ -27,7 +27,7 @@ CUA_SO = {  # tên việc: (cửa sổ, tham số)
     "khoi_dong": (KhoiDong, {}), "bi_chan": (BiChan, {}), "dem_nguoc": (DemNguoc, {}), "ghep_doi": (GhepDoi, {}),
     **{f"canh_bao_{p}": (CanhBao, {"phut": p}) for p in (10, 5, 1)},
 }
-WEB = ("127.0.0.1", 8000)
+WEB = ("127.0.0.1", 8443)
 CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
 
 
@@ -59,7 +59,7 @@ class UngDung:
             except OSError:
                 self.viec.put("con_gio")
                 return
-            webbrowser.open(f"http://{WEB[0]}:{WEB[1]}/gia/bam-khay/{self.nguon.child_id}")
+            webbrowser.open(f"https://{WEB[0]}:{WEB[1]}/be")  # phiên 5: kèm vé để tự đăng nhập (Q5)
         threading.Thread(target=thu, daemon=True).start()
 
     def _doc_viec(self):

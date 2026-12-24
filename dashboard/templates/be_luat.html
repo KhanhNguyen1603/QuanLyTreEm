@@ -42,10 +42,10 @@
     <p class="chu-thich">Em thấy chặn nhầm? <a href="/be/yeu-cau#bao-chan">Báo cho {{ ten_ph }}</a></p>
   </section>
 </div>
-<h2 class="tach">Ba mẹ đã đổi gì</h2>
+<h2 class="tach" id="lich-su">Ba mẹ đã đổi gì</h2>
 {% if nhat_ky %}<ol class="the nhat-ky khong-hinh">{% for n in nhat_ky %}<li>
   <div><h3>{{ n.muc | replace('của con', 'của em') }}</h3>
     <p class="doi">{% if n.cu %}<del>{{ n.cu }}</del><span aria-label="đổi thành">→</span>{% endif %}<ins>{{ n.moi }}</ins></p></div>
-  <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}</ol>
+  <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}</ol>{% with ds_trang = nhat_ky, duong = '/be/luat?', neo = '#lich-su' %}{% include "_trang.html" %}{% endwith %}
 {% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
 {% endblock %}

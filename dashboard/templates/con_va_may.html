@@ -12,29 +12,29 @@
     <ul class="may-ds">
       {% for m in x.may %}
       <li><details class="mo-ra"><summary>{{ bt('may') }}<span>{{ m.name }}<small>Tài khoản Windows: {{ m.windows_user }}</small></span></summary>
-        <form method="post" action="/may/{{ m.id }}/go">
+        <form method="post" action="/may/{{ m.id }}/go"><input type="hidden" name="csrf" value="{{ csrf }}">
           <p>Gỡ máy này thì OGK không còn đếm giờ hay chặn gì trên đó. Muốn dùng lại phải ghép từ đầu.</p>
           {{ mk('mk-may-%d' % m.id) }}<button class="nut do nho">Gỡ {{ m.name }}</button></form></details></li>
       {% else %}<li class="mo">Chưa ghép máy nào.</li>{% endfor %}
     </ul>
-    <form method="post" action="/con-va-may/{{ x.id }}/ghep-may"><button class="nut {{ 'trang' if x.may else 'vang' }} nho">{{ bt('cong') }}Ghép thêm máy</button></form>
+    <form method="post" action="/con-va-may/{{ x.id }}/ghep-may"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="nut {{ 'trang' if x.may else 'vang' }} nho">{{ bt('cong') }}Ghép thêm máy</button></form>
     <h3 class="muc-nho">Tài khoản</h3>
     <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Đặt lại mật khẩu cho {{ x.name }}</span></summary>
-      <form method="post" action="/con-va-may/{{ x.id }}/mat-khau">
+      <form method="post" action="/con-va-may/{{ x.id }}/mat-khau"><input type="hidden" name="csrf" value="{{ csrf }}">
         <label for="moi-{{ x.id }}">Mật khẩu mới của con</label><input id="moi-{{ x.id }}" name="moi" type="password" autocomplete="new-password" minlength="10" required>
         <p class="goi-y">Ít nhất 10 ký tự. Một câu con dễ nhớ là tốt nhất.</p>
         <label for="lai-{{ x.id }}">Gõ lại</label><input id="lai-{{ x.id }}" name="nhap_lai" type="password" autocomplete="new-password" required>
         {{ mk('mk-con-%d' % x.id) }}<button class="nut vang nho">Đặt mật khẩu mới</button></form></details>
     <details class="mo-ra nguy"><summary>{{ bt('xoa') }}<span>Xóa toàn bộ dữ liệu của {{ x.name }}</span></summary>
-      <form method="post" action="/con-va-may/{{ x.id }}/xoa-du-lieu">
-        <p><strong>Không lấy lại được.</strong> Xóa lịch sử dùng máy của {{ x.name }} trên server và trong bộ nhớ của máy con. Lịch sử thay đổi vẫn giữ một dòng ghi rằng đã xóa.</p>
+      <form method="post" action="/con-va-may/{{ x.id }}/xoa-du-lieu"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <p><strong>Không lấy lại được.</strong> Xóa lịch sử dùng máy, các yêu cầu và ghép đôi của {{ x.name }}. Tài khoản, luật và số phút {{ x.name }} đã dùng hôm nay vẫn giữ. Lịch sử thay đổi có một dòng ghi rằng đã xóa.</p>
         {{ mk('mk-xoa-%d' % x.id) }}<button class="nut do nho">Xóa dữ liệu của {{ x.name }}</button></form></details>
   </section>
   {% endfor %}
   <section class="the khung">
     <details class="mo-ra to" {{ 'open' if loi or not ds }}><summary>{{ bt('cong') }}<span>Thêm con</span></summary>
       {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
-      <form method="post" action="/con-va-may">
+      <form method="post" action="/con-va-may"><input type="hidden" name="csrf" value="{{ csrf }}">
         <div class="hai-o"><div><label for="ten">Tên con</label><input id="ten" name="ten" required maxlength="40" value="{{ cu.ten if cu }}"></div>
           <div><label for="tuoi">Tuổi</label><input id="tuoi" name="tuoi" type="number" min="3" max="17" required value="{{ cu.tuoi if cu }}"></div></div>
         <fieldset class="chon chon-hinh"><legend>Bạn đồng hành</legend><div>
@@ -51,7 +51,7 @@
     <h2>Tài khoản của bạn</h2>
     <p class="mo ten-mien">{{ nguoi.name }}, {{ nguoi.email }}</p>
     <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Tạo mã khôi phục mới</span></summary>
-      <form method="post" action="/ma-khoi-phuc"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
+      <form method="post" action="/ma-khoi-phuc"><input type="hidden" name="csrf" value="{{ csrf }}"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
         {{ mk('mk-ma') }}<button class="nut vang nho">Tạo mã mới</button></form></details>
   </section>
 </div>

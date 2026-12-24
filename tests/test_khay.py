@@ -129,7 +129,10 @@ def test_do_bo_cuc_du_moi_cua_so(ung_dung):
     assert set(TEN_CUA_SO) == set(ung_dung.CUA_SO)
 
 
-@pytest.mark.parametrize("ten", [*TEN_CUA_SO, "sau khi bấm"])  # mỗi cửa sổ một test, để chạy song song được
+SAU_KHI_BAM = ["xin gio, ly do khac", "bao chan, thieu", "xin gio, mat mang", "ghep doi 1", "ghep doi 2", "ghep doi 3"]
+
+
+@pytest.mark.parametrize("ten", [*TEN_CUA_SO, *SAU_KHI_BAM])  # mỗi cửa sổ một test, để chạy song song được
 @pytest.mark.parametrize("phong", [1, 1.25, 1.5])
 def test_chu_khong_de_khong_tran(ung_dung, monkeypatch, phong, ten):
     from agent.khay.cua_so import CuaSo
@@ -145,23 +148,24 @@ def test_chu_khong_de_khong_tran(ung_dung, monkeypatch, phong, ten):
     if ten in TEN_CUA_SO:
         for con, kieu in ([(1, k) for k in KIEU] + [(2, "binh_thuong")] if ten == "con_gio" else [(1, "binh_thuong"), (2, "sap_het")]):
             do((ten, con, kieu), mo(ung_dung, ten, con, kieu))
-        assert not loi
-        return
-    w = mo(ung_dung, "xin_gio", 2)
-    w.chon_ly_do(nd.KHAC)
-    w.gui()  # chưa viết gì: báo lỗi hoặc gửi, đều phải gọn
-    do("xin giờ, lý do khác", w)
-    w = mo(ung_dung, "bao_chan")
-    w.gui()
-    do("báo chặn, thiếu", w)
-    w = mo(ung_dung, "xin_gio", 2, "mat_mang")
-    w.ly_do = nd.LY_DO[0]
-    w.gui()
-    do("xin giờ, mất mạng", w)
-    for buoc in (1, 2, 3):
+    elif ten == "xin gio, ly do khac":
+        w = mo(ung_dung, "xin_gio", 2)
+        w.chon_ly_do(nd.KHAC)
+        w.gui()  # chưa viết gì: báo lỗi hoặc gửi, đều phải gọn
+        do(ten, w)
+    elif ten == "bao chan, thieu":
+        w = mo(ung_dung, "bao_chan")
+        w.gui()
+        do(ten, w)
+    elif ten == "xin gio, mat mang":
+        w = mo(ung_dung, "xin_gio", 2, "mat_mang")
+        w.ly_do = nd.LY_DO[0]
+        w.gui()
+        do(ten, w)
+    else:
         w = mo(ung_dung, "ghep_doi")
-        den_buoc(w, buoc)
-        do(f"ghép đôi {buoc}", w)
+        den_buoc(w, int(ten[-1]))
+        do(ten, w)
     assert not loi
 
 

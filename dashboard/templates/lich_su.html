@@ -12,5 +12,5 @@
     <div><h3>{{ n.muc }}{% if n.child %} <span class="mo">của {{ n.child.name }}</span>{% endif %}</h3>
       <p class="doi">{% if n.cu %}<del>{{ n.cu }}</del><span aria-label="đổi thành">→</span>{% endif %}<ins>{{ n.moi }}</ins></p></div>
     <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}
-</ol>{% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
+</ol>{% with ds_trang = nhat_ky, duong = '/lich-su?con=%d&' % con if con else '/lich-su?', neo = '' %}{% include "_trang.html" %}{% endwith %}{% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
 {% endblock %}

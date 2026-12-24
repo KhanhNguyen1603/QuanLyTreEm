@@ -16,7 +16,7 @@
       <span class="mo">{{ luc(y.created_at) }}</span><br>“{{ y.reason }}”</p>
     <div class="hang-nut">
       {% if y.kind == 'more_time' %}
-      <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button"><input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="tu" value="tong-quan"><input type="hidden" name="phut" value="{{ y.minutes }}">
         <button class="nut nho xanh" name="quyet_dinh" value="dong_y">Cho {{ y.minutes }} phút</button>
       </form>
@@ -31,12 +31,12 @@
       <div class="o-dung"><dt>Đã dùng</dt><dd>{{ t.da_dung | phut }}</dd></div>
       <div class="o-con"><dt>{{ 'Còn lại' if t.trang_thai != 'mo' else 'Được dùng' }}</dt><dd>{{ (t.con_lai if t.trang_thai != 'mo' else t.tong) | phut }}</dd>
         {% if t.cong_them %}<dd class="mo">gồm {{ t.cong_them }} phút cộng thêm</dd>{% endif %}</div>
-      {% if t.moc_lich %}<div class="o-lich"><dt>Theo lịch</dt><dd>{{ 'mở lại' if t.trang_thai == 'ngoai_lich' else 'khóa' }} lúc {{ luc(t.moc_lich) }}</dd></div>{% endif %}
+      {% if t.moc_lich %}<div class="o-lich"><dt>Theo lịch</dt><dd>{{ 'khóa' if t.trong_lich else 'mở lại' }} lúc {{ luc(t.moc_lich) }}</dd></div>{% endif %}
     </dl>
   </div>
   <div class="con-nut">
     {% macro nut(lenh, chu, hinh, lop='', tat=False) %}
-    <form method="post" action="/con/{{ id }}/lenh/{{ lenh }}" hx-post="/con/{{ id }}/lenh/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <form method="post" action="/con/{{ id }}/lenh/{{ lenh }}" hx-post="/con/{{ id }}/lenh/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button"><input type="hidden" name="csrf" value="{{ csrf }}">
       <button class="nut {{ lop }}" {{ 'disabled' if tat }} aria-label="{{ '+' if lenh == 'cong-gio' }}{{ chu }} cho {{ t.con.name }}">{{ bt(hinh) }}{{ chu }}</button>
     </form>
     {% endmacro %}

@@ -19,7 +19,7 @@
       {% if dang_xin %}<p>Em đã xin {{ dang_xin.minutes }} phút lúc {{ luc(dang_xin.created_at) }}. Đợi {{ ten_ph }} trả lời nhé.</p>
       {% elif not co_may %}<p>Máy của em chưa được ghép với OGK.</p>
       {% else %}
-      <form method="post" action="/be/yeu-cau">
+      <form method="post" action="/be/yeu-cau"><input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="loai" value="more_time">
         <fieldset class="chon"><legend>Em cần thêm bao lâu?</legend>
           <div>{% for p in [15, 30, 45, 60] %}<label><input type="radio" name="phut" value="{{ p }}" {{ 'checked' if p == (phut or 15) }}><span>{{ p | phut }}</span></label>{% endfor %}</div>
@@ -35,7 +35,7 @@
       {% if not con_chan %}<p>Bảy ngày qua không có gì bị chặn.</p>
       {% elif not con_chan | rejectattr('da_bao') | list %}<p>Em đã báo hết rồi. Đợi {{ ten_ph }} trả lời nhé.</p>
       {% else %}
-      <form method="post" action="/be/yeu-cau">
+      <form method="post" action="/be/yeu-cau"><input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="loai" value="wrong_block">
         <fieldset class="chon chon-doc"><legend>Thứ gì bị chặn nhầm?</legend>
           <div>{% for x in con_chan %}<label><input type="radio" name="ve_cai_gi" value="{{ x.ten }}" required {{ 'disabled' if x.da_bao }} {{ 'checked' if x.ten == chon and not x.da_bao }}>
@@ -48,9 +48,10 @@
     </section>
   </div>
   {# Tự lấy câu trả lời mới mỗi 15 giây; không thay phần có ô nhập để khỏi mất chữ bé đang gõ. #}
-  <section class="the khung" id="da-gui" hx-get="/be/yeu-cau" hx-select="#da-gui" {% if dang_xin %}hx-select-oob="#xin-gio"{% endif %} hx-swap="outerHTML" hx-trigger="every 15s">
+  <section class="the khung" id="da-gui" hx-get="/be/yeu-cau?trang={{ ds.trang }}" hx-select="#da-gui" {% if dang_xin %}hx-select-oob="#xin-gio"{% endif %} hx-swap="outerHTML" hx-trigger="every 15s">
     <h2>Em đã gửi</h2>
     {% for y in ds %}{% include "_yeu_cau_be.html" %}{% else %}<p class="mo">Em chưa gửi yêu cầu nào.</p>{% endfor %}
+    {% with ds_trang = ds, duong = '/be/yeu-cau?', neo = '#da-gui' %}{% include "_trang.html" %}{% endwith %}
   </section>
 </div>
 {% endblock %}

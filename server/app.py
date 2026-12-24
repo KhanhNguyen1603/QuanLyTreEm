@@ -1,24 +1,35 @@
-"""Web chung của phụ huynh, bé và admin. Phiên 1: chạy bằng dữ liệu giả, CHƯA có bảo mật thật.
+"""Web chung của phụ huynh, bé và admin.
 
-Chạy:  python -m server      rồi mở http://127.0.0.1:8000
+Chạy:  python -m server      rồi mở https://127.0.0.1:8443
 
-File này giữ phần dùng chung: phiên đăng nhập, kiểm vai, vẽ trang. Các trang nằm ở trang_*.py.
+File này giữ phần dùng chung: phiên đăng nhập, kiểm vai, chống CSRF, giới hạn tần suất, vẽ trang.
+Các trang nằm ở trang_*.py, dữ liệu ở kho.py.
 """
 
+import asyncio
+import logging
+import mimetypes
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 
-from server import tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
-from server.kho_gia import KhongCo, KhoGia
+from server import mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
+from server.chung import DuLieuSai, KhongCo
+from server.gioi_han import GioiHan, QuaNhieu
+from server.kho import HAN_PHIEN
 
 GIAO_DIEN = Path(__file__).resolve().parent.parent / "dashboard"
 COOKIE = "ogk_phien"
+COOKIE_KHACH = "ogk_khach"  # chỉ để chống CSRF cho form đăng nhập, đăng ký khi chưa có phiên
+DON_MOI = 6 * 3600  # giây giữa hai lần dọn dữ liệu cũ
 MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại, quá bốn mục thì chỉ ba mục đầu nằm ở thanh dưới.
     "parent": [
         ("/tong-quan", "Tổng quan", "nha"), ("/yeu-cau", "Yêu cầu", "thu"), ("/bao-cao", "Báo cáo", "bieu-do"),
@@ -30,6 +41,11 @@ MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại,
                    ("/be/luat", "Luật", "khien")],
 }
 NHA = {"parent": "/tong-quan", "child-view": "/be", "admin": "/quan-tri"}
+nhat_ky = logging.getLogger("uvicorn.error")
+
+# Windows lấy kiểu tệp từ registry, có máy ghi .js là văn bản thường: trình duyệt sẽ không chạy. Khai cứng ở đây.
+for duoi, kieu in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "image/svg+xml"), (".woff2", "font/woff2")):
+    mimetypes.add_type(kieu, duoi)
 
 mau = Jinja2Templates(directory=GIAO_DIEN / "templates")
 mau.env.filters.update(phut=tinh.chu_phut, gon=tinh.chu_gon, lich=tinh.chu_lich, moc=tinh.chu_moc)
@@ -44,18 +60,59 @@ class SaiVai(Exception):
     pass
 
 
-def tao_app(kho=None):
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.kho = kho = kho or KhoGia()
-    app.state.phien = phien = {}  # mã phiên ngẫu nhiên -> {"id": tài khoản, "tin": lời báo hiện một lần, ...}
+class SaiMaTrang(Exception):
+    """Mã chống CSRF thiếu hoặc sai."""
+
+
+def tao_app(kho):
+    async def don_dinh_ky():
+        while True:
+            try:
+                xoa = {t: n for t, n in (await run_in_threadpool(kho.don_cu)).items() if n}
+                if xoa:
+                    nhat_ky.info("Đã dọn dữ liệu cũ: %s", xoa)
+                for ma in list(tam):
+                    if not await run_in_threadpool(kho.nguoi_cua_phien, ma):
+                        tam.pop(ma, None)
+            except Exception:  # lần này hỏng thì lần sau thử lại, không làm sập web
+                nhat_ky.exception("Dọn dữ liệu cũ bị lỗi")
+            await asyncio.sleep(DON_MOI)
+
+    @asynccontextmanager
+    async def vong_doi(_):
+        viec = asyncio.create_task(don_dinh_ky())
+        yield
+        viec.cancel()
+
+    async def chong_csrf(request: Request):
+        """Mọi thao tác ghi phải kèm mã chỉ trang của chính mình mới biết. Trang lạ gửi thay thì không có mã này."""
+        if request.method in ("GET", "HEAD"):
+            return
+        gui = (await request.form()).get("csrf", "")
+        dung = await run_in_threadpool(ma_csrf, request)
+        if not (isinstance(gui, str) and gui.isascii() and dung and mat_ma.khop(dung, gui)):
+            # Trang mở từ trước khi hết phiên: mời đăng nhập lại, đừng báo lỗi khó hiểu.
+            raise SaiMaTrang if await run_in_threadpool(nguoi_dung, request) or request.url.path in FORM_KHACH else ChuaDangNhap
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=vong_doi, dependencies=[Depends(chong_csrf)])
+    app.state.kho = kho
+    # Thứ chỉ cần nhớ vài giây của mỗi phiên: lời báo hiện một lần, mã khôi phục vừa tạo, việc đổi tài khoản đang chờ.
+    app.state.tam = tam = {}
+    app.state.cham_moi_thu = cham = GioiHan(600, 60)
+    app.state.cham_mat_khau = cham_mk = GioiHan(30, 300)
     app.mount("/static", StaticFiles(directory=GIAO_DIEN / "static"), name="static")
 
-    def phien_cua(request):
-        return phien.get(request.cookies.get(COOKIE), {})
-
     def nguoi_dung(request):
-        nguoi = kho.tai_khoan(phien_cua(request).get("id"))
-        return nguoi if nguoi and nguoi["status"] == "active" else None
+        if not hasattr(request.state, "nguoi"):
+            request.state.nguoi = kho.nguoi_cua_phien(request.cookies.get(COOKIE))
+        return request.state.nguoi
+
+    def phien_cua(request):
+        return tam.setdefault(request.cookies[COOKIE], {}) if nguoi_dung(request) else {}
+
+    def ma_csrf(request):
+        goc = request.cookies.get(COOKIE) if nguoi_dung(request) else request.cookies.get(COOKIE_KHACH)
+        return goc and mat_ma.dau_van(goc, "csrf")
 
     def can_vai(vai):
         def kiem(request: Request):
@@ -68,11 +125,22 @@ def tao_app(kho=None):
         return Depends(kiem)
 
     def ve(request, tep, nguoi=None, ma=200, **kem):
-        so_cho = len(kho.yeu_cau(nguoi["id"], True)) if nguoi and nguoi["role"] == "parent" else 0
-        return mau.TemplateResponse(request, tep, {
-            "nguoi": nguoi, "so_cho": so_cho, "du_lieu_gia": kho.la_gia, "duong_dan": request.url.path,
-            "luc": lambda t: tinh.chu_ngay(t, kho.nay), "hom_nay": kho.nay.date(),
+        khach = None
+        if not nguoi_dung(request) and not request.cookies.get(COOKIE_KHACH):
+            khach = secrets.token_urlsafe(32)
+        nay = kho.nay
+        tra = mau.TemplateResponse(request, tep, {
+            "nguoi": nguoi, "so_cho": kho.so_cho(nguoi["id"]) if nguoi and nguoi["role"] == "parent" else 0,
+            "du_lieu_mau": kho.la_mau(nguoi), "duong_dan": request.url.path,
+            "csrf": mat_ma.dau_van(khach, "csrf") if khach else ma_csrf(request),
+            "luc": lambda t: tinh.chu_ngay(t, nay), "hom_nay": nay.date(),
             "bao": phien_cua(request).pop("bao", None) if not la_htmx(request) else None, **kem}, status_code=ma)
+        if khach:
+            dat_cookie(tra, COOKIE_KHACH, khach)
+        return tra
+
+    def dat_cookie(tra, ten, gia_tri):
+        tra.set_cookie(ten, gia_tri, httponly=True, secure=True, samesite="lax", max_age=int(HAN_PHIEN.total_seconds()))
 
     def la_htmx(request):
         return request.headers.get("HX-Request") == "true"
@@ -80,27 +148,37 @@ def tao_app(kho=None):
     def ip(request):
         return request.client.host if request.client else ""
 
+    def han_che(request: Request):
+        """Gắn vào các chỗ có gõ mật khẩu hay mã."""
+        cham_mk.them(ip(request))
+
     def ve_trang(request, duong, chu, loi=False):
         """Chuyển trang kèm một lời báo, hiện đúng một lần ở trang tới."""
         phien_cua(request)["bao"] = {"chu": chu, "loi": loi}
         return RedirectResponse(duong, 303)
 
-    def mo_phien(request, nguoi, duong=None, **kem):
-        phien.pop(request.cookies.get(COOKIE), None)
-        ma = secrets.token_urlsafe(32)
-        phien[ma] = {"id": nguoi["id"], **kem}
-        tra = RedirectResponse(duong or NHA[nguoi["role"]], 303)
-        tra.set_cookie(COOKIE, ma, httponly=True, samesite="lax", max_age=12 * 3600)  # phiên 3: thêm secure
-        return tra
+    def dong_phien(request):
+        ma = request.cookies.get(COOKIE)
+        tam.pop(ma, None)
+        kho.dong_phien(ma)
 
-    def huy_phien(id_, tru=None):
-        """Đăng xuất một tài khoản ở mọi nơi, có thể chừa lại phiên đang dùng."""
-        for ma in [m for m, p in phien.items() if p["id"] == id_ and m != tru]:
-            del phien[ma]
+    def mo_phien(request, nguoi, duong=None, **kem):
+        """Luôn cấp mã phiên mới, hủy mã đang dùng ở trình duyệt này."""
+        dong_phien(request)
+        ma = kho.mo_phien(nguoi["id"])
+        if kem:
+            tam[ma] = kem
+        tra = RedirectResponse(duong or NHA[nguoi["role"]], 303)
+        dat_cookie(tra, COOKIE, ma)
+        return tra
 
     @app.middleware("http")
     async def them_header(request, call_next):
-        tra = await call_next(request)
+        try:
+            cham.them(ip(request))
+            tra = await call_next(request)
+        except QuaNhieu as loi:
+            tra = PlainTextResponse("Bạn mở trang quá nhanh. Đợi một chút rồi thử lại.", 429, {"Retry-After": str(loi.cho)})
         # Trình duyệt chỉ được tải thứ của chính server này: không CDN, không font ngoài, không script chèn vào.
         tra.headers["Content-Security-Policy"] = (
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -111,23 +189,44 @@ def tao_app(kho=None):
         return tra
 
     @app.exception_handler(ChuaDangNhap)
-    async def _(request, exc):
+    def _(request, exc):
         if la_htmx(request):
             return Response(status_code=401, headers={"HX-Redirect": "/dang-nhap"})
         return RedirectResponse("/dang-nhap", 303)
 
     @app.exception_handler(SaiVai)
-    async def _(request, exc):
+    def _(request, exc):
         nguoi = nguoi_dung(request)
         loi = "Trang này dành cho ba mẹ." if nguoi["role"] == "child-view" else "Trang này không dành cho tài khoản của bạn."
         return ve(request, "loi.html", nguoi, 403, loi=loi)
 
+    @app.exception_handler(SaiMaTrang)
+    def _(request, exc):
+        return ve(request, "loi.html", nguoi_dung(request), 403, loi="Trang vừa rồi mở đã lâu. Bạn mở lại rồi thử lần nữa.")
+
     @app.exception_handler(KhongCo)
-    async def _(request, exc):
+    @app.exception_handler(OverflowError)  # số id dài quá sức chứa của database
+    @app.exception_handler(RequestValidationError)  # gõ tay địa chỉ sai, ví dụ ?con=abc
+    def _(request, exc):
         return ve(request, "loi.html", nguoi_dung(request), 404, loi="Không tìm thấy mục này.")
 
+    @app.exception_handler(DuLieuSai)
+    def _(request, exc):
+        return ve(request, "loi.html", nguoi_dung(request), 400, loi=str(exc))
+
+    @app.exception_handler(QuaNhieu)
+    def _(request, exc):
+        tra = ve(request, "loi.html", nguoi_dung(request), 429,
+                 loi=f"Máy này thử quá nhiều lần. Bạn đợi {-(-exc.cho // 60)} phút rồi thử lại.")
+        tra.headers["Retry-After"] = str(exc.cho)
+        return tra
+
     chung = SimpleNamespace(kho=kho, ve=ve, can_vai=can_vai, nguoi_dung=nguoi_dung, phien_cua=phien_cua, la_htmx=la_htmx,
-                            ip=ip, ve_trang=ve_trang, mo_phien=mo_phien, huy_phien=huy_phien, phien=phien, NHA=NHA, COOKIE=COOKIE)
+                            ip=ip, ve_trang=ve_trang, mo_phien=mo_phien, dong_phien=dong_phien, han_che=Depends(han_che),
+                            NHA=NHA, COOKIE=COOKIE)
     for trang in (trang_tai_khoan, trang_phu_huynh, trang_be, trang_admin):
         trang.gan(app, chung)
     return app
+
+
+FORM_KHACH = {"/dang-nhap", "/dang-ky", "/quen-mat-khau"}

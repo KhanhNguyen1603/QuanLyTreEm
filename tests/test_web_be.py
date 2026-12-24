@@ -1,37 +1,15 @@
 import re
-from datetime import date, datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
 from demo.du_lieu_gia import LOAI_SU_KIEN
 from server import tinh
-from server.app import tao_app
-from server.kho_gia import KhoGia
-from tests.test_web import HTMX, vao
+from server.chung import KhongCo
+from tests.ho_tro import Khach, cac_dong, chup, vao
+from tests.test_web import HTMX
 
 TRANG = ["/be", "/be/tuan", "/be/yeu-cau", "/be/luat"]
 XIN = {"loai": "more_time", "phut": 30, "ly_do": "Em vẽ nốt tranh"}
-
-
-@pytest.fixture
-def app():
-    return tao_app(KhoGia(date(2026, 12, 24)))
-
-
-@pytest.fixture
-def me(app):
-    return vao(app, "me.lan@example.com")
-
-
-@pytest.fixture
-def an(app):
-    return vao(app, "be.an@example.com")
-
-
-@pytest.fixture
-def binh(app):
-    return vao(app, "be.binh@example.com")
 
 
 # ---------- quyền ----------
@@ -39,7 +17,7 @@ def test_trang_cua_be_chi_danh_cho_be(app, me, an):
     for duong in TRANG:
         assert an.get(duong).status_code == 200, duong
         assert me.get(duong).status_code == 403 and vao(app, "quan.tri@example.com").get(duong).status_code == 403
-        assert TestClient(app).get(duong, follow_redirects=False).headers["location"] == "/dang-nhap"
+        assert Khach(app).get(duong, follow_redirects=False).headers["location"] == "/dang-nhap"
     assert me.post("/be/yeu-cau", data=XIN).status_code == 403
 
 
@@ -66,16 +44,17 @@ def test_loi_noi_theo_trang_thai(app, me, an):
     me.post("/con/1/lenh/khoa")
     assert "Mẹ Lan đang khóa máy" in an.get("/be").text
     me.post("/con/1/lenh/mo-khoa")
-    kho.luat(1)["quota_weekday"] = 30
+    lich = kho.luat(1)["schedule"]
+    kho.dat_gio(1, 1, 30, 120, lich, "")
     assert "Em đã dùng hết giờ hôm nay" in an.get("/be").text
-    kho.luat(1)["schedule"] = ["0" * 48] * 7
+    kho.dat_gio(1, 1, 30, 120, ["0" * 48] * 7, "")
     assert "Bây giờ là giờ nghỉ máy" in an.get("/be").text
 
 
 def test_be_moi_chua_co_may_van_xem_duoc(app, me):
     me.post("/con-va-may", data={"ten": "Chi", "tuoi": 6, "hinh": "tho", "email": "be.chi@example.com",
                                  "mat_khau": "x" * 10, "nhap_lai": "x" * 10})
-    chi = vao(app, "be.chi@example.com")
+    chi = vao(app, "be.chi@example.com", "x" * 10)
     assert [chi.get(d).status_code for d in TRANG] == [200] * 4
     assert "chưa được ghép" in chi.get("/be").text
     assert chi.post("/be/yeu-cau", data=XIN).status_code == 400
@@ -92,12 +71,12 @@ def test_be_thay_luat_moi_va_ai_da_doi(me, an, binh):
 
 
 def test_be_khong_doi_duoc_luat(app, an):
-    truoc = repr(app.state.kho.d)
+    truoc = chup(app.state.kho)
     for duong in ("/con/1/gio-dung", "/con/1/web", "/con/1/app", "/con/1/nhom", "/con/1/lenh/cong-gio", "/yeu-cau/5"):
         r = an.post(duong, data={"thuong": 900, "cuoi_tuan": 900, "lich": ["1" * 48] * 7, "muc": "a.example", "cho": "true",
                                  "quyet_dinh": "dong_y"})
         assert r.status_code == 403
-    assert repr(app.state.kho.d) == truoc
+    assert chup(app.state.kho) == truoc
 
 
 def test_ly_do_chan(app):
@@ -118,9 +97,9 @@ def test_xin_gio_mot_vong_day_du(app, me, an):
     assert "Ăn cơm đã nhé" in an.get("/be/yeu-cau").text
 
     assert "Đã gửi cho Mẹ Lan" in an.post("/be/yeu-cau", data=XIN).text
-    y, e = kho.d["requests"][-1], kho.d["events"][-1]
+    y, e = cac_dong(kho, "requests")[-1], cac_dong(kho, "events")[-1]
     assert (y["child_id"], y["minutes"], y["status"]) == (1, 30, "pending")
-    assert set(e) == set(kho.d["events"][0]) and e["type"] == "unlock_request" and e["type"] in LOAI_SU_KIEN
+    assert e["type"] == "unlock_request" and e["type"] in LOAI_SU_KIEN
     assert "Em vẽ nốt tranh" in me.get("/yeu-cau").text
     assert "Em còn 25 phút" in an.get("/be").text  # xin chưa phải là được
     me.post(f"/yeu-cau/{y['id']}", data={"quyet_dinh": "dong_y", "phut": 15})
@@ -130,9 +109,9 @@ def test_xin_gio_mot_vong_day_du(app, me, an):
 @pytest.mark.parametrize("sai", [{"phut": 600}, {"phut": -15}, {"ly_do": "  "}, {"ly_do": "", "san": "tự chế"}])
 def test_xin_gio_sai_thi_khong_gui(app, me, an, sai):
     me.post("/yeu-cau/5", data={"quyet_dinh": "tu_choi"})
-    truoc = repr(app.state.kho.d)
+    truoc = chup(app.state.kho)
     assert an.post("/be/yeu-cau", data={**XIN, **sai}).status_code == 400
-    assert repr(app.state.kho.d) == truoc
+    assert chup(app.state.kho) == truoc
 
 
 def test_loi_thi_giu_chu_be_da_go(me, an):
@@ -148,41 +127,39 @@ def test_bao_chan_nham_ca_trang_va_ung_dung(app, me, binh):
     assert bao("thu-vien-sach.example").status_code == 400  # đã báo, đang chờ
     for ten in ("Roblox", "facebook.com"):
         assert "Đã gửi" in bao(ten).text
-        me.post(f"/yeu-cau/{kho.d['requests'][-1]['id']}", data={"quyet_dinh": "dong_y"})
+        me.post(f"/yeu-cau/{cac_dong(kho, 'requests')[-1]['id']}", data={"quyet_dinh": "dong_y"})
         assert tinh.ly_do_chan(kho.luat(2), ten) is None
         assert bao(ten).status_code == 400
     assert tinh.ly_do_chan(kho.luat(1), "Roblox")  # luật của An không đổi theo
 
 
 # ---------- mở web từ khay (G5) ----------
-def test_bam_khay_khi_chua_ai_dang_nhap(app):
-    c = TestClient(app)
-    assert "Chào An!" in c.get("/gia/bam-khay/1").text
-
-
-def test_ve_khay_dung_mot_lan_va_het_han(app):
-    kho = app.state.kho
+def test_ve_khay_dung_mot_lan_va_het_han(app, kho, dong_ho):
     ve = kho.tao_ve_khay(1)
-    assert ve not in repr(kho.ve_khay)  # chỉ giữ bản băm
-    assert "Chào An!" in TestClient(app).get(f"/tu-khay?vao={ve}").text
-    assert TestClient(app).get(f"/tu-khay?vao={ve}").status_code == 400
-    assert TestClient(app).get("/tu-khay").status_code == 400
+    assert ve not in repr(kho.ve_khay)  # chỉ giữ dấu vân
+    assert "Chào An!" in Khach(app).get(f"/tu-khay?vao={ve}").text
+    assert Khach(app).get(f"/tu-khay?vao={ve}").status_code == 400
+    assert Khach(app).get("/tu-khay").status_code == 400
     cu = kho.tao_ve_khay(1)
-    for k, (id_, _) in list(kho.ve_khay.items()):
-        kho.ve_khay[k] = (id_, datetime.now() - timedelta(seconds=1))
-    assert TestClient(app).get(f"/tu-khay?vao={cu}").status_code == 400
-    assert TestClient(app).get("/gia/bam-khay/99").status_code == 404
+    dong_ho.them(seconds=61)
+    assert Khach(app).get(f"/tu-khay?vao={cu}").status_code == 400
+    with pytest.raises(KhongCo):
+        kho.tao_ve_khay(99)
 
 
-def test_bam_khay_luc_me_dang_dang_nhap_thi_hoi_truoc(app, me):
-    r = me.get("/gia/bam-khay/1")
+def test_khong_con_duong_vao_gia(app):
+    assert Khach(app).get("/gia/bam-khay/1").status_code == 404  # bản giả cho ai cũng vào được trang của bé
+
+
+def test_bam_khay_luc_me_dang_dang_nhap_thi_hoi_truoc(app, kho, me):
+    r = me.get(f"/tu-khay?vao={kho.tao_ve_khay(1)}")
     assert "Mẹ Lan đang đăng nhập ở đây" in r.text and "vao=" not in str(r.url)
     assert 'href="/tong-quan"' not in r.text and 'href="/"' not in r.text  # không mời bé bấm vào trang của mẹ
     assert me.get("/tong-quan").status_code == 200  # chưa bấm thì phiên của mẹ còn nguyên
     phien_me = me.cookies["ogk_phien"]
     assert "Chào An!" in me.post("/doi-tai-khoan").text
     assert me.get("/tong-quan").status_code == 403
-    cu = TestClient(app, cookies={"ogk_phien": phien_me}, follow_redirects=False)
+    cu = Khach(app, cookies={"ogk_phien": phien_me}, follow_redirects=False)
     assert cu.get("/tong-quan").headers["location"] == "/dang-nhap"  # phiên của mẹ đã hủy ở server
 
 

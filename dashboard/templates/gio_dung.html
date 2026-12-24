@@ -6,7 +6,7 @@
 <div class="chao"><h1>Giờ dùng</h1></div>
 {% if not x %}{{ chua_co_con() }}{% else %}
 {{ chon_con(ds, x, '/gio-dung') }}
-<form id="gio-dung" method="post" action="/con/{{ x.id }}/gio-dung">
+<form id="gio-dung" method="post" action="/con/{{ x.id }}/gio-dung"><input type="hidden" name="csrf" value="{{ csrf }}">
   <section class="the khung">
     <h2>{{ x.name }} được dùng bao lâu một ngày</h2>
     <div class="han-muc">

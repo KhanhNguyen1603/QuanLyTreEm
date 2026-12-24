@@ -19,7 +19,7 @@
   <section class="the khung" id="web">
     <h2>Trang web riêng</h2>
     <p class="mo">Mạnh hơn luật của nhóm, tính cả trang con.</p>
-    <form class="them-web" method="post" action="/con/{{ x.id }}/web">
+    <form class="them-web" method="post" action="/con/{{ x.id }}/web"><input type="hidden" name="csrf" value="{{ csrf }}">
       <label for="muc" class="an-chu">Tên trang</label>
       <input id="muc" name="muc" required maxlength="2000" placeholder="tro-choi.example" autocapitalize="none" autocomplete="off" spellcheck="false">
       <button class="nut do nho" name="cho" value="false">Chặn</button>
@@ -28,7 +28,7 @@
     <ul class="muc-ds">
       {% for d in luat.domains | sort(attribute='domain') %}
       <li><span class="ten-mien">{{ d.domain }}</span>{% with loai='web', muc=d.domain, cho=(d.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}
-        <form method="post" action="/con/{{ x.id }}/web/bo"><input type="hidden" name="muc" value="{{ d.domain }}"><button class="nut-hinh" aria-label="Bỏ {{ d.domain }} khỏi danh sách">{{ bt('xoa') }}</button></form></li>
+        <form method="post" action="/con/{{ x.id }}/web/bo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="muc" value="{{ d.domain }}"><button class="nut-hinh" aria-label="Bỏ {{ d.domain }} khỏi danh sách">{{ bt('xoa') }}</button></form></li>
       {% else %}<li class="mo">Chưa có trang nào.</li>{% endfor %}
     </ul>
   </section>
@@ -44,7 +44,7 @@
     <ul class="muc-ds">
       {% for a in luat.apps | sort(attribute='name') %}
       <li><span>{{ a.name }} <small>{{ TEN_NHOM[a.category] }}</small></span>{% with loai='app', muc=a.sha256, cho=(a.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}</li>
-      {% endfor %}
+      {% else %}<li class="mo">Chưa có ứng dụng nào. Ghép máy của {{ x.name }} thì danh sách tự hiện ra.</li>{% endfor %}
     </ul>
   </section>
 </div>
