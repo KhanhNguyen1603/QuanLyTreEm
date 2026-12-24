@@ -216,9 +216,10 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 **Số liệu lấy từ lần chạy thật. Chưa đo thì để "CHƯA ĐO".**
 
 ## Phiên 7: Tài liệu và nộp
-- [ ] `README.md` có tài khoản demo và cách cài dịch vụ; `requirements.txt` cho agent và server; thử cài trên snapshot "máy sạch" trong 15 phút
-- [ ] `PRIVACY.md` và bản cho trẻ đọc (có mục email của trẻ)
-- [ ] `THREATMODEL.md`: từ 8 mối đe dọa, có "trẻ là người tấn công" và "bị lạm dụng để theo dõi người lớn"; checklist ASVS; phạm vi sử dụng hợp pháp
+- [~] `README.md` có tài khoản demo và cách cài dịch vụ; `requirements.txt` cho agent và server (24/12, chờ sinh viên kiểm)
+- [ ] Thử cài theo README trên snapshot "máy sạch" trong 15 phút
+- [~] `PRIVACY.md` và bản cho trẻ đọc (có mục email của trẻ)
+- [~] `THREATMODEL.md`: từ 8 mối đe dọa, có "trẻ là người tấn công" và "bị lạm dụng để theo dõi người lớn"; checklist ASVS; phạm vi sử dụng hợp pháp
 - [ ] `BaoCao.docx` 20-30 trang, phân công và phần trăm đóng góp ghi đúng thực tế
 - [ ] `BaoCaoKyThuatMang.pdf` gồm M1-M6
 - [ ] `AI_USAGE.md` rà lại; `docs/ai-chat/` đủ các phiên và mục lục
