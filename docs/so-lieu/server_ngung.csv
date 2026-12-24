@@ -1,0 +1,13 @@
+﻿kich_ban,lan,do,ket_qua
+server ngừng,1,lúc server ngừng trang cấm vẫn bị chặn,True
+server ngừng,1,lúc server ngừng trang thường vẫn mở,True
+server ngừng,1,server mở lại được sau (giây),1.05
+server ngừng,1,máy bé tự nối lại sau khi server sẵn sàng (giây),7.37
+server ngừng,2,lúc server ngừng trang cấm vẫn bị chặn,True
+server ngừng,2,lúc server ngừng trang thường vẫn mở,True
+server ngừng,2,server mở lại được sau (giây),0.84
+server ngừng,2,máy bé tự nối lại sau khi server sẵn sàng (giây),9.19
+server ngừng,3,lúc server ngừng trang cấm vẫn bị chặn,True
+server ngừng,3,lúc server ngừng trang thường vẫn mở,True
+server ngừng,3,server mở lại được sau (giây),5.94
+server ngừng,3,máy bé tự nối lại sau khi server sẵn sàng (giây),5.07

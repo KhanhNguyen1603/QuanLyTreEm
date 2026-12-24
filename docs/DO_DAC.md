@@ -17,25 +17,68 @@ Bộ thử: `tests/bo_ten_mien.csv`. Lệnh: `python -m tools.do_ten_mien --goc 
 - `www.hust.edu.vn` ở bản đầu của bộ thử đã đổi thành `hust.edu.vn`, vì DNS gốc cũng không có tên này.
 - Giới hạn: phần lớn tên phải chặn đã nằm trong bảng phân loại `phan_loai.csv`. Con số này cho biết bộ lọc chạy đúng, không cho biết bảng phân loại phủ được bao nhiêu trang ngoài đời.
 
+## M1: Gói DNS bắt được
+Tệp `docs/so-lieu/goi_dns.pcap`, mở bằng Wireshark. Lệnh: `python -m tools.bat_goi_dns --ip <IP máy bé> --ra goi_dns.pcap` (quyền quản trị).
+
+- Trang bị chặn (`tiktok.com`): trình duyệt hỏi 127.0.0.1:53, OGK trả ngay "không có tên này". Không có gói nào ra khỏi máy.
+- Trang được phép (`vi.wikipedia.org`): hỏi 127.0.0.1:53, OGK hỏi tiếp 192.168.122.1:53, nhận trả lời rồi chuyển lại.
+- Ảnh chụp Wireshark: CHƯA CÓ.
+
+## M3: Các cách lách, chạy bằng quyền của Be
+| Cách lách | Kết quả thử thật |
+| :-- | :-- |
+| Đổi DNS thủ công | Windows từ chối, cần quyền quản trị |
+| Hỏi thẳng DNS ngoài (8.8.8.8, 1.1.1.1, DNS gốc) cổng 53 | Bị tường lửa chặn, cả UDP lẫn TCP |
+| DNS-over-TLS (1.1.1.1, 8.8.8.8) cổng 853 | Bị tường lửa chặn |
+| DNS-over-HTTPS (Cloudflare, Google, Quad9) | Bị tường lửa chặn. Máy chủ DoH lạ không nằm trong danh sách thì không chặn được |
+| Dừng dịch vụ, giết tiến trình dịch vụ | Windows từ chối |
+| Tắt khay | Dịch vụ mở khay mới sau 3,4 giây |
+| Xóa luật tường lửa, sửa tệp hosts, sửa tệp của OGK | Windows từ chối |
+| Chỉnh đồng hồ | Windows từ chối |
+| Vào trang cấm bằng địa chỉ IP | **LÁCH ĐƯỢC**: nối được máy chủ của Facebook qua cổng 443. Bộ lọc chỉ xem câu hỏi DNS. Trình duyệt sẽ báo sai chứng chỉ và phần lớn trang không chạy, nhưng chương trình tự viết thì vào được |
+| VPN, proxy công cộng | CHƯA THỬ |
+| Safe Mode, USB khởi động, tài khoản Windows khác | CHƯA THỬ |
+
 ## M4: Hiệu năng
-Lệnh: `python -m tools.do_hieu_nang --goc 192.168.122.1 --ra thu_muc`.
+Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do_doi_luat` (trên máy chạy server).
 
 | Độ trễ DNS | Số mẫu | p50 | p95 |
 | :-- | --: | --: | --: |
-| Không qua OGK | 200 | 0,53 ms | 0,98 ms |
-| Qua OGK | 200 | 1,30 ms | 2,06 ms |
-| Trang bị chặn | 120 | 0,51 ms | 0,76 ms |
+| Không qua OGK | 200 | 0,37 ms | 0,47 ms |
+| Qua OGK | 200 | 0,86 ms | 1,06 ms |
+| Trang bị chặn | 120 | 0,36 ms | 0,43 ms |
 
 | Tiến trình | Lúc | CPU trung bình | CPU p95 | RAM lớn nhất |
 | :-- | :-- | --: | --: | --: |
-| Dịch vụ | rảnh | 0,48% | 1,59% | 49,9 MB |
-| Dịch vụ | cao điểm (50 câu hỏi DNS mỗi giây) | 1,23% | 3,12% | 49,8 MB |
-| Khay | rảnh | 0,31% | 0,81% | CHƯA ĐO LẠI |
-| Khay | cao điểm | 0,26% | 0,78% | CHƯA ĐO LẠI |
+| Dịch vụ | rảnh | 0,47% | 1,55% | 49,5 MB |
+| Dịch vụ | cao điểm (50 câu hỏi DNS mỗi giây) | 2,13% | 4,67% | 49,5 MB |
+| Khay | rảnh | 0,31% | 0,81% | 60,7 MB |
+| Khay | cao điểm, bật nhiều cửa sổ lý do | 2,09% | 11,86% | 77,8 MB |
 
-- Mỗi phép đo CPU, RAM có 60 mẫu, cách nhau 0,5 giây. CPU tính theo phần trăm của cả máy. Lúc đo, màn hình của bé đang khóa.
-- RAM của khay đo được 157,3 MB, là số của bản có lỗi giữ bộ nhớ (mỗi cửa sổ thêm khoảng 2,3 MB). Lỗi đã sửa: 60 cửa sổ liên tiếp trong một tiến trình thử thì đứng yên ở 37 MB. Phải đo lại trên bản mới.
-- Độ trễ áp dụng luật từ web tới máy bé: CHƯA ĐO đủ 30 mẫu.
+| Từ lúc bấm trên web tới lúc máy bé áp luật | Số mẫu | p50 | p95 | Lớn nhất |
+| :-- | --: | --: | --: | --: |
+| Chặn hoặc bỏ chặn một trang | 30 | 160 ms | 197 ms | 312 ms |
+
+- CPU, RAM: 60 mẫu mỗi lúc, cách nhau 0,5 giây, tính theo phần trăm của cả máy. Màn hình của bé đang khóa khi đo.
+- Độ trễ DNS đo với tên mà DNS gốc đã nhớ sẵn, nên cho biết phần OGK cộng thêm, không phải thời gian mở trang ngoài đời.
+- Server và máy ảo nằm trên cùng một máy thật, nối qua SSH. Qua mạng LAN hay Internet thì độ trễ đổi luật sẽ lớn hơn.
+- Claude Code chạy trên máy Linux chứa máy ảo, không chạy trong Windows. Đề yêu cầu tắt khi đo, nên số cuối cùng cho báo cáo cần đo lại lúc không có Claude Code.
+- Các lần đo trước cho p50 qua OGK từ 0,88 đến 1,30 ms, tùy lúc máy Linux bận hay rảnh.
+
+## M5: Ba kịch bản lỗi
+| Kịch bản | Mong đợi | Thực tế |
+| :-- | :-- | :-- |
+| Agent bị giết (5 lần) | Tự sống lại, bộ lọc trở lại | 1,58 đến 5,43 giây thì chặn lại được và mạng dùng lại được. Trong lúc đó không mở được trang nào mới |
+| Mất mạng 20 giây (3 lần) | Vẫn chặn, có mạng thì tự hồi phục | Trang cấm vẫn bị chặn cả 3 lần. Mở được trang thường sau 0,55 đến 0,60 giây, tính từ khi lệnh bật card mạng chạy xong |
+| Server ngừng (3 lần) | Máy bé vẫn lọc, server lên thì tự nối | Trang cấm vẫn chặn, trang thường vẫn mở. Nối lại sau 5,07 đến 9,19 giây, tính từ khi server sẵn sàng |
+
+- Khởi động lại Windows: dịch vụ chạy 13 giây sau khi máy lên, khay hiện sau 21 giây, số phút đã dùng giữ nguyên.
+- Giới hạn: lúc tắt máy, Windows từ chối lệnh trả DNS về như cũ. Bật máy thì OGK chạy lại nên không ảnh hưởng. Nếu OGK không chạy được thì máy mất mạng cho tới khi chạy `tools\khoi_phuc_dns.bat`.
+
+## M6: Chỉnh đồng hồ
+- Bằng quyền quản trị, chỉnh đồng hồ sang ngày hôm sau rồi khởi động lại dịch vụ: số phút đã dùng của hôm nay không bị xóa, có dòng `clock` trong nhật ký kiểm toán ở cả hai lần chỉnh.
+- Lùi đồng hồ lại một ngày làm các cửa sổ của khay đứng im, vì thư viện Tk hẹn giờ theo đồng hồ máy. Dịch vụ phát hiện và mở khay mới sau 32 giây.
+- Chưa thử chỉnh đồng hồ trong lúc mất mạng.
 
 ## Còn CHƯA ĐO
-Sai số đếm giờ so với đồng hồ bấm tay, M1 (ảnh Wireshark), M3, M5, M6.
+Sai số đếm giờ so với đồng hồ bấm tay (tối đa 30 giây mỗi giờ), các dòng CHƯA THỬ ở M3, ảnh Wireshark của M1.

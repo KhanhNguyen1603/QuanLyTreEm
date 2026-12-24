@@ -209,8 +209,8 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [ ] M1 sơ đồ gói tin và ảnh Wireshark
 - [ ] M2 bảng so sánh 4 phương án theo 5 tiêu chí
 - [ ] M3 thử thật tối thiểu 7 đường vòng
-- [ ] M4 CPU, RAM, độ trễ DNS p50/p95, độ trễ chính sách, mỗi phép đo từ 30 mẫu; tắt Claude Code khi đo
-- [ ] M5 ba kịch bản lỗi và thời gian phục hồi
+- [~] M4 CPU, RAM, độ trễ DNS p50/p95, độ trễ chính sách, mỗi phép đo từ 30 mẫu; tắt Claude Code khi đo
+- [~] M5 ba kịch bản lỗi và thời gian phục hồi
 - [ ] M6 chống chỉnh đồng hồ
 
 **Số liệu lấy từ lần chạy thật. Chưa đo thì để "CHƯA ĐO".**

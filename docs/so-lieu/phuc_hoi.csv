@@ -1,0 +1,20 @@
+﻿kich_ban,lan,do,ket_qua
+agent bị kết thúc,1,chặn lại sau (giây),1.96
+agent bị kết thúc,1,mạng dùng lại sau (giây),1.96
+agent bị kết thúc,2,chặn lại sau (giây),1.58
+agent bị kết thúc,2,mạng dùng lại sau (giây),1.58
+agent bị kết thúc,3,chặn lại sau (giây),5.4
+agent bị kết thúc,3,mạng dùng lại sau (giây),5.4
+agent bị kết thúc,4,chặn lại sau (giây),5.43
+agent bị kết thúc,4,mạng dùng lại sau (giây),5.43
+agent bị kết thúc,5,chặn lại sau (giây),5.41
+agent bị kết thúc,5,mạng dùng lại sau (giây),5.41
+mất mạng,1,lúc mất mạng trang cấm vẫn bị chặn,True
+mất mạng,1,mở được trang thường sau khi bật lại (giây),0.59
+mất mạng,1,trang cấm vẫn bị chặn,True
+mất mạng,2,lúc mất mạng trang cấm vẫn bị chặn,True
+mất mạng,2,mở được trang thường sau khi bật lại (giây),0.6
+mất mạng,2,trang cấm vẫn bị chặn,True
+mất mạng,3,lúc mất mạng trang cấm vẫn bị chặn,True
+mất mạng,3,mở được trang thường sau khi bật lại (giây),0.55
+mất mạng,3,trang cấm vẫn bị chặn,True

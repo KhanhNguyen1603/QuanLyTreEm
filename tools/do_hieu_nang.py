@@ -3,6 +3,7 @@
     python -m tools.do_hieu_nang --goc 192.168.122.1 --ra thu_muc
 
 Độ trễ: hỏi xen kẽ cùng một tên qua OGK rồi thẳng DNS gốc (đổi thứ tự mỗi lượt), sau một lượt làm nóng để cả hai cùng có sẵn.
+Đo lúc rảnh trước tiên, vì hỏi trang bị chặn sẽ làm khay bật cửa sổ lý do. Các cửa sổ đó được tính vào lúc cao điểm.
 CPU tính theo phần trăm của cả máy (đã chia cho số nhân). RAM là working set.
 """
 
@@ -68,17 +69,6 @@ def main():
     mo = [d["ten_mien"] for d in bo if d["nhom"] == "Giáo dục"]
     chan = [d["ten_mien"] for d in bo if d["nhom"] == "Mạng xã hội"]
 
-    tre = []
-    for luot in range(-1, a.luot):  # lượt -1 để làm nóng, không lấy số
-        for ten in mo:
-            thu_tu = [("có OGK", a.ogk), ("không OGK", a.goc)]
-            for nhan, sv in thu_tu if luot % 2 else thu_tu[::-1]:
-                ms = do_ms(ten, sv)
-                if luot >= 0:
-                    tre.append([nhan, ten, luot + 1, "" if ms is None else round(ms, 3)])
-    for luot in range(4):
-        tre += [["trang bị chặn", ten, luot + 1, round(do_ms(ten, a.ogk) or 0, 3)] for ten in chan]
-
     cpu = []
     do_cpu("rảnh", cpu)
     dung, dem = threading.Event(), [0]
@@ -99,6 +89,17 @@ def main():
     for x in luong:
         x.join()
     toc_do = dem[0] / (time.perf_counter() - t)
+
+    tre = []
+    for luot in range(-1, a.luot):  # lượt -1 để làm nóng, không lấy số
+        for ten in mo:
+            thu_tu = [("có OGK", a.ogk), ("không OGK", a.goc)]
+            for nhan, sv in thu_tu if luot % 2 else thu_tu[::-1]:
+                ms = do_ms(ten, sv)
+                if luot >= 0:
+                    tre.append([nhan, ten, luot + 1, "" if ms is None else round(ms, 3)])
+    for luot in range(4):
+        tre += [["trang bị chặn", ten, luot + 1, round(do_ms(ten, a.ogk) or 0, 3)] for ten in chan]
 
     for ten, dau, dong in (("dns.csv", ["cach_do", "ten_mien", "luot", "ms"], tre), ("cpu_ram.csv", ["luc", "tien_trinh", "mau", "cpu_phan_tram", "ram_mb"], cpu)):
         with open(ra / ten, "w", encoding="utf-8-sig", newline="") as f:
