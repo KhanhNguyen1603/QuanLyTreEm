@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta
 
 from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
 from agent.tinh_toan import ung_dung
-from agent.tinh_toan.ten_mien import BoLoc
+from agent.tinh_toan.ten_mien import BoLoc, la_doh
 from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DemNhom, DongHoTin
 from server import mac_dinh, tinh
 
@@ -40,6 +40,8 @@ LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
 DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
 GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nhất một lần
 BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
+NHAC_LAI = 15        # trong hai phút đó bé mở lại thì nhắc bằng khung nhỏ, cách nhau ít nhất chừng này giây
+IM_LANG = 3          # im chừng này giây rồi hỏi lại mới tính là bé mở lại; hỏi dồn dập là do trang khác nhúng tên này
 BAO_APP_LAI = 10     # mở lại ứng dụng bị chặn thì gần như lần nào cũng phải giải thích
 LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
 BAO_NHOM = 300       # một nhóm còn 5 phút thì báo bé một lần (Q29)
@@ -112,7 +114,7 @@ class DieuPhoi:
         # khóa máy
         self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
         # ghi nhận
-        self._app, self._app_giay, self._da_ghi, self._da_bao = None, 0.0, {}, {}
+        self._app, self._app_giay, self._da_ghi, self._da_bao, self._chan_trang = None, 0.0, {}, {}, {}
         self._app_dang_chay, self._app_da_gui = {}, set()
         self.nap()
         if self.dong_ho.lui_khi_tat:
@@ -375,7 +377,7 @@ class DieuPhoi:
         for ten, nd in self.kho.ds_chan((self.nay() - timedelta(days=7)).isoformat(timespec="seconds")):
             la_web = "bam" not in nd
             q = self.loc.hoi(nd["day_du"]) if la_web else ung_dung.xet(self.luat_ap, nd["exe"], nd["bam"])
-            if not q["cho"]:
+            if not q["cho"] and not la_doh(ten):
                 ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": la_web, "het_gio": q["het_gio"], "da_bao": ten in da_bao})
         return ds[:20]
 
@@ -398,10 +400,21 @@ class DieuPhoi:
                 if not q["cho"]:
                     # Tên đầy đủ chỉ nằm ở máy này để kiểm lại luật, không gửi đi (NT2)
                     self.kho.ghi_chan(ghi, self.nay().isoformat(timespec="seconds"), {"day_du": ten})
-            if not q["cho"] and mono - self._da_bao.get(ghi, -BAO_CHAN_LAI) >= BAO_CHAN_LAI:
-                self._da_bao = {**{k: v for k, v in self._da_bao.items() if mono - v < BAO_CHAN_LAI}, ghi: mono}
-                self._gui("mo", "bi_chan", {"ten": ghi})
+            if not q["cho"] and not la_doh(ghi):  # trình duyệt tự gọi, bé không mở gì nên không hiện cửa sổ
+                self._bao_chan_trang(ghi, mono)
         return q
+
+    def _bao_chan_trang(self, ten, mono):
+        """NT4: lần đầu hiện cửa sổ lý do. Bé mở lại trong hai phút thì nhắc bằng khung nhỏ."""
+        self._chan_trang = {k: v for k, v in self._chan_trang.items() if mono - v["lon"] < BAO_CHAN_LAI}
+        x = self._chan_trang.get(ten)
+        if not x:
+            self._chan_trang[ten] = {"lon": mono, "nhac": mono, "hoi": mono}
+            return self._gui("mo", "bi_chan", {"ten": ten})
+        if mono - x["hoi"] >= IM_LANG and mono - x["nhac"] >= NHAC_LAI:
+            x["nhac"] = mono
+            self._gui("mo", "nhac_chan", {"ten": ten})
+        x["hoi"] = mono
 
     # ---------- chặn ứng dụng ----------
     def soat_ung_dung(self):
@@ -504,7 +517,15 @@ class DieuPhoi:
             if self._app:
                 self._ghi_doan()
 
-    # ---------- server trả lời ----------
+    # ---------- nhịp tim ----------
+    def bao_nhip(self):
+        """Ba điều máy báo cho server ở mỗi nhịp tim (mục 4.3 của đề)."""
+        with self._khoa_luong:
+            nay = self.nay()
+            ngay = nay.date()
+            t = tinh_trang(self.luat, nay, self._da_dung(ngay), self._cong(ngay), self._khoa(nay))
+            return {"trang_thai": t["trang_thai"], "da_dung": min(86400, int(self.dem.da_dung(ngay))), "policy_version": self.luat["version"]}
+
     def ap_nhip(self, y):
         """Theo đúng trạng thái server vừa đưa. Trả True nếu phải lấy luật mới."""
         with self._khoa_luong, self.kho.ghi():
@@ -554,7 +575,7 @@ class DieuPhoi:
             self.kho.don_wal()
             self.dem, self.bao, self.co_mang, self.noi = DemGio(), BaoGio(), False, None
             self.dem_nhom, self._nhom, self._da_bao_nhom = DemNhom(), "chua_phan_loai", set()
-            self._app, self._app_giay, self._da_ghi, self._da_bao, self._viec = None, 0.0, {}, {}, []
+            self._app, self._app_giay, self._da_ghi, self._da_bao, self._chan_trang, self._viec = None, 0.0, {}, {}, {}, []
             self._app_dang_chay, self._app_da_gui = {}, set()
             self._sai_tu = self._gui_khoa_luc = self._trang_thai = None
             self.nap()

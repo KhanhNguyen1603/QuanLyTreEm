@@ -43,6 +43,13 @@ class GoCai(BaseModel):
     viec: Literal["kiem", "go", "giu"]  # chỉ kiểm mật khẩu | gỡ hẳn | gỡ nhưng giữ dữ liệu để cài lại
 
 
+class Nhip(BaseModel):
+    """Mục 4.3 của đề: máy đang thế nào, hôm nay đã dùng bao nhiêu giây, đang áp luật phiên bản nào."""
+    trang_thai: Literal["mo", "khoa", "ngoai_lich", "het_gio"]
+    da_dung: Annotated[int, Field(ge=0, le=86400)]
+    policy_version: Annotated[int, Field(ge=-1, lt=2**31)]  # -1: vừa ghép, chưa có luật
+
+
 class SuKien(BaseModel):
     ts: Chu(40)
     type: Chu(20)
@@ -154,8 +161,8 @@ def tao_api(kho, cham_ma, tep_ca=None):
         return {"access": kho.cap_access(y.device_id, y.refresh)}
 
     @api.post("/heartbeat")
-    def nhip(may: May):
-        return kho.nhip(may)
+    def nhip(may: May, y: Nhip | None = None):  # agent bản cũ không gửi gì
+        return kho.nhip(may, y and y.model_dump())
 
     @api.get("/policy")
     def luat(may: May):

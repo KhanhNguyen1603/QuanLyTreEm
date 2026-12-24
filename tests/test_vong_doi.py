@@ -22,7 +22,7 @@ def test_xoa_du_lieu_dung_nhu_q15(app, kho, me, an):
     for ten in ("events", "requests", "enrollments"):
         assert cac_dong(kho, ten, child_id=1) == [], ten
     assert kho.may_cua_con(1) == [] and kho.luat(1) == luat            # máy bị gỡ, luật còn nguyên
-    assert "xóa toàn bộ dữ liệu sử dụng" in me.get("/lich-su?con=1").text
+    assert "xóa toàn bộ dữ liệu sử dụng" in me.get("/audit?con=1").text
     assert vao(app, "be.an@example.com").get("/be").status_code == 200  # tài khoản của bé còn
     assert cac_dong(kho, "events", child_id=2) and len(kho.may_cua_con(2)) == 2  # Bình không bị ảnh hưởng
     assert "Mẹ Lan đã xóa chi tiết" in an.get("/be").text
@@ -58,7 +58,7 @@ def test_khong_con_may_thi_cong_gio_bao_ro(kho, me):
 def test_may_bao_chinh_dong_ho_vao_nhat_ky_va_ca_hai_deu_thay(kho, me, an, binh):
     kho.ghi_tu_may(1, "clock", "19:30", "16:30", "192.168.1.50")
     kho.ghi_tu_may(1, "tray", "", "bị tắt, đã mở lại", "192.168.1.50")
-    for trang in (me.get("/lich-su?con=1").text, an.get("/be/luat").text):
+    for trang in (me.get("/audit?con=1").text, an.get("/be/luat").text):
         assert "Đồng hồ máy" in trang and "16:30" in trang and "Máy tính của An" in trang and "Biểu tượng khay" in trang
     assert "16:30" not in binh.get("/be/luat").text
     so_loai = {e["type"] for e in cac_dong(kho, "events")}
@@ -94,7 +94,7 @@ def test_server_tu_don_khi_bat(app, kho):
         c.execute(insert(bang.events), [{**mau, "ts": "2026-01-01T10:00:00+07:00", "subject": "rất cũ"}])
     with TestClient(app, base_url="https://testserver") as c:  # `with` thì mới chạy việc nền như server thật
         for _ in range(20):
-            c.get("/dang-nhap")
+            c.get("/auth/login")
             if not any(e["subject"] == "rất cũ" for e in cac_dong(kho, "events")):
                 return
     pytest.fail("việc dọn nền không chạy")
@@ -106,17 +106,17 @@ def test_phan_trang_khong_mat_dong_nao(kho, me, an):
         kho.dat_ten_mien(1, 1, f"trang{i:02d}.example", False, "")
     thay = []
     for trang in range(1, 4):
-        chu = me.get(f"/lich-su?con=1&trang={trang}").text
+        chu = me.get(f"/audit?con=1&trang={trang}").text
         thay += re.findall(r"<ins>chặn (trang\d\d\.example)</ins>", chu)
     assert thay == [f"trang{i:02d}.example" for i in reversed(range(45))]
-    assert "Trang 1 / 3" in me.get("/lich-su?con=1").text and "Trang 1 / 3" in an.get("/be/luat").text
-    assert "Trang 3 / 3" in me.get("/lich-su?con=1&trang=999").text
+    assert "Trang 1 / 3" in me.get("/audit?con=1").text and "Trang 1 / 3" in an.get("/be/luat").text
+    assert "Trang 3 / 3" in me.get("/audit?con=1&trang=999").text
     for trang in ("0", "-5", "9" * 30):
-        assert me.get(f"/lich-su?trang={trang}").status_code in (200, 404)
+        assert me.get(f"/audit?trang={trang}").status_code in (200, 404)
 
 
 def test_danh_sach_ngan_thi_giao_dien_nhu_cu(me, an):
-    for c, duong in ((me, "/lich-su"), (me, "/yeu-cau"), (an, "/be/luat"), (an, "/be/yeu-cau")):
+    for c, duong in ((me, "/audit"), (me, "/yeu-cau"), (an, "/be/luat"), (an, "/be/yeu-cau")):
         assert "chuyen-trang" not in c.get(duong).text
 
 

@@ -187,6 +187,22 @@ def test_su_kien_truoc_luc_xoa_du_lieu_thi_khong_nhan_lai(app, kho, may, dong_ho
     assert [e["duration_sec"] for e in cac_dong(kho, "events", child_id=1)] == [30]
 
 
+def test_nhip_tim_gui_trang_thai_quota_va_phien_ban_luat(app, kho, me, may):
+    """Mục 4.3 của đề."""
+    ban = kho.luat(1)["version"]
+    bao = {"trang_thai": "khoa", "da_dung": 2700, "policy_version": ban}
+    assert may.goi("/heartbeat", bao).status_code == 200
+    trang = me.get("/tong-quan").text
+    assert "đã khóa, đã dùng 45 phút" in trang and "đã nhận luật mới nhất" in trang
+    may.goi("/heartbeat", {**bao, "policy_version": ban - 1})
+    assert "chưa nhận luật mới" in me.get("/tong-quan").text
+    for sai in ({"trang_thai": "la"}, {"da_dung": -1}, {"da_dung": 86401}, {"policy_version": "x"}):
+        assert may.goi("/heartbeat", {**bao, **sai}).status_code == 400
+    kho.go_may(1, may.r["device_id"], "")
+    (d,) = cac_dong(kho, "devices", id=may.r["device_id"])
+    assert d["state"] is d["used_sec"] is d["policy_version"] is None
+
+
 def test_nhip_tim_cong_ca_gio_dung_o_may_khac(app, kho, may, dong_ho):
     truoc = may.goi("/heartbeat").json()
     may.gui(sk(dong_ho.luc, giay=120))

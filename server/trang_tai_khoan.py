@@ -23,15 +23,15 @@ def gan(app, c):
     @app.get("/")
     def goc(request: Request):
         nguoi = c.nguoi_dung(request)
-        return RedirectResponse(c.NHA[nguoi["role"]] if nguoi else "/dang-nhap", 303)
+        return RedirectResponse(c.NHA[nguoi["role"]] if nguoi else "/auth/login", 303)
 
-    @app.get("/dang-nhap", response_class=HTMLResponse)
+    @app.get("/auth/login", response_class=HTMLResponse)
     def trang_dang_nhap(request: Request):
         if c.nguoi_dung(request):
             return RedirectResponse("/", 303)
         return ve(request, "dang_nhap.html")
 
-    @app.post("/dang-nhap", dependencies=[c.han_che])
+    @app.post("/auth/login", dependencies=[c.han_che])
     def dang_nhap(request: Request, email: str = Form(""), mat_khau: str = Form("")):
         ket_qua, nguoi = kho.dang_nhap(email, mat_khau)
         if ket_qua == TAM_KHOA:
@@ -43,18 +43,18 @@ def gan(app, c):
                       loi="Tài khoản này đang bị khóa. Bạn liên hệ người quản trị.")
         return c.mo_phien(request, nguoi)
 
-    @app.post("/dang-xuat")
+    @app.post("/auth/logout")
     def dang_xuat(request: Request):
         c.dong_phien(request)
-        tra = RedirectResponse("/dang-nhap", 303)
+        tra = RedirectResponse("/auth/login", 303)
         tra.delete_cookie(c.COOKIE, httponly=True, secure=True, samesite="lax")
         return tra
 
-    @app.get("/dang-ky", response_class=HTMLResponse)
+    @app.get("/auth/register", response_class=HTMLResponse)
     def trang_dang_ky(request: Request):
         return ve(request, "dang_ky.html")
 
-    @app.post("/dang-ky", dependencies=[c.han_che])
+    @app.post("/auth/register", dependencies=[c.han_che])
     def dang_ky(request: Request, ten: str = Form(""), email: str = Form(""), mat_khau: str = Form(""),
                 nhap_lai: str = Form("")):
         if not ten.strip() or len(ten) > 60:
@@ -66,12 +66,12 @@ def gan(app, c):
         if not loi:
             nguoi = kho.them_phu_huynh(ten, email, mat_khau)
             if nguoi:
-                return c.mo_phien(request, nguoi, "/ma-khoi-phuc", ma_moi=kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request)))
+                return c.mo_phien(request, nguoi, "/auth/recovery-code", ma_moi=kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request)))
             loi = "Email này đã có tài khoản. Bạn thử đăng nhập."
         return ve(request, "dang_ky.html", ma=400, ten=ten, email=email, loi=loi)
 
     # ---------- mã khôi phục (Q16) ----------
-    @app.get("/ma-khoi-phuc", response_class=HTMLResponse)
+    @app.get("/auth/recovery-code", response_class=HTMLResponse)
     def hien_ma(request: Request, nguoi=c.can_vai("parent")):
         ma = c.phien_cua(request).pop("ma_moi", None)  # lấy ra là mất: tải lại trang không thấy nữa
         if not ma:
@@ -87,23 +87,23 @@ def gan(app, c):
                           else "Bạn cần gõ mật khẩu của mình.", True)
     c.sai_mat_khau = sai_mat_khau
 
-    @app.post("/ma-khoi-phuc", dependencies=[c.han_che])
+    @app.post("/auth/recovery-code", dependencies=[c.han_che])
     def tao_ma_moi(request: Request, mat_khau: str = Form(""), nguoi=c.can_vai("parent")):
         if sai := sai_mat_khau(request, nguoi, mat_khau):
             return sai
         c.phien_cua(request)["ma_moi"] = kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request))
-        return RedirectResponse("/ma-khoi-phuc", 303)
+        return RedirectResponse("/auth/recovery-code", 303)
 
-    @app.get("/quen-mat-khau", response_class=HTMLResponse)
+    @app.get("/auth/forgot", response_class=HTMLResponse)
     def trang_quen(request: Request):
         return ve(request, "quen_mat_khau.html")
 
-    @app.post("/quen-mat-khau", dependencies=[c.han_che])
+    @app.post("/auth/forgot", dependencies=[c.han_che])
     def quen(request: Request, email: str = Form(""), ma: str = Form(""), mat_khau: str = Form(""), nhap_lai: str = Form("")):
         loi = loi_mat_khau(mat_khau, nhap_lai)  # kiểm trước, để gõ sai mật khẩu mới không làm mất mã
         if not loi:
             nguoi = kho.dung_ma_khoi_phuc(email, ma, mat_khau, c.ip(request))
             if nguoi:
-                return c.mo_phien(request, nguoi, "/ma-khoi-phuc", ma_moi=kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request)))
+                return c.mo_phien(request, nguoi, "/auth/recovery-code", ma_moi=kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request)))
             loi = "Email hoặc mã khôi phục chưa đúng."
         return ve(request, "quen_mat_khau.html", ma=400, email=email, loi=loi)

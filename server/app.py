@@ -23,7 +23,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException
 
-from server import api_may, mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
+from agent.tinh_toan.ten_mien import nhom_cua
+from server import api_may, mac_dinh, mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
 from server.chung import DuLieuSai, KhongCo
 from server.gioi_han import GioiHan, QuaNhieu
 from server.kho import HAN_PHIEN
@@ -34,9 +35,9 @@ COOKIE_KHACH = "ogk_khach"  # chỉ để chống CSRF cho form đăng nhập, �
 DON_MOI = 6 * 3600  # giây giữa hai lần dọn dữ liệu cũ
 MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại, quá bốn mục thì chỉ ba mục đầu nằm ở thanh dưới.
     "parent": [
-        ("/tong-quan", "Tổng quan", "nha"), ("/yeu-cau", "Yêu cầu", "thu"), ("/bao-cao", "Báo cáo", "bieu-do"),
+        ("/tong-quan", "Tổng quan", "nha"), ("/yeu-cau", "Yêu cầu", "thu"), ("/reports", "Báo cáo", "bieu-do"),
         ("/gio-dung", "Giờ dùng", "dong-ho"), ("/ung-dung", "Ứng dụng và web", "khien"),
-        ("/con-va-may", "Con và máy", "may"), ("/lich-su", "Lịch sử thay đổi", "lich-su"),
+        ("/con-va-may", "Con và máy", "may"), ("/audit", "Lịch sử thay đổi", "lich-su"),
     ],
     "admin": [("/quan-tri", "Tài khoản phụ huynh", "nguoi"), ("/quan-tri/nhat-ky", "Nhật ký quản trị", "lich-su")],
     "child-view": [("/be", "Hôm nay", "nha"), ("/be/tuan", "Tuần này", "bieu-do"), ("/be/yeu-cau", "Yêu cầu", "thu"),
@@ -51,7 +52,8 @@ for duoi, kieu in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "i
 
 mau = Jinja2Templates(directory=GIAO_DIEN / "templates")
 mau.env.filters.update(phut=tinh.chu_phut, gon=tinh.chu_gon, lich=tinh.chu_lich, moc=tinh.chu_moc)
-mau.env.globals.update(MENU=MENU, THU=tinh.THU, TEN_NHOM=tinh.TEN_NHOM, GIOI_HAN_NHOM=tinh.GIOI_HAN_NHOM)
+mau.env.globals.update(MENU=MENU, THU=tinh.THU, TEN_NHOM=tinh.TEN_NHOM, GIOI_HAN_NHOM=tinh.GIOI_HAN_NHOM,
+                       hinh_app=mac_dinh.hinh_app, hinh_web=mac_dinh.hinh_web, nhom_web=nhom_cua)
 
 
 class ChuaDangNhap(Exception):
@@ -195,8 +197,8 @@ def tao_app(kho, tep_ca=None):
     @app.exception_handler(ChuaDangNhap)
     def _(request, exc):
         if la_htmx(request):
-            return Response(status_code=401, headers={"HX-Redirect": "/dang-nhap"})
-        return RedirectResponse("/dang-nhap", 303)
+            return Response(status_code=401, headers={"HX-Redirect": "/auth/login"})
+        return RedirectResponse("/auth/login", 303)
 
     @app.exception_handler(SaiVai)
     def _(request, exc):
@@ -240,4 +242,4 @@ def tao_app(kho, tep_ca=None):
     return app
 
 
-FORM_KHACH = {"/dang-nhap", "/dang-ky", "/quen-mat-khau"}
+FORM_KHACH = {"/auth/login", "/auth/register", "/auth/forgot"}

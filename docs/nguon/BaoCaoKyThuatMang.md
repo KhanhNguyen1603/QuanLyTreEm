@@ -1,5 +1,5 @@
 # Báo cáo kỹ thuật mạng
-Phụ lục M1 đến M6 của đồ án OGK, công cụ đồng hành quản lý việc dùng máy tính của trẻ em. Môn Mạng máy tính.
+Phụ lục M1 đến M6 của đồ án OGK (OpenGuard Kids), công cụ đồng hành quản lý việc dùng máy tính của trẻ em. Môn Mạng máy tính.
 
 Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (bản 26100), 4 nhân ảo của i7-8750H, 7,9 GB RAM. Số thô ở `docs/so-lieu/`. Phép thử nào chưa làm thì ghi rõ **CHƯA THỬ**.
 
@@ -23,7 +23,7 @@ Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (b�
 3. **DNS proxy** của dịch vụ `OGKAgent` nhận gói ở cổng 53, UDP hoặc TCP, và đọc tên miền trong câu hỏi.
 4. **Tra danh sách**. Kết quả là chặn, cho qua, hoặc đổi sang SafeSearch.
 5. **Phản hồi.** Bị chặn thì trả NXDOMAIN (mã 3, "không có tên này") ngay. Được phép thì hỏi tiếp máy chủ DNS sẵn có của mạng nhà rồi chuyển câu trả lời về, hạ TTL xuống tối đa 30 giây để đổi luật là có hiệu lực sớm.
-6. **Giải thích.** Dịch vụ báo khay qua named pipe, khay hiện cửa sổ nói lý do và ai đặt luật.
+6. **Giải thích.** Dịch vụ báo khay qua named pipe, khay hiện cửa sổ nói lý do và ai đặt luật; mở lại trang đó thì hiện khung nhắc.
 
 Vì không có địa chỉ IP nên trình duyệt không mở kết nối TCP hay TLS nào tới trang bị chặn.
 
@@ -40,15 +40,17 @@ Vì không có địa chỉ IP nên trình duyệt không mở kết nối TCP h
 ### 1.3. Gói tin bắt được
 Tệp `docs/so-lieu/goi_dns.pcap`, bắt trong máy ảo bằng `tools/bat_goi_dns.py`. Công cụ này dùng raw socket của Windows ở hai chỗ: `127.0.0.1` và card mạng. Câu hỏi do công cụ gửi, không phải trình duyệt, nhưng đi đúng đường từ bước 3 trở đi.
 
-![Hình 2. Các gói trong tệp, do tools/tao_bao_cao.py đọc từ tệp pcap và in ra. Đây không phải ảnh chụp Wireshark.](../anh/goi-dns.png)
+![Hình 2. Ảnh chụp tcpdump 4.99.7 đọc lại tệp goi_dns.pcap. Lệnh cuối chỉ lọc hai gói của trang bị chặn.](../anh/tcpdump-dns.png)
+
+Cùng các gói đó, tô màu theo nhánh: đỏ là bị chặn, xanh là được phép.
+
+![Hình 3. Bảng các gói, do tools/tao_bao_cao.py dựng từ tệp pcap.](../anh/goi-dns.png)
 
 - Gói 1 và 2: `tiktok.com` được trả lời NXDOMAIN sau 0,5 ms. Không có gói nào ra card mạng.
-- Gói 3 đến 6: `vi.wikipedia.org` được hỏi tiếp tới `192.168.122.1`. Mã giao dịch đổi từ `0x1001` thành `0x6161`, vì OGK sinh mã ngẫu nhiên cho mỗi lần hỏi tiếp, để khó giả câu trả lời.
+- Gói 3 đến 6: `vi.wikipedia.org` được hỏi tiếp tới `192.168.122.1`. Mã giao dịch đổi từ `0x1001` (4097) thành `0x6161` (24929), vì OGK sinh mã ngẫu nhiên cho mỗi lần hỏi tiếp, để khó giả câu trả lời.
 - Gói 7 và 8: OGK tự hỏi một tên kiểm tra để biết proxy còn sống.
 
-> CHỜ SINH VIÊN: mở tệp pcap bằng Wireshark, lọc `dns`, chụp màn hình và đặt vào đây.
-
-![Hình 3. Trang bị chặn trong phiên của trẻ: trình duyệt báo không tìm thấy, cửa sổ OGK nói lý do và ai đặt luật.](../anh/khay-trang-bi-chan.png)
+![Hình 4. Trang bị chặn trong phiên của trẻ: trình duyệt báo không tìm thấy, cửa sổ OGK nói lý do và ai đặt luật.](../anh/khay-trang-bi-chan.png)
 
 ## M2. So sánh phương án chặn
 
@@ -74,6 +76,8 @@ Cột DNS proxy dựa trên kết quả đo của nhóm. Ba cột còn lại d�
 **Nhược điểm chấp nhận:** không lọc được theo đường dẫn, không chặn được truy cập bằng IP, và cả máy phụ thuộc vào OGK để phân giải tên (xem M5).
 
 ## M3. Phân tích đường vòng
+Đề yêu cầu tối thiểu 7 kỹ thuật. Bảng dưới có 14, trong đó 10 kỹ thuật đã thử thật.
+
 Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không phải quản trị) trong máy ảo.
 
 | # | Kỹ thuật | Kết quả thử thật | Đối phó hoặc lý do chấp nhận |
@@ -81,7 +85,7 @@ Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không ph
 | 1 | **Đổi DNS thủ công** sang 8.8.8.8 | Windows từ chối | Cần quyền quản trị. Nếu vẫn bị đổi, dịch vụ xem lại vài giây một lần và đặt lại |
 | 2 | **Hỏi thẳng DNS ngoài** bằng chương trình (8.8.8.8, 1.1.1.1) | Bị chặn, cả UDP và TCP | Luật tường lửa cổng 53 |
 | 3 | **DNS-over-TLS** | Bị chặn | Luật tường lửa cổng 853 |
-| 4 | **DNS-over-HTTPS** (Cloudflare, Google, Quad9) | Bị chặn. Edge để DoH tự động thì quay về DNS của máy; để bắt buộc thì không trang nào mở được | Chặn 26 địa chỉ IP, chặn tên miền DoH, tên canary cho Firefox. **Máy chủ DoH lạ thì không chặn được** |
+| 4 | **DNS-over-HTTPS** (Cloudflare, Google, Quad9) | Bị chặn. Edge để DoH tự động thì quay về DNS của máy; để bắt buộc thì không trang nào mở được | Chặn 26 địa chỉ IP, chặn tên miền DoH, tên canary cho Firefox. **Máy chủ DoH lạ thì không chặn được.** Nên khóa thêm bằng chính sách trình duyệt, xem `CAI_AGENT.md`. **CHƯA THỬ** trên Chrome |
 | 5 | **Vào bằng địa chỉ IP** | **LÁCH ĐƯỢC**: nối được cổng 443 của Facebook | Chấp nhận. Trình duyệt báo sai chứng chỉ và phần lớn trang không chạy. Chặn theo IP sẽ chặn nhầm trang dùng chung IP |
 | 6 | **Kết thúc tiến trình**, dừng dịch vụ | Windows từ chối | Dịch vụ chạy quyền SYSTEM |
 | 7 | **Tắt khay** | Khay mở lại sau 3,4 giây | Mỗi lần tắt ghi một dòng nhật ký. Tắt đủ nhanh ba lần liền thì OGK tự dừng, vì đề cấm chạy ẩn |
@@ -95,7 +99,7 @@ Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không ph
 
 **Nhận xét.** Đường lách nào cần quyền quản trị thì đều đóng, với điều kiện trẻ dùng tài khoản thường. Đường còn mở là những thứ nằm ngoài DNS (IP trực tiếp, VPN) hoặc ngoài Windows đang chạy (Safe Mode, USB). OGK chọn nói rõ giới hạn thay vì dùng kỹ thuật giống mã độc để bịt.
 
-![Hình 4. Edge để DoH tự động: tiktok.com vẫn bị chặn.](../anh/doh-tu-dong-tiktok-bi-chan.png)
+![Hình 5. Edge để DoH tự động: tiktok.com vẫn bị chặn.](../anh/doh-tu-dong-tiktok-bi-chan.png)
 
 ## M4. Đo hiệu năng
 
@@ -114,6 +118,8 @@ Công cụ: `tools/do_hieu_nang.py`, `tools/do_doi_luat.py`.
 | Không qua OGK | 0,37 ms | 0,47 ms |
 | Qua OGK, trang được phép | 0,86 ms | 1,06 ms |
 | Qua OGK, trang bị chặn | 0,36 ms | 0,43 ms |
+
+![Hình 6. Độ trễ DNS, vẽ từ docs/so-lieu/dns.csv. Chấm mờ là từng mẫu, chấm đậm là p50, vạch đứng là p95.](../anh/bieu-do-dns.png)
 
 | Tiến trình | Lúc | CPU trung bình | CPU p95 | RAM lớn nhất |
 |---|---|---|---|---|
@@ -174,13 +180,12 @@ Hai nhịp đếm cách nhau quá 5 giây thì coi là máy vừa ngủ, khoản
 | Lùi lại một ngày | Cửa sổ khay đứng im, vì thư viện Tk hẹn giờ theo đồng hồ máy. Dịch vụ phát hiện và mở khay mới sau 32 giây |
 | Chỉnh giờ lúc mất mạng | Test tự động đạt. **CHƯA THỬ** trên Windows thật |
 
-![Hình 5. Nhật ký trên web của phụ huynh: dòng đầu là lần lùi đồng hồ 3 giờ.](../anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png)
+![Hình 7. Nhật ký trên web của phụ huynh: dòng đầu là lần lùi đồng hồ 3 giờ.](../anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png)
 
 ### 6.3. Kẽ hở còn lại
 Trẻ ngắt mạng, tắt máy, chỉnh giờ trong BIOS tới ngày khác rồi bật lại thì được tính là ngày mới. Khi có mạng, giờ và số phút được sửa đúng, và việc chỉnh giờ hiện trong nhật ký. Phụ huynh có thể đặt mật khẩu BIOS.
 
 ## Việc còn phải thử
-- Ảnh Wireshark của M1.
 - VPN, Safe Mode, USB, tài khoản Windows khác ở M3.
 - Sai số đếm giờ so với đồng hồ bấm tay (đề cho phép 30 giây mỗi giờ).
 - Chỉnh đồng hồ lúc mất mạng trên Windows thật ở M6.

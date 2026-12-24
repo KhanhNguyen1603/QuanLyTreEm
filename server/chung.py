@@ -33,5 +33,5 @@ def sach_ten_mien(chu):
     chu = re.sub(r"^[a-z]+://", "", chu.strip().lower()).split("/")[0].split("?")[0].split("@")[-1].split(":")[0]
     chu = chu.removeprefix("www.").rstrip(".")
     if len(chu) > 253 or not re.fullmatch(r"([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]", chu):
-        raise DuLieuSai("Tên trang chưa đúng. Ví dụ: tro-choi.example")
+        raise DuLieuSai("Tên trang chưa đúng. Ví dụ: friv.com")
     return chu

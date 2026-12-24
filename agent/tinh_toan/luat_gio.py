@@ -47,6 +47,10 @@ def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
     con_lai, vi = (con_phut, "han_muc") if con_phut < toi_nghi else (toi_nghi, "lich")
     if chac_chan and giay_toi(chac_chan) > con_lai:
         con_lai, vi = giay_toi(chac_chan), "han_muc" if tinh.duoc_dung_theo_lich(luat, chac_chan) else "lich"
+    # Phút cộng chỉ tính trong ngày: qua 0 giờ mà lịch không cho dùng thì máy khóa, nên phải báo đúng giờ đó.
+    nua_dem = nay.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    if giay_toi(nua_dem) < con_lai and not tinh.duoc_dung_theo_lich(luat, nua_dem):
+        con_lai, vi = giay_toi(nua_dem), "lich"
     if con_lai > 0:
         return {"trang_thai": "mo", "con_lai": math.ceil(con_lai), "vi": vi}  # cắt phần lẻ thì giờ khóa 20:30 hiện thành 20:29
     return {"trang_thai": "het_gio" if toi_nghi > 0 else "ngoai_lich", "con_lai": 0, "vi": "han_muc" if toi_nghi > 0 else "lich"}

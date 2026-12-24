@@ -304,14 +304,19 @@ class MayWindows:
         ctypes.WinDLL("dnsapi").DnsFlushResolverCache()
 
 
+TEN_DE_HIEU = {"Windows Command Processor": "Cửa sổ lệnh"}
+
+
 def _ten_ung_dung(duong):
     """Tên trong phần mô tả của tệp exe ("Notepad"), không có thì dùng tên tệp."""
+    if duong.lower().startswith(KHONG_SUA_DUOC[0] + "ogkagent\\"):
+        return "OGK"  # khay chạy bằng Python đi kèm, để nguyên thì báo cáo ghi là "Python"
     try:
         ngon_ngu = win32api.GetFileVersionInfo(duong, "\\VarFileInfo\\Translation")
         for a, b in ngon_ngu:
             ten = win32api.GetFileVersionInfo(duong, f"\\StringFileInfo\\{a:04X}{b:04X}\\FileDescription")
             if ten and ten.strip():
-                return ten.strip()[:80]
+                return TEN_DE_HIEU.get(ten.strip(), ten.strip()[:80])
     except pywintypes.error:
         pass
     return Path(duong).stem[:80]
@@ -388,6 +393,25 @@ def giu_ban_phim():
             except pywintypes.error:
                 pass  # bé vừa đóng cửa sổ đó
     return tra_lai
+
+
+def ghim_bieu_tuong():
+    """NT1: Windows 11 giấu biểu tượng mới sau dấu ^, nên bật sẵn "luôn hiện" cho OGK trong cài đặt thanh tác vụ của bé.
+
+    Bé hay ba mẹ đã tự chọn thì giữ nguyên. Trả False nếu Windows chưa ghi biểu tượng này vào danh sách (hoặc là Windows 10).
+    """
+    goc, duoi, thay = r"Control Panel\NotifyIconSettings", "\\" + "\\".join(Path(sys.executable).parts[-3:]).lower(), False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, goc) as cha:
+            for i in range(winreg.QueryInfoKey(cha)[0]):
+                with winreg.OpenKey(cha, winreg.EnumKey(cha, i), 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as k:
+                    if str(_gia_tri(k, "ExecutablePath")).lower().endswith(duoi):
+                        thay = True
+                        if _gia_tri(k, "IsPromoted", None) is None:
+                            winreg.SetValueEx(k, "IsPromoted", 0, winreg.REG_DWORD, 1)
+    except OSError:
+        pass
+    return thay
 
 
 def khoa_man_hinh():

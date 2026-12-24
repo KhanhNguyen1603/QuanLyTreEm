@@ -236,6 +236,32 @@ def test_chan_trang_thi_hien_ly_do_nhung_khong_hien_don_dap(be):
     assert len(be.lan("mo", "bi_chan")) == 2
 
 
+def test_trinh_duyet_tu_thu_doh_thi_chan_ma_khong_lam_phien_be(be):
+    be.chay(10)
+    assert not be.dp.hoi_ten_mien("dns.google")["cho"]
+    be.chay()
+    assert not be.lan("mo", "bi_chan") and not be.dp.bi_chan()
+    assert [e["subject"] for e in be.su_kien("blocked_domain")] == ["dns.google"]  # vẫn ghi lại
+
+
+def test_mo_lai_trang_bi_chan_thi_nhac_bang_khung_nho(be):
+    be.chay(10)
+    be.dp.hoi_ten_mien("example.com")
+    be.chay(20)
+    for _ in range(4):  # một lần mở thì trình duyệt hỏi vài câu liền
+        be.dp.hoi_ten_mien("www.example.com")
+    be.chay()
+    assert [v[3] for v in be.lan("mo", "nhac_chan")] == [{"ten": "example.com"}] and len(be.lan("mo", "bi_chan")) == 1
+
+
+def test_trang_khac_nhung_ten_bi_chan_hoi_lien_tuc_thi_khong_nhac(be):
+    be.chay(10)
+    for _ in range(100):
+        be.dp.hoi_ten_mien("example.com")
+        be.chay()
+    assert not be.lan("mo", "nhac_chan") and len(be.lan("mo", "bi_chan")) == 1
+
+
 def test_ten_trong_mang_nha_khong_bi_ghi(be):
     be.chay(5)
     for ten in ("wpad", "may-in.local", "1.1.168.192.in-addr.arpa", "wpad.lan"):

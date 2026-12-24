@@ -52,8 +52,8 @@ def _chuyen_mau(canh, tren, duoi):
     return dai.resize((canh, canh), Image.BILINEAR)
 
 
-def anh_vong(canh, phan_dung, nghi=False):
-    """Vòng giờ: cam là phần đã dùng (0..1), xanh lá là còn lại; `nghi` thì phần còn lại màu xám."""
+def anh_vong(canh, phan_dung, nghi=False, mau=XANH):
+    """Vòng giờ: phần màu là còn lại, xám là đã dùng (0..1), nên khớp với chữ "Còn" ở giữa; `nghi` thì xám cả vòng."""
     c, day = canh * MIN, round(canh * MIN * .088)
     khung = (day // 2, day // 2, c - day // 2, c - day // 2)
 
@@ -69,10 +69,10 @@ def anh_vong(canh, phan_dung, nghi=False):
 
     vong = Image.new("RGBA", (c, c))
     nen = dai(0, 360, Image.new("L", (c, c)))
-    vong.paste(_chuyen_mau(c, *(("#dbe5ed", "#dbe5ed") if nghi else ("#5bdc6a", "#12c17a"))), (0, 0), nen)
+    vong.paste("#d3dee8", (0, 0), nen)
     phan = min(1, max(0, phan_dung))
-    if phan:
-        vong.paste(_chuyen_mau(c, "#ff7a1a", "#ffb21f"), (0, 0), dai(-90, -90 + 360 * phan, Image.new("L", (c, c))))
+    if phan < 1 and not nghi:
+        vong.paste(mau, (0, 0), dai(-90 + 360 * phan, 270, Image.new("L", (c, c))))
     return vong.resize((canh, canh), Image.LANCZOS)
 
 

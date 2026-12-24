@@ -89,6 +89,14 @@ def test_cong_gio_ngoai_lich(luat):
     assert tt(luat, "21:15", 30, cong=cong)[0] == "ngoai_lich"  # hết 15 phút là khóa, dù hạn mức còn nhiều
 
 
+def test_cong_gio_sat_nua_dem_thi_nghi_luc_0_gio(luat):
+    cong = [(luc("23:40"), 15)] * 3
+    assert tt(luat, "23:40", cong=cong) == ("mo", 20, "lich")  # không hứa tới 00:25 rồi khóa lúc 0 giờ
+    assert tom_tat(luat, luc("23:40"), 0, cong)["moc_lich"] == luc("00:00", date(2026, 12, 25))
+    luat["schedule"] = ["1" * 48] * 7
+    assert tt(luat, "23:40", cong=cong) == ("mo", 135, "han_muc")
+
+
 def test_cong_gio_ngay_truoc_gio_nghi_thi_du_15_phut(luat):
     cong = [(luc("20:25"), 15)]
     assert tt(luat, "20:25", 10, cong=cong) == ("mo", 20, "lich")

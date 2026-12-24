@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import and_, delete, func, insert, or_, select, update
 
 from agent.tinh_toan import luat_gio
-from agent.tinh_toan.ten_mien import BoLoc
+from agent.tinh_toan.ten_mien import BoLoc, la_doh
 from server import bang as b
 from server import co_so, mac_dinh, mat_ma, tinh
 from server.chung import DuLieuSai, KhongCo, sach_email, sach_ma, sach_ten_mien, tao_ma
@@ -245,7 +245,8 @@ class Kho(KhoThietBi):
     def may_cua_con(self, child_id):
         t = b.devices.c
         with self.doc() as c:
-            return [_dong(r) for r in c.execute(select(t.id, t.child_id, t.name, t.windows_user, t.last_seen, t.locked_by_parent)
+            return [_dong(r) for r in c.execute(select(t.id, t.child_id, t.name, t.windows_user, t.last_seen, t.locked_by_parent,
+                                                       t.state, t.used_sec, t.policy_version)
                                                 .where(t.child_id == child_id, t.revoked_at.is_(None)).order_by(t.id))]
 
     def mot_may(self, parent_id, device_id):
@@ -312,7 +313,7 @@ class Kho(KhoThietBi):
         for child_id in c.scalars(select(b.devices.c.child_id).where(dieu_kien, b.devices.c.revoked_at.is_(None))).all():
             self._bao_may(child_id)
         c.execute(update(b.devices).where(dieu_kien, b.devices.c.revoked_at.is_(None)).values(
-            revoked_at=_iso(self.nay), name="", windows_user="", locked_by_parent=False))
+            revoked_at=_iso(self.nay), name="", windows_user="", locked_by_parent=False, state=None, used_sec=None, policy_version=None))
 
     def xoa_du_lieu(self, parent_id, child_id, ip):
         """Q15: xóa lịch sử, yêu cầu, ghép đôi. Giữ tài khoản, luật, và số phút đã dùng hôm nay để bé không được thêm giờ."""
@@ -363,7 +364,9 @@ class Kho(KhoThietBi):
         with self.doc() as c:
             nay, con, luat = self.nay, self.mot_con(parent_id, child_id), self.luat(child_id)
             dung, _ = self._giay_hom_nay(c, child_id, nay)
-            may = [{**m, "online": nay - datetime.fromisoformat(m["last_seen"]) < timedelta(minutes=3)}
+            may = [{**m, "online": nay - (thay := datetime.fromisoformat(m["last_seen"])) < timedelta(minutes=3),
+                    "dung": m["used_sec"] // 60 if m["used_sec"] is not None and thay.date() == nay.date() else None,
+                    "luat_moi": None if m["policy_version"] is None else m["policy_version"] == luat["version"]}
                    for m in self.may_cua_con(child_id)]
             t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
             return {"con": con, "may": may, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
@@ -381,14 +384,19 @@ class Kho(KhoThietBi):
             so_yeu_cau = c.scalar(select(func.count()).where(t.child_id == child_id, t.created_at >= f"{tu}T00:00:00",
                                                              t.created_at < f"{den + timedelta(days=1)}T00:00:00"))
         nhom = {a["name"]: a["category"] for a in luat["apps"]}
-        chan = tinh.dem(ev, child_id, tu, den, {"blocked_app", "blocked_domain"}, toi_da=10**6)
+        chan_het = tinh.dem(ev, child_id, tu, den, {"blocked_app", "blocked_domain"}, toi_da=10**6)
+        chan = [x for x in chan_het if not la_doh(x[0])]
+        trang = tinh.dem(ev, child_id, tu, den, {"domain_query"}, toi_da=10**6)
         tong = sum(t["phut"] for t in tuan if tu <= t["ngay"] <= den)
         gio = tinh.theo_gio(ev, child_id, ngay) if ngay else None
-        return {"con": con, "tuan": tuan, "gio": gio and [(i, gio[i]) for i in tinh.khung_gio(gio)], "tong": tong,
+        app = tinh.dem(ev, child_id, tu, den, {"app_stop"}, "phut", 10**6)
+        return {"con": con, "nhom_app": nhom, "tuan": tuan, "gio": gio and [(i, gio[i]) for i in tinh.khung_gio(gio)], "tong": tong,
                 "trung_binh": tong // len(tuan), "bi_chan": chan[:10], "so_lan_chan": sum(s for _, s in chan),
-                "ung_dung": [(ten, p, nhom.get(ten, "chua_phan_loai"))
-                             for ten, p in tinh.dem(ev, child_id, tu, den, {"app_stop"}, "phut")],
-                "ten_mien": tinh.dem(ev, child_id, tu, den, {"domain_query"}), "so_yeu_cau": so_yeu_cau}
+                "chan_nen": sum(s for ten, s in chan_het if la_doh(ten)),
+                "ung_dung": [(ten, p, nhom.get(ten, "chua_phan_loai")) for ten, p in app if p and not mac_dinh.la_he_thong(ten)][:10],
+                "he_thong": sum(p for ten, p in app if mac_dinh.la_he_thong(ten)),
+                "ten_mien": [x for x in trang if x[0] not in mac_dinh.MIEN_NEN][:10],
+                "mien_nen": sum(s for ten, s in trang if ten in mac_dinh.MIEN_NEN), "so_yeu_cau": so_yeu_cau}
 
     # --- nhật ký kiểm toán ---
     def _nhat_ky(self, c, actor_id, child_id, muc, cu, moi, ip, device_id=None, luc=None):
@@ -510,7 +518,7 @@ class Kho(KhoThietBi):
         """Danh sách cho trang Ứng dụng: mỗi ứng dụng một dòng, dù máy đã gặp nhiều bản. `moi`: máy vừa báo trong 3 ngày."""
         moc, ds = _iso(self.nay - timedelta(days=3)), {}
         apps = self.luat(child_id)["apps"]
-        for a in sorted(apps, key=lambda a: a["added_at"] or ""):
+        for a in sorted((a for a in apps if not mac_dinh.la_he_thong(a["name"])), key=lambda a: a["added_at"] or ""):
             ds.setdefault((a["name"], a["exe"] or a["sha256"]), {**a, "moi": (a["added_at"] or "") >= moc})
         ten = [n for n, _ in ds]
         return [{**a, "nhan": f"{a['name']} ({a['exe']})" if ten.count(a["name"]) > 1 and a["exe"] else a["name"]} for a in ds.values()]
@@ -602,7 +610,7 @@ class Kho(KhoThietBi):
             tu = nay - timedelta(days=so_ngay - 1)
             ev = self._su_kien(c, child_id, tu)
             da_bao = {y["subject"] for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"}
-        ds = tinh.dem(ev, child_id, tu, nay, {"blocked_app", "blocked_domain"}, toi_da=20)
+        ds = [x for x in tinh.dem(ev, child_id, tu, nay, {"blocked_app", "blocked_domain"}, toi_da=30) if not la_doh(x[0])][:20]
         chan = {ten: self._ly_do_chan(luat, ten) for ten, _ in ds}
         return [{"ten": ten, "luot": luot, "ly_do": chan[ten] or self._ly_do_chan(het, ten),
                  "het_gio": not chan[ten] and bool(self._ly_do_chan(het, ten)), "da_bao": ten in da_bao} for ten, luot in ds]

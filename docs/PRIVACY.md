@@ -24,7 +24,7 @@ OGK chỉ ghi thứ cần để đếm giờ, áp luật và cho ba mẹ con cá
 | Tên, tuổi, hình đại diện của trẻ *(tên mã hóa)* | Gọi đúng tên, phân biệt các con | Như trên | Phụ huynh, trẻ |
 | **Email của trẻ** *(mã hóa)* | **Chỉ là tên đăng nhập.** OGK không gửi thư, nên không cần hộp thư có thật | Như trên | Phụ huynh, trẻ |
 | Mật khẩu, mã khôi phục, mã ghép máy, mã phiên, bí mật của máy | Đăng nhập, ghép máy | Mã ghép 10 phút, phiên 12 giờ, còn lại theo tài khoản hoặc máy | Không ai. Chỉ lưu bản băm |
-| Tên máy, tài khoản Windows của trẻ *(mã hóa)*, lần kết nối cuối | Biết luật áp cho máy nào, máy có đang bật | Gỡ máy là xóa tên máy và tài khoản Windows | Phụ huynh |
+| Tên máy, tài khoản Windows của trẻ *(mã hóa)*, lần kết nối cuối, trạng thái, số giây đã dùng, phiên bản luật | Biết luật áp cho máy nào, máy có đang bật, đã khóa và nhận luật mới chưa | Gỡ máy là xóa, trừ lần kết nối cuối | Phụ huynh |
 | Dấu vân của máy (SHA-256, không phải mã gốc) | Ghép lại đúng máy cũ thì thay bản ghép cũ; từ chối máy đã gỡ còn gọi về | Tới khi xóa database | Không ai |
 | Số lần gõ sai mật khẩu, theo dấu vân email | Khóa 15 phút sau 5 lần sai | 1 ngày | Không ai |
 
@@ -63,7 +63,7 @@ Tên miền vẫn được hỏi máy chủ DNS sẵn có của mạng nhà, nh�
 
 ## 7. Còn thiếu
 - Chưa có nút xóa hẳn tài khoản phụ huynh hay tài khoản của trẻ. Muốn xóa hết thì tắt server và xóa thư mục `%LOCALAPPDATA%\OGKServer`.
-- Lệnh `du-lieu-mau --lam-lai` đổi tên database cũ thành `ogk-cu-*.db` chứ không xóa, người chạy phải tự xóa.
+- Lệnh `du-lieu-mau --lam-lai` và `--lich-su` giữ lại database cũ với tên `ogk-cu-*.db` chứ không xóa, người chạy phải tự xóa.
 
 ## 8. Căn cứ pháp luật
 | Quy định | Thể hiện trong OGK |

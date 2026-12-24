@@ -8,8 +8,9 @@
 {% set phan = (100 * t.da_dung / t.tong) if t.tong else 100 %}
 <div class="vong {{ 'nghi' if t.trang_thai != 'mo' }}">
   <svg viewBox="0 0 200 200" role="img" aria-label="Còn {{ t.con_lai | phut }}">
-    <circle class="vong-con" cx="100" cy="100" r="86" pathLength="100"/>
-    <circle class="vong-dung" id="vong-{{ t.con.id }}" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="{{ [phan, 100] | min | round(1) }} 200" transform="rotate(-90 100 100)"/>
+    <circle class="vong-dung" cx="100" cy="100" r="86"/>
+    {# Phần còn lại: bắt đầu từ 12 giờ, vẽ ngược chiều kim đồng hồ, nên dùng tới đâu thì vòng vơi tới đó #}
+    {% if t.trang_thai == 'mo' and phan < 100 %}<circle class="vong-con" id="vong-{{ t.con.id }}" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="{{ (100 - phan) | round(1) }} 200" transform="matrix(0 -1 -1 0 200 200)"/>{% endif %}
   </svg>
   <div class="vong-chu" aria-hidden="true">
     {% if t.trang_thai == 'khoa' %}{{ bt('khoa') }}<span>Đang khóa</span>
@@ -43,13 +44,11 @@
 </svg>
 {% endmacro %}
 
-{# Màu chuyển của vòng giờ, đặt một lần trong trang #}
-{% macro mau_vong() %}<svg width="0" height="0" class="an-chu" aria-hidden="true"><defs>
-  <linearGradient id="mau-dung" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb21f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
-  <linearGradient id="mau-con" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bdc6a"/><stop offset="1" stop-color="#12c17a"/></linearGradient>
-</defs></svg>{% endmacro %}
-
 {# Số phút bằng hình: mỗi ô là 5 phút, ô nhạt là chưa đủ 5 phút #}
 {% macro o_phut(phut) %}<span class="o-phut" aria-hidden="true">{% for _ in range(phut // 5) %}<i></i>{% endfor %}{% if phut % 5 %}<i class="le"></i>{% endif %}</span>{% endmacro %}
+
+{# Hình của một ứng dụng hay trang web. Tên có dấu chấm mà không phải ứng dụng đã biết thì là trang web. #}
+{% macro hinh_ten(ten, nhom, web=False) %}{% set h = hinh_web(ten, nhom) if web else hinh_app(ten, nhom) %}
+{%- if h %}<img class="hinh-nhom" src="/static/hinh/{{ h }}" alt="" width="52" height="52">{% else %}<span class="hinh-nhom chu-cai" aria-hidden="true">{{ ten[:1] | upper }}</span>{% endif %}{% endmacro %}
 
 {% macro hinh_nhom(ma) %}<img class="hinh-nhom" src="/static/hinh/nhom-{{ ma }}.svg" alt="" width="52" height="52">{% endmacro %}

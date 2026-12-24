@@ -1,7 +1,7 @@
 """Nguồn dữ liệu thật của khay: mỗi giây hỏi dịch vụ OGKAgent một lần, nhận tình trạng và việc cần làm.
 
 `goi(câu hỏi)` trả câu trả lời của dịch vụ, báo OSError nếu dịch vụ không còn.
-`tay` là ba việc phải làm trong phiên của bé: giay_ranh(), pid_truoc_mat(), khoa_man_hinh().
+`tay` là các việc phải làm trong phiên của bé: giay_ranh(), pid_truoc_mat(), khoa_man_hinh(), ghim_bieu_tuong().
 """
 
 import threading
@@ -48,10 +48,12 @@ class NguonThat:
         `nhip_cua_so()` là số vòng luồng cửa sổ đã chạy: luồng này vẫn hỏi đều nên tự nó không cho biết cửa sổ có bị treo không."""
         def vong():
             self._lam(self._viec_dau, gui)
-            hong = 0
+            hong, ghim = 0, 15  # số lần còn thử ghim: Windows cần vài giây mới biết có biểu tượng mới
             while True:
                 try:
                     self.mot_nhip(gui, hien, nhip_cua_so)
+                    if ghim and hien():
+                        ghim = 0 if self.tay.ghim_bieu_tuong() else ghim - 1
                     hong = 0
                 except OSError:
                     hong += 1

@@ -95,6 +95,11 @@ def canh_bao_nhom(nhom, phut):
     return f"{nhom} còn {phut} phút", "Hết giờ thì nhóm này nghỉ tới hết ngày. Em làm nốt nhé."
 
 
+def nhac_chan(ten, ly_do, ten_ph):
+    """Bé mở lại trang vừa bị chặn: vẫn phải nói lý do và ai đặt luật (NT4)."""
+    return "Trang này vẫn bị chặn", f"{ten}. {ly_do[0].upper() + ly_do[1:]}. Người đặt luật: {ten_ph}."
+
+
 # ---------- ghi nhận gì về em (NT1, NT2): viết cho học sinh cấp 1 ----------
 CO_GHI = ["Tên ứng dụng và em dùng bao lâu", "Tên trang web, không ghi em xem gì", "Thứ bị chặn và lần em xin thêm giờ",
           "Lúc nào em dùng, lúc nào máy khóa"]

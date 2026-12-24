@@ -40,7 +40,7 @@ class Khach(TestClient):
     def post(self, url, data=None, csrf=True, **kem):
         if csrf:
             if not self.app.state.kho.nguoi_cua_phien(self.cookies.get(COOKIE)) and COOKIE_KHACH not in self.cookies:
-                self.get("/dang-ky")
+                self.get("/auth/register")
             goc = self.cookies.get(COOKIE) if self.app.state.kho.nguoi_cua_phien(self.cookies.get(COOKIE)) else self.cookies.get(COOKIE_KHACH)
             data = {**(data or {}), "csrf": mat_ma.dau_van(goc, "csrf")}
         return super().post(url, data=data, **kem)
@@ -48,7 +48,7 @@ class Khach(TestClient):
 
 def vao(app, email, mat_khau=MAT_KHAU):
     c = Khach(app)
-    assert c.post("/dang-nhap", data={"email": email, "mat_khau": mat_khau}).status_code == 200
+    assert c.post("/auth/login", data={"email": email, "mat_khau": mat_khau}).status_code == 200
     return c
 
 

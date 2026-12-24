@@ -187,7 +187,7 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 - **Đổi ở đâu:** `hoi_ten_mien` trong `agent/dieu_phoi.py`.
 
 ### Q22. Trang bị chặn thì trả lời DNS thế nào
-- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Cùng một trang thì hai phút mới hiện cửa sổ lại, vì nhiều trang tự nhúng nút của mạng xã hội.
+- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Cùng một trang thì hai phút mới hiện cửa sổ lại, vì nhiều trang tự nhúng nút của mạng xã hội; trong lúc đó bé mở lại thì có khung nhắc nhỏ tự đóng.
 - **Bị loại:** trả về một trang chặn riêng của OGK, vì trang HTTPS sẽ báo lỗi chứng chỉ, trông như bị tấn công.
 - **Nhược điểm:** trình duyệt ghi "không tìm thấy trang", bé phải nhìn cửa sổ OGK mới biết lý do. Có thể hiện cửa sổ cho một trang bé không tự mở.
 - **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.

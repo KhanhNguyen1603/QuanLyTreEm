@@ -197,16 +197,16 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [~] Mất mạng vẫn chạy, có mạng thì gửi bù không trùng
 - [~] Tự đăng nhập từ khay theo Q5
 - [~] Xin thêm giờ, báo chặn nhầm và phản hồi của phụ huynh
-- [~] Không còn chỗ nào dùng dữ liệu giả (trừ tài khoản mẫu của lệnh `du-lieu-mau`, web có ghi DỮ LIỆU GIẢ)
+- [~] Không còn chỗ nào dùng dữ liệu giả (trừ tài khoản mẫu của lệnh `du-lieu-mau`, web có ghi "Dữ liệu mẫu")
 - [~] Xóa dữ liệu trên web thì bộ đệm của agent cũng bị xóa
 - [~] Gỡ cài đặt bằng mật khẩu phụ huynh (NÊN CÓ), chờ sinh viên kiểm
 
 **Sinh viên thử:** bấm "Khóa ngay" và bấm giờ; ngắt mạng 3 phút rồi nối lại; mở lại link tự đăng nhập đã dùng.
 ## Phiên 6: Kiểm thử và đo M1-M6
-- [~] Tối thiểu 15 unit test và 5 kịch bản tích hợp, có ảnh kết quả (415 đạt trên Linux, 418 trên Windows)
+- [~] Tối thiểu 15 unit test và 5 kịch bản tích hợp, có ảnh kết quả (434 đạt trên Windows, 431 trên Linux)
 - [~] Bộ tên miền thử là bảng có cột "kết quả mong đợi": 50 tên miền phải chặn (thêm miền mô phỏng cho đủ) và 20 trang giáo dục phải cho qua. Tỉ lệ chặn = chặn đúng / 50, từ 95%; chặn nhầm trang giáo dục = 0
 - [ ] Sai số đếm giờ tối đa 30 giây mỗi giờ, so với đồng hồ bấm tay
-- [~] M1 sơ đồ gói tin (còn thiếu ảnh Wireshark, sinh viên chụp từ `docs/so-lieu/goi_dns.pcap`)
+- [~] M1 sơ đồ gói tin (đã có ảnh tcpdump đọc `docs/so-lieu/goi_dns.pcap`)
 - [~] M2 bảng so sánh 4 phương án theo 5 tiêu chí
 - [~] M3 thử thật tối thiểu 7 đường vòng (đã thử 10; chưa thử VPN, Safe Mode, USB, tài khoản Windows khác)
 - [~] M4 CPU, RAM, độ trễ DNS p50/p95, độ trễ chính sách, mỗi phép đo từ 30 mẫu; tắt Claude Code khi đo
@@ -229,7 +229,7 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 ## Cảnh trong video, cũng là thứ tự ưu tiên
 1. Giới thiệu và kiến trúc
 2. Ghép đôi máy, khay hiện lên
-3. Mở trang bị chặn, hiện lý do, gói DNS trong Wireshark
+3. Mở trang bị chặn, hiện lý do, gói DNS trong tcpdump
 4. Đổi tên ứng dụng vẫn bị chặn
 5. Cảnh báo, ân hạn, khóa máy
 6. Trẻ xin thêm giờ, phụ huynh duyệt trên điện thoại, hiệu lực dưới 5 giây (không cắt cảnh)

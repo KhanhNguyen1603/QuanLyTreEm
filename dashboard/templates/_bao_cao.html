@@ -1,6 +1,6 @@
 {# Báo cáo ngày hoặc tuần. Ba mẹ và bé dùng chung mẫu này nên thấy cùng một bộ số (NT5).
    Cần: b, ngay, duong (kết thúc bằng ? hoặc &), ten, goi #}
-{% from "_ve.html" import cot %}
+{% from "_ve.html" import cot, hinh_ten %}
 <nav class="vien-ngay" aria-label="Chọn thời gian">
   <a href="{{ duong[:-1] }}" {% if not ngay %}aria-current="true"{% endif %}>7 ngày qua</a>
   {% for t in b.tuan | reverse %}<a href="{{ duong }}ngay={{ t.ngay }}" {% if ngay == t.ngay %}aria-current="true"{% endif %}>
@@ -32,13 +32,13 @@
 <section class="the khung">
   <h2>{{ ten }}</h2>
   {% if ds %}{% set lon = [ds[0][1], 1] | max %}<ol class="xep">
-    {% for d in ds %}<li><span class="ten-mien">{{ d[0] }}{% if d[2] is defined %} <small>{{ TEN_NHOM[d[2]] }}</small>{% endif %}</span>
+    {% for d in ds %}{% set web = d[2] is not defined and '.' in d[0] %}{% set nhom = d[2] if d[2] is defined else nhom_web(d[0]) if web else b.nhom_app.get(d[0], 'chua_phan_loai') %}<li>{{ hinh_ten(d[0], nhom, web) }}<span class="ten-mien">{{ d[0] }} <small>{{ TEN_NHOM[nhom] }}</small></span>
       <b>{{ d[1] | phut if don_vi == 'phut' else '%d lượt' % d[1] }}</b><progress max="{{ lon }}" value="{{ d[1] }}" aria-hidden="true"></progress></li>{% endfor %}
   </ol>{% if ghi_chu %}<p class="chu-thich">{{ ghi_chu }}</p>{% endif %}{% else %}<p class="mo">{{ trong }}</p>{% endif %}
 </section>
 {% endmacro %}
 <div class="luoi">
-  <div class="chong">{{ bang('Ứng dụng dùng nhiều nhất', b.ung_dung, 'phut', 'Chưa có ứng dụng nào.') }}
-  {{ bang('Bị chặn', b.bi_chan, 'luot', 'Không có gì bị chặn.') }}</div>
-  {{ bang('Trang web mở nhiều nhất', b.ten_mien, 'luot', 'Chưa có trang nào.', 'Đếm theo số lần máy hỏi địa chỉ của trang, không phải số phút. OGK chỉ biết tên trang, không biết ' ~ goi ~ ' xem gì trong đó.') }}
+  <div class="chong">{{ bang('Ứng dụng dùng nhiều nhất', b.ung_dung, 'phut', 'Chưa có ứng dụng nào.', 'Còn %s ở màn hình Windows hoặc OGK.' % (b.he_thong | phut) if b.he_thong else '') }}
+  {{ bang('Bị chặn', b.bi_chan, 'luot', 'Không có gì bị chặn.', 'Không tính %d lần trình duyệt tự thử đi vòng qua bộ lọc.' % b.chan_nen if b.chan_nen else '') }}</div>
+  {{ bang('Trang web mở nhiều nhất', b.ten_mien, 'luot', 'Chưa có trang nào.', ('Còn %d lượt do Windows và trình duyệt tự gọi. ' % b.mien_nen if b.mien_nen else '') ~ 'Đếm theo số lần máy hỏi địa chỉ của trang, không phải số phút. OGK chỉ biết tên trang, không biết ' ~ goi ~ ' xem gì trong đó.') }}
 </div>

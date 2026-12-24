@@ -48,6 +48,10 @@ devices = Table(
     Column("locked_by_parent", Boolean, nullable=False),
     Column("revoked_at", String),  # đã gỡ: giữ dòng để từ chối token cũ của máy đó
     Column("fingerprint", String),  # dấu vân của mã cài đặt Windows, để ghép lại đúng máy cũ thì thay bản ghép cũ
+    # Máy tự báo ở mỗi nhịp tim (mục 4.3 của đề)
+    Column("state", String),  # mo | khoa | ngoai_lich | het_gio
+    Column("used_sec", Integer),
+    Column("policy_version", Integer),
 )
 policies = Table(
     "policies", meta,

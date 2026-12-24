@@ -4,13 +4,13 @@
 {% block noi_dung %}
 <div class="chao"><h1>Lịch sử thay đổi</h1></div>
 <p class="loi-dan">Mọi lần đổi luật đều được ghi lại. Con cũng xem được phần của mình.</p>
-{% if ds | length > 1 %}<nav class="vien-con" aria-label="Lọc theo con"><a href="/lich-su" {% if not con %}aria-current="true"{% endif %}>Tất cả</a>
-  {% for k in ds %}<a href="/lich-su?con={{ k.id }}" {% if con == k.id %}aria-current="true"{% endif %}>{{ thu(k) }}{{ k.name }}</a>{% endfor %}</nav>{% endif %}
+{% if ds | length > 1 %}<nav class="vien-con" aria-label="Lọc theo con"><a href="/audit" {% if not con %}aria-current="true"{% endif %}>Tất cả</a>
+  {% for k in ds %}<a href="/audit?con={{ k.id }}" {% if con == k.id %}aria-current="true"{% endif %}>{{ thu(k) }}{{ k.name }}</a>{% endfor %}</nav>{% endif %}
 {% if nhat_ky %}<ol class="the nhat-ky">
   {% for n in nhat_ky %}<li>
     {% if n.child %}{{ thu(n.child, 'be') }}{% else %}<img class="thu be" src="/static/ogk.svg" alt="" width="44" height="44">{% endif %}
-    <div><h3>{{ n.muc }}{% if n.child %} <span class="mo">của {{ n.child.name }}</span>{% endif %}</h3>
-      <p class="doi">{% if n.cu %}<del>{{ n.cu }}</del><span aria-label="đổi thành">→</span>{% endif %}<ins>{{ n.moi }}</ins></p></div>
+    <div><h3>{{ n.muc }}{% if n.child %} <span class="mo">{{ 'cho' if n.field == 'command' else 'của' }} {{ n.child.name }}</span>{% endif %}</h3>
+      <p class="doi">{% if n.cu %}<del>{{ n.cu }}</del><span aria-label="đổi thành">→</span>{% endif %}{% if n.moi %}<ins>{{ n.moi }}</ins>{% endif %}</p></div>
     <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}
-</ol>{% with ds_trang = nhat_ky, duong = '/lich-su?con=%d&' % con if con else '/lich-su?', neo = '' %}{% include "_trang.html" %}{% endwith %}{% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
+</ol>{% with ds_trang = nhat_ky, duong = '/audit?con=%d&' % con if con else '/audit?', neo = '' %}{% include "_trang.html" %}{% endwith %}{% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
 {% endblock %}

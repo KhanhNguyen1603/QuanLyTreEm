@@ -50,7 +50,7 @@ def main():
     ket_qua = []
     with httpx.Client(base_url=a.web, verify=False, follow_redirects=True, timeout=10) as web:  # chứng chỉ của phòng lab
         ma = lambda r: re.search(r'name="csrf" value="([^"]+)"', r.text).group(1)
-        r = web.post("/dang-nhap", data={"csrf": ma(web.get("/dang-nhap")), "email": a.email, "mat_khau": os.environ["OGK_MAT_KHAU_MAU"]})
+        r = web.post("/auth/login", data={"csrf": ma(web.get("/auth/login")), "email": a.email, "mat_khau": os.environ["OGK_MAT_KHAU_MAU"]})
         csrf = ma(web.get(f"/ung-dung?con={a.con}"))
         assert r.url.path == "/tong-quan", "không đăng nhập được"
         assert not dang_chan(a.ten, a.cong_dns), f"{a.ten} đang bị chặn sẵn, chọn tên khác"

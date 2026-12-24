@@ -17,7 +17,7 @@ def nguoi_la(app):
 
 
 # ---------- quyền ----------
-DOC = ["/bao-cao?con=1", "/gio-dung?con=1", "/ung-dung?con=1", "/lich-su?con=1"]
+DOC = ["/reports?con=1", "/gio-dung?con=1", "/ung-dung?con=1", "/audit?con=1"]
 GHI = [
     ("/con/1/gio-dung", {"thuong": 0, "cuoi_tuan": 0, "lich": ["0" * 48] * 7}),
     ("/con/1/nhom", {"muc": "tro_choi", "cho": "false"}), ("/con/1/web", {"muc": "a.example", "cho": "false"}),
@@ -56,8 +56,8 @@ def test_admin_khong_thay_gi_cua_tre(app, me):
 
 def test_admin_khoa_thi_phu_huynh_bi_day_ra(app, me):
     vao(app, "quan.tri@example.com").post("/quan-tri/1/khoa")
-    assert me.get("/tong-quan", follow_redirects=False).headers["location"] == "/dang-nhap"
-    assert me.post("/dang-nhap", data={"email": "me.lan@example.com", "mat_khau": MAT_KHAU}).status_code == 403
+    assert me.get("/tong-quan", follow_redirects=False).headers["location"] == "/auth/login"
+    assert me.post("/auth/login", data={"email": "me.lan@example.com", "mat_khau": MAT_KHAU}).status_code == 403
 
 
 # ---------- mã khôi phục ----------
@@ -67,25 +67,25 @@ def lay_ma(html):
 
 def test_ma_khoi_phuc_hien_mot_lan_dung_mot_lan(app):
     c = Khach(app)
-    ma = lay_ma(c.post("/dang-ky", data={"ten": "Bố Nam", "email": "bo.nam@example.com", **MK}).text)
+    ma = lay_ma(c.post("/auth/register", data={"ten": "Bố Nam", "email": "bo.nam@example.com", **MK}).text)
     assert len(ma) == 19
-    assert ma not in c.get("/ma-khoi-phuc").text
+    assert ma not in c.get("/auth/recovery-code").text
     assert ma.replace("-", "") not in str(chup(app.state.kho)) and ma not in str(chup(app.state.kho))  # chỉ lưu dấu vân
 
     khac = Khach(app)
     dung = {"email": "bo.nam@example.com", "ma": ma.lower(), **MK}
-    assert khac.post("/quen-mat-khau", data={**dung, "ma": "AAAA-AAAA-AAAA-AAAA"}).status_code == 400
-    assert khac.post("/quen-mat-khau", data={**dung, "nhap_lai": "khac"}).status_code == 400
-    ma_moi = lay_ma(khac.post("/quen-mat-khau", data=dung).text)
+    assert khac.post("/auth/forgot", data={**dung, "ma": "AAAA-AAAA-AAAA-AAAA"}).status_code == 400
+    assert khac.post("/auth/forgot", data={**dung, "nhap_lai": "khac"}).status_code == 400
+    ma_moi = lay_ma(khac.post("/auth/forgot", data=dung).text)
     assert ma_moi and ma_moi != ma
     assert c.get("/tong-quan", follow_redirects=False).status_code == 303  # phiên cũ bị đăng xuất
-    assert Khach(app).post("/quen-mat-khau", data=dung).status_code == 400  # mã cũ hết dùng
+    assert Khach(app).post("/auth/forgot", data=dung).status_code == 400  # mã cũ hết dùng
 
 
 def test_chua_co_ma_thi_khong_dat_lai_duoc(app):
     for ma in ("", "-"):
         for email in ("me.lan@example.com", "be.an@example.com", "khong.co@example.com"):
-            assert Khach(app).post("/quen-mat-khau", data={"email": email, "ma": ma, **MK}).status_code == 400
+            assert Khach(app).post("/auth/forgot", data={"email": email, "ma": ma, **MK}).status_code == 400
 
 
 # ---------- báo cáo ----------
@@ -105,8 +105,8 @@ def test_luot_dung_vat_qua_hai_gio_duoc_chia_dung():
 
 def test_bao_cao_mo_duoc_moi_ngay(me):
     for i in range(18, 25):
-        assert me.get(f"/bao-cao?con=1&ngay=2026-12-{i}").status_code == 200
-    assert me.get("/bao-cao?ngay=2026-11-01").status_code == 404
+        assert me.get(f"/reports?con=1&ngay=2026-12-{i}").status_code == 200
+    assert me.get("/reports?ngay=2026-11-01").status_code == 404
 
 
 # ---------- luật ----------
@@ -118,7 +118,7 @@ def test_luu_gio_dung_tang_phien_ban_va_ghi_nhat_ky(kho, me):
     luat = kho.luat(1)
     assert (luat["quota_weekday"], luat["schedule"], luat["version"]) == (45, lich, truoc["version"] + 2)
     assert len(cac_dong(kho, "audit")) == so_dong + 2
-    assert "thứ Hai cả ngày" in me.get("/lich-su").text
+    assert "thứ Hai cả ngày" in me.get("/audit").text
 
 
 @pytest.mark.parametrize("sai", [{"thuong": -1}, {"cuoi_tuan": 1441}, {"lich": ["1" * 48] * 6}, {"lich": ["2" * 48] * 7}])
@@ -161,7 +161,7 @@ def test_them_con_roi_con_dang_nhap_duoc(app, me):
     assert me.post("/con-va-may", data={**con, "tuoi": 25}).status_code == 400
     assert me.post("/con-va-may", data={**con, "email": "be.an@example.com"}).status_code == 400
     assert "Đã thêm Chi" in me.post("/con-va-may", data=con).text
-    for duong in ("/tong-quan", "/bao-cao?con=3", "/gio-dung?con=3", "/ung-dung?con=3"):
+    for duong in ("/tong-quan", "/reports?con=3", "/gio-dung?con=3", "/ung-dung?con=3"):
         assert me.get(duong).status_code == 200
     assert vao(app, "be.chi@example.com", MK["mat_khau"]).get("/tong-quan").status_code == 403
 
@@ -178,7 +178,7 @@ def test_go_may(kho, me):
     assert [m["id"] for x in (1, 2) for m in kho.may_cua_con(x)] == [1, 2]
     (may,) = cac_dong(kho, "devices", id=3)
     assert may["revoked_at"] and may["secret_hash"] and not may["name"]  # còn dấu vân để từ chối máy đã gỡ
-    assert "Máy bàn phòng khách" in me.get("/lich-su?con=2").text
+    assert "Máy bàn phòng khách" in me.get("/audit?con=2").text
 
 
 def test_ma_ghep_8_ky_tu_han_10_phut(kho, me):

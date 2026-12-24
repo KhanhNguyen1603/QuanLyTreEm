@@ -186,9 +186,13 @@ class KetNoi:
             self._nhip_tim()
 
     def _nhip_tim(self):
-        if self.dp.ap_nhip(self._goi("POST", "/heartbeat")):
+        truoc = self.dp.bao_nhip()
+        if self.dp.ap_nhip(self._goi("POST", "/heartbeat", truoc)):
             r = self._goi("GET", "/policy")
             self.dp.ap_luat(r["goi"], r["chu_ky"])
+        sau = self.dp.bao_nhip()
+        if any(sau[k] != truoc[k] for k in ("trang_thai", "policy_version")):  # báo lại ngay, để web biết máy đã làm theo
+            self.dp.ap_nhip(self._goi("POST", "/heartbeat", sau))
         self.dp.co_mang = True
 
     def _gui_hang(self, het_gio=HET_GIO):

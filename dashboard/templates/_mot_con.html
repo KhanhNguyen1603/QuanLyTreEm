@@ -36,7 +36,7 @@
   </div>
   <div class="con-nut">
     {% macro nut(lenh, chu, hinh, lop='', tat=False) %}
-    <form method="post" action="/con/{{ id }}/lenh/{{ lenh }}" hx-post="/con/{{ id }}/lenh/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <form method="post" action="/commands/{{ id }}/{{ lenh }}" hx-post="/commands/{{ id }}/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button"><input type="hidden" name="csrf" value="{{ csrf }}">
       <button class="nut {{ lop }}" {{ 'disabled' if tat }} aria-label="{{ '+' if lenh == 'cong-gio' }}{{ chu }} cho {{ t.con.name }}">{{ bt(hinh) }}{{ chu }}</button>
     </form>
     {% endmacro %}
@@ -46,7 +46,7 @@
   </div>
   <p class="tin" role="status">{{ tin or '' }}</p>
   <ul class="may">
-    {% for m in t.may %}<li class="{{ 'bat' if m.online }}">{{ bt('may') }}<span>{{ m.name }}<br><small>{% if m.online %}đang bật{% else %}tắt hoặc mất mạng từ {{ luc(m.last_seen) }}{% endif %}</small></span></li>{% endfor %}
+    {% for m in t.may %}<li class="{{ 'bat' if m.online }}">{{ bt('may') }}<span>{{ m.name }}<br><small>{% if m.online %}đang bật{% if m.state == 'khoa' %}, đã khóa{% endif %}{% if m.dung is not none %}, đã dùng {{ m.dung | phut }}{% endif %}{% if m.luat_moi is not none %}<br>{{ 'đã nhận luật mới nhất' if m.luat_moi else 'chưa nhận luật mới' }}{% endif %}{% else %}tắt hoặc mất mạng từ {{ luc(m.last_seen) }}{% endif %}</small></span></li>{% endfor %}
   </ul>
 </section>
 {% if tin %}{% with oob = True %}{% include "_so_cho.html" %}{% endwith %}{% endif %}

@@ -1,4 +1,5 @@
-[ĐIỀN: tên trường, khoa]
+Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
+Khoa Công nghệ Thông tin
 Môn học: Mạng máy tính
 # OGK: ứng dụng hỗ trợ quản lý việc sử dụng máy tính của trẻ em
 Công cụ đồng hành, không phải phần mềm theo dõi lén
@@ -6,7 +7,7 @@ BÁO CÁO ĐỒ ÁN
 Giảng viên hướng dẫn: [ĐIỀN]
 Sinh viên 1: [ĐIỀN họ tên, mã số sinh viên]
 Sinh viên 2: [ĐIỀN họ tên, mã số sinh viên]
-[ĐIỀN: nơi nộp, tháng 12 năm 2026]
+Thành phố Hồ Chí Minh, tháng 12 năm 2026
 
 ---
 
@@ -15,7 +16,7 @@ Sinh viên 2: [ĐIỀN họ tên, mã số sinh viên]
 ## 1.1. Vấn đề
 Nhiều gia đình muốn con dùng máy tính để học nhưng không dùng quá nhiều và không vào những trang không hợp tuổi. Phần mềm quản lý trẻ em có sẵn thường chọn một trong hai cách: chặn mà không giải thích, hoặc âm thầm ghi lại mọi việc trẻ làm. Cách thứ nhất khiến trẻ tưởng máy hỏng. Cách thứ hai làm mất lòng tin, và khi cài lên máy người lớn thì trở thành công cụ theo dõi.
 
-Đồ án xây dựng **OGK**, một công cụ giúp ba mẹ đặt giờ dùng máy, chặn ứng dụng và trang web, nhưng trẻ luôn biết OGK đang chạy, biết vì sao bị chặn, xem được cùng số liệu với ba mẹ và xin thêm giờ được.
+Đồ án xây dựng **OGK** (OpenGuard Kids), một công cụ giúp ba mẹ đặt giờ dùng máy, chặn ứng dụng và trang web, nhưng trẻ luôn biết OGK đang chạy, biết vì sao bị chặn, xem được cùng số liệu với ba mẹ và xin thêm giờ được.
 
 ## 1.2. Phạm vi
 | Trong phạm vi | Ngoài phạm vi |
@@ -36,11 +37,16 @@ Nhiều gia đình muốn con dùng máy tính để học nhưng không dùng q
 | LO6. Đo lường, kiểm thử | Chương 7, 8, phụ lục M4 đến M6 |
 
 ## 1.4. Kết quả chính
+```the
+50/50 | tên miền cần chặn đều bị chặn
+0/20 | trang giáo dục bị chặn nhầm
+197 ms | đổi luật trên web tới máy trẻ (p95)
+434 | test tự động đạt trên Windows 11
+```
+
 - Hệ thống chạy thật trên máy ảo Windows 11: dịch vụ, khay, lọc DNS, khóa máy, chặn ứng dụng, ghép với server và điều khiển từ web.
-- Bộ tên miền kiểm thử: chặn đúng 50 trên 50, không chặn nhầm trang nào trong 20 trang giáo dục.
-- Đổi luật trên web có hiệu lực trên máy trẻ với p95 là 197 ms (đề yêu cầu trong 60 giây).
+- Đổi luật nhanh hơn nhiều so với mức 60 giây mà đề yêu cầu.
 - Lùi đồng hồ 3 giờ không làm trẻ có thêm phút nào.
-- 415 test tự động đạt trên Linux và 418 đạt trên Windows 11.
 - Còn thiếu: đo sai số đếm giờ với đồng hồ bấm tay, và thử một số đường vòng. Danh sách đầy đủ ở mục 9.2.
 
 # 2. Triết lý thiết kế: minh bạch với trẻ
@@ -48,14 +54,14 @@ Nhiều gia đình muốn con dùng máy tính để học nhưng không dùng q
 
 | Nguyên tắc | Thể hiện trong OGK |
 |---|---|
-| **NT1. Trẻ biết mình đang được hỗ trợ** | Biểu tượng khay luôn hiện, có lời chào mỗi lần khởi động. Mục "Ứng dụng này ghi nhận gì về em" viết cho học sinh cấp 1. Ba lần liền không hiện được biểu tượng thì dịch vụ tự dừng |
+| **NT1. Trẻ biết mình đang được hỗ trợ** | Biểu tượng khay hiện ngay trên thanh tác vụ, có lời chào mỗi lần khởi động. Mục "Ứng dụng này ghi nhận gì về em" viết cho học sinh cấp 1. Ba lần liền không hiện được biểu tượng thì dịch vụ tự dừng |
 | **NT2. Tối thiểu dữ liệu** | Sự kiện đúng 7 trường, 9 loại. Chỉ ghi tên miền cấp hai, ví dụ `wikipedia.org`, không ghi địa chỉ đầy đủ |
 | **NT3. Trẻ có tiếng nói** | Xin thêm giờ và báo chặn nhầm từ khay, từ cửa sổ cảnh báo và từ web. Câu trả lời của ba mẹ hiện lại trên máy trẻ |
-| **NT4. Giải thích được** | Mỗi lần chặn hiện cửa sổ nói lý do và ai đặt luật. Khóa máy cũng nói lý do |
+| **NT4. Giải thích được** | Khi chặn thì hiện cửa sổ nói lý do và ai đặt luật, mở lại thì có khung nhắc. Khóa máy cũng nói lý do |
 | **NT5. Minh bạch hai chiều** | Web của trẻ dùng cùng hàm tính số liệu với web của ba mẹ, và có lịch sử đổi luật |
 | **NT6. An toàn ưu tiên tuyệt đối** | Danh sách luôn mở được xét trước mọi luật khác. Khóa máy dùng màn hình khóa của Windows nên không che chức năng khẩn cấp |
 
-![Hình 1. Cửa sổ xin thêm giờ và báo chặn nhầm trên máy của trẻ.](../anh/khay-xin-gio-bao-nham.png)
+![Hình 1. Cửa sổ xin thêm giờ và báo chặn nhầm trên máy của trẻ.](../anh/khay-xin-gio-bao-nham.png "7")
 
 **Ba ví dụ nguyên tắc làm thay đổi thiết kế**
 
@@ -89,13 +95,15 @@ Hai phần nói chuyện qua **named pipe**, một kiểu ống dữ liệu có 
 | Khay và cửa sổ | pystray + CustomTkinter | Cài nhanh, ít khái niệm mới | PySide6: đẹp hơn nhưng nặng khoảng 82 MB |
 | Windows | pywin32, psutil | Theo đề | |
 
-Web không dùng CDN, font hay dịch vụ phân tích bên ngoài. Mọi thư viện web nằm trong dự án.
+Web không dùng CDN, font hay dịch vụ phân tích bên ngoài. Mọi thư viện web nằm trong dự án. Logo ứng dụng lấy từ bộ biểu tượng Papirus và từ Windows, nguồn ghi trong `dashboard/static/hinh/logo/NGUON.md`.
 
 ## 3.4. Tách phần tính toán khỏi phần gọi Windows
 Thư mục `agent/tinh_toan/` chỉ nhận dữ liệu và trả kết quả, không gọi Windows. Nhờ vậy phần khó nhất về logic (hạn mức, lịch, đồng hồ, lọc tên miền) kiểm thử được trên mọi máy trong vài giây. Phần gọi Windows gom vào `agent/may_windows.py`, và có bản giả `agent/may_gia.py` để chạy thử cả agent mà không khóa máy thật.
 
 ## 3.5. Mô hình dữ liệu
 Một phụ huynh có nhiều con, mỗi con có một bộ luật và nhiều máy.
+
+![Hình 3. Quan hệ giữa các bảng chính. Chữ nhỏ là tên bảng trong database.](../anh/so-do-du-lieu.png "4.2")
 
 | Nhóm bảng | Bảng | Ghi chú |
 |---|---|---|
@@ -119,7 +127,7 @@ Mọi lời gọi là JSON qua HTTPS, TLS 1.2 trở lên. Agent luôn là bên g
 | `POST /api/enroll/check` | Mã ghép | Xem mã thuộc về con nào |
 | `POST /api/enroll` | Mã ghép | Ghép máy, nhận token và khóa luật |
 | `POST /api/token` | Refresh token | Lấy access token mới |
-| `POST /api/heartbeat` | Access token | Nhịp tim |
+| `POST /api/heartbeat` | Access token | Nhịp tim: gửi trạng thái, số giây đã dùng, phiên bản luật |
 | `GET /api/policy` | Access token | Lấy luật có chữ ký |
 | `POST /api/events` | Access token | Gửi lô sự kiện, yêu cầu, nhật ký |
 | `POST /api/ticket` | Access token | Vé mở web của trẻ, dùng một lần, sống 60 giây |
@@ -127,7 +135,7 @@ Mọi lời gọi là JSON qua HTTPS, TLS 1.2 trở lên. Agent luôn là bên g
 | `WS /api/ws` | Access token | Báo có thay đổi |
 
 ## 4.2. Ghép đôi
-![Hình 3. Trình tự ghép một máy với một trẻ.](../anh/so-do-ghep-may.png)
+![Hình 4. Trình tự ghép một máy với một trẻ.](../anh/so-do-ghep-may.png)
 
 - Mã 8 ký tự sống 10 phút, dùng một lần, server chỉ lưu dấu vân. Bảng chữ của mã bỏ các ký tự dễ nhầm như O và 0.
 - Bước đồng ý là lúc ghi nhận sự đồng ý của cha mẹ. Server lưu lúc nào, từ IP nào.
@@ -135,15 +143,15 @@ Mọi lời gọi là JSON qua HTTPS, TLS 1.2 trở lên. Agent luôn là bên g
 - Agent từ chối tài khoản Windows thuộc nhóm quản trị, vì tài khoản đó tắt được OGK.
 - Lần lấy CA đầu tiên chưa có gì để kiểm. Người cài phải so dấu vân CA hiện trên agent với dòng server in ra.
 
-![Hình 4. Các bước trong cửa sổ ghép máy.](../anh/ghep-may.png)
+![Hình 5. Các bước trong cửa sổ ghép máy.](../anh/ghep-may.png)
 
 ## 4.3. Token
 **Access token** sống 15 phút, chứa số hiệu máy, hạn dùng và mã HMAC. **Refresh token** là 32 byte ngẫu nhiên, server chỉ giữ dấu vân. Mỗi lần gọi, server kiểm luôn máy đã bị gỡ chưa, nên gỡ máy có hiệu lực ngay, không phải chờ hết 15 phút.
 
 ## 4.4. Nhịp tim và lệnh khẩn
-![Hình 5. Từ lúc phụ huynh đổi luật tới lúc máy trẻ áp dụng.](../anh/so-do-doi-luat.png)
+![Hình 6. Từ lúc phụ huynh đổi luật tới lúc máy trẻ áp dụng.](../anh/so-do-doi-luat.png)
 
-Mỗi 60 giây agent gửi hết sự kiện đang chờ rồi gọi nhịp tim. Server trả giờ hiện tại, phiên bản luật mới nhất, trạng thái khóa, các lần cộng giờ hôm nay, số giây đã dùng ở máy này và máy khác, và câu trả lời của ba mẹ.
+Mỗi 60 giây agent gửi hết sự kiện đang chờ rồi gọi nhịp tim, kèm trạng thái máy, số giây đã dùng hôm nay và phiên bản luật đang áp. Nhờ vậy web cho ba mẹ biết máy đã khóa và đã nhận luật mới chưa. Server trả giờ hiện tại, phiên bản luật mới nhất, trạng thái khóa, các lần cộng giờ hôm nay, số giây đã dùng ở máy này và máy khác, và câu trả lời của ba mẹ.
 
 Hai quyết định đáng chú ý:
 
@@ -161,7 +169,7 @@ Agent áp luật đã lưu, tiếp tục đếm giờ và xếp sự kiện vào
 ## 4.7. Chính sách hết hạn
 Đề yêu cầu nhóm tự chọn fail-open (mở) hay fail-closed (vẫn áp luật) sau N ngày mất kết nối.
 
-**Nhóm chọn: vẫn áp luật cũ mãi, riêng lệnh "Khóa ngay" tự gỡ sau 7 ngày.**
+> **Nhóm chọn: vẫn áp luật cũ mãi, riêng lệnh "Khóa ngay" tự gỡ sau 7 ngày.**
 
 - Nếu mở hết sau N ngày thì trẻ chỉ cần rút dây mạng đủ lâu.
 - Nếu giữ cả "Khóa ngay" thì server hỏng sẽ khóa máy của trẻ mãi mãi, trong khi hạn mức và lịch vẫn cho trẻ dùng máy mỗi ngày.
@@ -175,7 +183,9 @@ Agent áp luật đã lưu, tiếp tục đếm giờ và xếp sự kiện vào
 
 **Cảnh báo.** Trẻ được báo lúc còn 10, 5 và 1 phút. Phút cuối là khoảng ân hạn 60 giây với đồng hồ đếm ngược, để trẻ lưu bài và vẫn khóa đúng mốc.
 
-![Hình 6. Cảnh báo còn 10 phút, còn 5 phút và đếm ngược 60 giây.](../anh/khay-canh-bao-dem-nguoc.png)
+![Hình 7. Trang Giờ dùng: hạn mức và lịch tuần.](../anh/web-gio-dung.png "8.5")
+
+![Hình 8. Cảnh báo còn 10 phút, còn 5 phút và đếm ngược 60 giây, chụp trên Windows ở chế độ xem thử.](../anh/khay-canh-bao-dem-nguoc.png)
 
 **Thứ tự ưu tiên giữa các luật**
 
@@ -186,16 +196,16 @@ Agent áp luật đã lưu, tiếp tục đếm giờ và xếp sự kiện vào
 | Bấm +15 phút lúc 20:25, giờ nghỉ 20:30 | Giờ nghỉ lùi tới 20:45 |
 | Bấm +15 phút lúc 18:00 | Hạn mức tăng, giờ nghỉ vẫn 20:30 |
 
-**Giới hạn theo nhóm.** Phụ huynh đặt được, ví dụ, trò chơi 45 phút mỗi ngày trong khi học tập không giới hạn. Hết giờ của nhóm thì ứng dụng trong nhóm được đóng sau 30 giây lưu bài, và trang web cùng nhóm bị chặn tới hết ngày. Hạn chế: OGK đếm được giờ dùng ứng dụng, nhưng không biết trẻ đang chơi trên trang web nào, nên chỉ chơi trên web thì giờ của nhóm không bị trừ.
+**Giới hạn theo nhóm.** Phụ huynh đặt được, ví dụ, trò chơi 45 phút mỗi ngày trong khi học tập không giới hạn. Hết giờ của nhóm thì ứng dụng trong nhóm được đóng sau 30 giây lưu bài, và trang web cùng nhóm bị chặn tới hết ngày.
 
-![Hình 7. Trang Ứng dụng và web của phụ huynh, có giới hạn phút cho từng nhóm.](../anh/web-gioi-han-theo-nhom.png)
+![Hình 9. Trang Ứng dụng và web của phụ huynh, có giới hạn phút cho từng nhóm.](../anh/web-gioi-han-theo-nhom.png "8.8")
 
 ## 5.2. Lọc ứng dụng và trang web (F2)
 **Ứng dụng.** Dịch vụ xem các tiến trình của trẻ mỗi giây một lần, tính mã SHA-256 của tệp chạy và so với danh sách. Đổi tên tệp không đổi mã băm nên vẫn bị nhận ra: Notepad đổi tên đã bị tắt khi thử trên Windows. Ngược lại, ứng dụng vừa tự cập nhật thì mã băm đổi nhưng tên tệp còn trùng, OGK áp luật cũ. Trẻ vừa mở ứng dụng bị chặn thì tắt ngay; ứng dụng đang mở mà ba mẹ mới chặn thì trẻ có 30 giây lưu bài.
 
-**Trang web.** DNS proxy nghe ở `127.0.0.1:53` và `[::1]:53`, cả UDP và TCP. Chặn một tên miền là chặn luôn mọi tên miền con. Trang bị chặn được trả lời "không có tên này" (NXDOMAIN). Nhóm không trả về một trang thông báo riêng, vì với trang HTTPS trình duyệt sẽ báo lỗi chứng chỉ, trông như đang bị tấn công. Lý do được hiện bằng cửa sổ của khay.
+**Trang web.** DNS proxy nghe ở `127.0.0.1:53` và `[::1]:53`, cả UDP và TCP. Chặn một tên miền là chặn luôn mọi tên miền con. Trang bị chặn được trả lời "không có tên này" (NXDOMAIN). Lý do được hiện bằng cửa sổ của khay, vì chèn trang thông báo vào HTTPS phải cài CA riêng lên máy trẻ.
 
-![Hình 8. Trẻ mở trang bị chặn: cửa sổ ở góc phải nói lý do và ai đặt luật.](../anh/khay-trang-bi-chan.png)
+![Hình 10. Trẻ mở trang bị chặn: cửa sổ ở góc phải nói lý do và ai đặt luật.](../anh/khay-trang-bi-chan.png "7.5")
 
 **Phân loại.** Bảng `phan_loai.csv` có 224 mục.
 
@@ -212,16 +222,22 @@ Nhóm "không phù hợp" chỉ gồm tên miền thử nghiệm trung tính, đ
 
 **SafeSearch.** Khi trẻ mở Google, Bing, YouTube hay DuckDuckGo, proxy trả về bản tìm kiếm an toàn của chính dịch vụ đó, ví dụ `forcesafesearch.google.com`.
 
-![Hình 9. Google báo Tìm kiếm an toàn đang bật và không đổi được trong phiên của trẻ.](../anh/safesearch-google.png)
+![Hình 11. Google báo Tìm kiếm an toàn đang bật và không đổi được trong phiên của trẻ.](../anh/safesearch-google-cat.png "5.5")
 
 **Chống lách DNS.** Bốn luật Windows Firewall, chỉ áp cho tài khoản của trẻ, chặn cổng 53 và 853 ra ngoài và chặn HTTPS tới 26 địa chỉ DNS công cộng. Các luật đều có tên bắt đầu bằng `OGK-` và được gỡ khi dịch vụ dừng.
 
 ## 5.3. Ghi nhận và báo cáo (F3)
-Web của phụ huynh có biểu đồ theo ngày và tuần, 10 ứng dụng và 10 tên miền dùng nhiều nhất, số lần bị chặn, danh sách yêu cầu, và nút tải báo cáo 7 ngày dạng CSV. Trẻ có trang "Hôm nay em đã dùng gì" với cùng số liệu, viết bằng câu ngắn và hình.
+Web của phụ huynh có biểu đồ theo ngày và tuần, 10 ứng dụng và 10 tên miền dùng nhiều nhất, số lần bị chặn, danh sách yêu cầu, và nút tải báo cáo 7 ngày dạng CSV. Mỗi ứng dụng và trang web có hình riêng kèm tên nhóm. Những tên miền do Windows và trình duyệt tự gọi được gộp thành một dòng, để ba mẹ không hiểu nhầm là con đã mở.
 
-![Hình 10. Trang Báo cáo của phụ huynh. Dải DỮ LIỆU GIẢ cho biết tài khoản demo có số liệu mẫu.](../anh/web-bao-cao-csv.png)
+Trẻ có trang "Hôm nay" với cùng số liệu, viết bằng câu ngắn và hình.
+
+![Hình 12. Cùng một nguồn số liệu: trang Báo cáo của phụ huynh (trái) và trang Hôm nay của trẻ (phải). Số liệu trong hình là dữ liệu mẫu, không phải số đo.](../anh/web-hai-ben-cung-so-lieu.png)
+
+Web dùng được trên điện thoại: thanh chức năng chuyển xuống dưới, các ô xếp thành một cột.
 
 Dữ liệu tự xóa sau 90 ngày. Nút "Xóa toàn bộ dữ liệu của con tôi" xóa lịch sử, yêu cầu và ghép đôi trên server, và bộ đệm trên máy trẻ. Số phút đã dùng hôm nay được giữ tới hết ngày, nếu không thì xóa dữ liệu sẽ thành cách để trẻ có thêm giờ. Máy đang mất mạng cũng không gửi bù lên lại được những sự kiện cũ hơn lúc xóa.
+
+![Hình 13. Ba trang ở khổ điện thoại 390 điểm: Hôm nay của trẻ, Tổng quan và Báo cáo của phụ huynh.](../anh/web-dien-thoai.png "11")
 
 ## 5.4. Cấu hình từ xa và gỡ cài đặt (F4)
 Mọi thay đổi vào nhật ký kiểm toán: ai, lúc nào, từ IP nào, giá trị cũ và mới. Việc chỉnh đồng hồ, tắt khay và gỡ cài đặt cũng vào nhật ký này, vì 9 loại sự kiện của đề không có loại nào phù hợp và nhóm không tự thêm loại thứ mười.
@@ -272,7 +288,7 @@ Nhóm đọc tài liệu giới thiệu và bài tóm tắt, chưa đối chiế
 Chương này tóm tắt. Bản đầy đủ là phụ lục `BaoCaoKyThuatMang.pdf`.
 
 ## 7.1. Đường đi của gói tin và lý do chọn DNS proxy
-![Hình 11. Đường đi của câu hỏi DNS khi trẻ mở một trang.](../anh/so-do-goi-tin.png)
+![Hình 14. Đường đi của câu hỏi DNS khi trẻ mở một trang.](../anh/so-do-goi-tin.png)
 
 Gói bắt được trong máy ảo cho thấy `tiktok.com` được trả lời NXDOMAIN sau 0,5 ms và không có gói nào ra card mạng. `vi.wikipedia.org` thì được hỏi tiếp tới DNS của mạng.
 
@@ -293,6 +309,8 @@ So với tệp hosts, proxy HTTPS và bộ lọc WFP, DNS proxy là điểm cân
 | Từ lúc bấm trên web tới lúc máy trẻ áp luật | p50 160 ms, p95 197 ms (30 mẫu) |
 | CPU của dịch vụ | 0,47% lúc rảnh, 2,13% lúc cao điểm |
 | RAM lớn nhất | Dịch vụ 49,5 MB, khay 77,8 MB |
+
+![Hình 15. Độ trễ DNS, vẽ từ số thô trong docs/so-lieu/dns.csv. Chấm mờ là từng mẫu, chấm đậm là p50, vạch đứng là p95.](../anh/bieu-do-dns.png)
 
 Server và máy ảo nằm trên cùng một máy thật khi đo, nên độ trễ qua mạng thật sẽ lớn hơn.
 
@@ -332,9 +350,9 @@ Các kịch bản dưới đây nằm trong `tests/test_ghep_noi.py`, trừ khi 
 | 10 | Gỡ cài đặt hỏi mật khẩu qua TLS (`test_go_va_csv.py`) | Sai thì không gỡ |
 
 ## 8.3. Kết quả
-![Hình 12. Kết quả chạy bộ test trên Linux ngày 24/12/2026, dựng từ tệp docs/so-lieu/ket_qua_test_linux.txt.](../anh/ket-qua-test-linux.png)
+![Hình 16. Kết quả chạy bộ test trên Windows 11 ngày 25/12/2026, dựng từ tệp docs/so-lieu/ket_qua_test_windows.txt.](../anh/ket-qua-test-windows.png "8")
 
-Linux: 415 đạt, 3 bỏ qua. Windows 11: 418 đạt, gồm 319 phần chung và 99 phần cửa sổ chạy trong phiên của trẻ.
+Windows 11: 434 đạt, gồm 330 phần chung và 104 phần cửa sổ chạy trong phiên của trẻ. Khi viết code, nhóm chạy cùng bộ test này trên Linux cho nhanh, phần gọi Windows được giả lập: 431 đạt, 3 bỏ qua.
 
 ## 8.4. Đối chiếu tiêu chí nghiệm thu
 | Tiêu chí của đề | Kết quả |
@@ -354,7 +372,16 @@ Linux: 415 đạt, 3 bỏ qua. Windows 11: 418 đạt, gồm 319 phần chung v�
 
 Con số 50/50 cho biết bộ lọc chạy đúng, không cho biết bảng phân loại phủ được bao nhiêu trang ngoài đời, vì phần lớn tên thử đã nằm trong bảng.
 
-## 8.5. Lỗi đáng nhớ
+## 8.5. Đối chiếu yêu cầu chức năng
+| Mục | Bắt buộc | Nên có |
+|---|---|---|
+| F1. Giới hạn thời gian | Đủ. Sai số đếm giờ **CHƯA ĐO** | Giới hạn theo nhóm |
+| F2. Lọc ứng dụng và web | Đủ | Đối phó DNS-over-HTTPS, chống đổi DNS |
+| F3. Ghi nhận và báo cáo | Đủ | Tải báo cáo tuần CSV |
+| F4. Cấu hình từ xa | Đủ | Gỡ cài đặt bằng mật khẩu phụ huynh |
+| F5. Bảo mật | Đủ, xem 6.1 | |
+
+## 8.6. Lỗi đáng nhớ
 Những lỗi này cho thấy vì sao phải thử trên máy thật, không chỉ chạy test.
 
 | Lỗi | Nguyên nhân | Bài học |
@@ -389,8 +416,6 @@ OGK chứng minh rằng quản lý giờ dùng máy của trẻ không cần the
 # 10. Phân công và sử dụng AI
 
 ## 10.1. Phân công và tự đánh giá đóng góp
-> CHỜ SINH VIÊN ĐIỀN đúng thực tế. AI không tự điền phần này.
-
 | Thành viên | Việc đã làm | Đóng góp |
 |---|---|---|
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |

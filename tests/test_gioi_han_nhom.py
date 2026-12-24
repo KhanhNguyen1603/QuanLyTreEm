@@ -123,7 +123,7 @@ def test_me_dat_gioi_han_va_be_thay(kho, me):
     r = me.post("/con/1/gioi-han", data={"muc": "giai_tri", "phut": "60"}, headers={"HX-Request": "true"})
     assert r.status_code == 200 and "Đã lưu" in r.text
     assert kho.luat(1)["limits"] == {"tro_choi": 45, "giai_tri": 60} and kho.luat(1)["version"] == v + 1
-    assert "Giải trí 1 giờ một ngày" in me.get("/lich-su").text
+    assert "Giải trí 1 giờ một ngày" in me.get("/audit").text
     me.post("/con/1/gioi-han", data={"muc": "tro_choi", "phut": "0"})
     assert kho.luat(1)["limits"] == {"giai_tri": 60}
 

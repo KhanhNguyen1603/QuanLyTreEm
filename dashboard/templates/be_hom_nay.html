@@ -1,9 +1,8 @@
 {% extends "nen.html" %}
-{% from "_ve.html" import bt, thu, vong, mau_vong, o_phut, hinh_nhom %}
+{% from "_ve.html" import bt, thu, vong, o_phut, hinh_nhom, hinh_ten %}
 {% block ten %}Hôm nay{% endblock %}
 {% block noi_dung %}
 <div class="chao"><h1>Chào {{ nguoi.name }}!</h1></div>
-{{ mau_vong() }}
 {# Tự lấy số mới mỗi 15 giây. Trong khối này không có ô nhập, nên thay cả khối không làm mất chữ bé đang gõ. #}
 <div class="be-luoi" id="hom-nay" hx-get="/be" hx-select="#hom-nay" hx-swap="outerHTML" hx-trigger="every 15s">
   <section class="the be-gio" aria-label="Giờ của em">
@@ -36,15 +35,17 @@
       {% if b.ung_dung %}
       <p class="be-cau">Em dùng máy <b>{{ b.tong | phut }}</b>. Nhiều nhất là <b>{{ b.ung_dung[0][0] }}</b>.</p>
       <ul class="be-app">
-        {% for ten, phut, nhom in b.ung_dung %}<li>{{ hinh_nhom(nhom) }}<div><p><b>{{ ten }}</b><span>{{ phut | phut }}</span></p>{{ o_phut(phut) }}</div></li>{% endfor %}
+        {% for ten, phut, nhom in b.ung_dung %}<li>{{ hinh_ten(ten, nhom) }}<div><p><b>{{ ten }} <small>{{ TEN_NHOM[nhom] }}</small></b><span>{{ phut | phut }}</span></p>{{ o_phut(phut) }}</div></li>{% endfor %}
       </ul>
-      <p class="chu-thich"><span class="o-phut"><i></i></span>Mỗi ô là 5 phút.</p>
+      <p class="chu-thich"><span class="o-phut"><i></i></span>Mỗi ô là 5 phút.{% if b.he_thong %} Còn {{ b.he_thong | phut }} là lúc em ở màn hình Windows hoặc OGK.{% endif %}</p>
+      {% elif b.he_thong %}<p class="mo">Em mới ở màn hình Windows và OGK {{ b.he_thong | phut }}, chưa mở ứng dụng nào lâu.</p>
       {% elif t.da_dung %}<p class="mo">{{ ten_ph }} đã xóa chi tiết của hôm nay. OGK chỉ còn nhớ em đã dùng {{ t.da_dung | phut }}.</p>
       {% else %}<p class="mo">Hôm nay em chưa dùng máy.</p>{% endif %}
     </section>
-    {% if b.ten_mien %}<section class="the khung">
+    {% if b.ten_mien or b.mien_nen %}<section class="the khung">
       <h2>Trang web em đã mở</h2>
-      <ul class="be-trang">{% for ten, luot in b.ten_mien %}<li><b class="ten-mien">{{ ten }}</b> {{ luot }} lượt</li>{% endfor %}</ul>
+      <ul class="be-app be-trang">{% for ten, luot in b.ten_mien %}{% set nhom = nhom_web(ten) %}<li>{{ hinh_ten(ten, nhom, True) }}<div><p><b class="ten-mien">{{ ten }} <small>{{ TEN_NHOM[nhom] }}</small></b><span>{{ luot }} lượt</span></p></div></li>{% endfor %}</ul>
+      {% if b.mien_nen %}<p class="chu-thich">{{ 'Còn' if b.ten_mien else 'Có' }} {{ b.mien_nen }} lượt do Windows và trình duyệt tự gọi, không phải em mở.</p>{% endif %}
     </section>{% endif %}
     {% if chan %}<section class="the khung">
       <h2>Bị chặn hôm nay</h2>

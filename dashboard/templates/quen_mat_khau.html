@@ -5,7 +5,7 @@
   <h1>Đặt lại mật khẩu của ba mẹ</h1>
   <p class="mo">Con quên mật khẩu thì ba mẹ đặt lại ở mục Con và máy.</p>
   {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
-  <form method="post" action="/quen-mat-khau"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <form method="post" action="/auth/forgot"><input type="hidden" name="csrf" value="{{ csrf }}">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="username" required value="{{ email or '' }}">
     <label for="ma">Mã khôi phục</label>
@@ -20,6 +20,6 @@
   </form>
   <p class="ghi-chu">Xong bước này, tài khoản bị đăng xuất ở mọi máy khác và bạn nhận một mã khôi phục mới.</p>
   <details><summary>Mất cả mã khôi phục?</summary><p>Bạn cần tạo tài khoản mới và ghép lại máy của con.</p></details>
-  <p class="giua"><a href="/dang-nhap">Về trang đăng nhập</a></p>
+  <p class="giua"><a href="/auth/login">Về trang đăng nhập</a></p>
 </div>
 {% endblock %}

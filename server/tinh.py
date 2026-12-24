@@ -72,7 +72,7 @@ def chu_ngay(luc, nay):
     if lech == 1:
         return f"hôm qua, {gio}"
     if lech == -1:
-        return f"{gio} ngày mai"
+        return "nửa đêm nay" if gio == "00:00" else f"{gio} ngày mai"
     return f"{THU[luc.weekday()]} {luc.strftime('%d/%m')}, {gio}"
 
 
@@ -140,9 +140,12 @@ def bao_cao_csv(b, nay):
                  ("Hạn mức", THU[t["ngay"].weekday()], "", f"{t['ngay']:%d/%m/%Y}", t["han"], "phút")]
     dong += [("Tổng 7 ngày", "", "", "", b["tong"], "phút"), ("Trung bình một ngày", "", "", "", b["trung_binh"], "phút")]
     dong += [("Ứng dụng dùng nhiều", ten, TEN_NHOM[ma], "", phut, "phút") for ten, phut, ma in b["ung_dung"]]
+    dong += [("Windows và OGK", "", "", "", b["he_thong"], "phút")]
     dong += [("Trang web vào nhiều", ten, "", "", so, "lượt") for ten, so in b["ten_mien"]]
+    dong += [("Windows và trình duyệt tự gọi", "", "", "", b["mien_nen"], "lượt")]
     dong += [("Bị chặn nhiều", ten, "", "", so, "lượt") for ten, so in b["bi_chan"]]
-    dong += [("Tổng số lần bị chặn", "", "", "", b["so_lan_chan"], "lượt"), ("Yêu cầu của con", "", "", "", b["so_yeu_cau"], "yêu cầu")]
+    dong += [("Tổng số lần bị chặn", "", "", "", b["so_lan_chan"], "lượt"),
+             ("Trình duyệt tự thử đi vòng, bị chặn", "", "", "", b["chan_nen"], "lượt"), ("Yêu cầu của con", "", "", "", b["so_yeu_cau"], "yêu cầu")]
     tep = io.StringIO()
     csv.writer(tep).writerows([_o_csv(o) for o in d] for d in dong)
     return tep.getvalue()
@@ -229,5 +232,7 @@ def ly_do_chan(luat, ten):
 
 def chu_nhat_ky(dong):
     """Trả (tên mục, giá trị cũ, giá trị mới) bằng chữ dễ đọc."""
+    if dong["field"] == "command":  # "Cộng 15 phút", "Khóa ngay": bản thân lệnh đã đủ nghĩa
+        return dong["new"][:1].upper() + dong["new"][1:], "", ""
     doi = (lambda v: chu_phut(v) if v else "") if dong["field"].startswith("quota_") else (lambda v: v)
     return TEN_MUC.get(dong["field"], dong["field"]), doi(dong["old"]), doi(dong["new"])

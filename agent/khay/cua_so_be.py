@@ -259,6 +259,21 @@ class CanhBaoNhom(ThongBao):
         return self.khung_bao(c, t, *nd.canh_bao_nhom(self.nhom, self.phut), ("Đã biết", self.destroy, True))
 
 
+class NhacChan(ThongBao):
+    """Bé mở lại trang vừa bị chặn. Cửa sổ lớn vừa hiện rồi nên lần này chỉ nhắc ngắn."""
+
+    GIAY = 8
+
+    def bat_dau(self, ten=""):
+        self.ten = ten
+        super().bat_dau()
+
+    def ve(self, c, t):
+        ds = self.nguon.bi_chan()
+        b = next((b for b in ds if b["ten"] == self.ten), ds[0] if ds else {"ten": self.ten, "ly_do": "trang này không được phép"})
+        return self.khung_bao(c, t, *nd.nhac_chan(b["ten"], b["ly_do"], t["ten_ph"]), ("Đã biết", self.destroy, True))
+
+
 class DemNguoc(CuaSo):
     """60 giây cuối để lưu bài. Đóng cửa sổ này không làm máy thôi khóa."""
 
@@ -286,7 +301,7 @@ class DemNguoc(CuaSo):
     def ve_dong_ho(self, con):
         self._vua_ve, c, giua = con, self.canh, self.dau + 100
         c.delete("dong_ho")
-        for m in (c.anh(200, giua, ve.anh_vong(c._d(204), 1 - con / self.TONG), "center"),
+        for m in (c.anh(200, giua, ve.anh_vong(c._d(204), 1 - con / self.TONG, mau=ve.CAM), "center"),
                   c.chu(200, giua - 8, str(con), 68, True, ho=ve.TIEU_DE, neo="center"), c.chu(200, giua + 42, "giây", 19, ho=ve.TIEU_DE, neo="center")):
             c.addtag_withtag("dong_ho", m)
 

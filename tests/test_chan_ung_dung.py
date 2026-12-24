@@ -148,7 +148,7 @@ def test_chan_ca_nhom_thi_ung_dung_trong_nhom_cung_bi_chan(kho, me):
     r = me.post("/con/1/nhom", data={"muc": "tro_choi", "cho": "false"}, headers={"HX-Request": "true"})
     assert la("Minecraft") == "block" and la("Notepad") == "allow" and r.headers["HX-Refresh"] == "true"
     me.post("/con/1/app", data={"muc": next(a["sha256"] for a in kho.luat(1)["apps"] if a["name"] == "Minecraft"), "cho": "true"})
-    assert la("Minecraft") == "allow" and la("Solitaire") == "block"  # vẫn mở riêng một cái được
+    assert la("Minecraft") == "allow" and la("Cờ vua") == "block"  # vẫn mở riêng một cái được
 
 
 @pytest.mark.parametrize("sai", [{"exe": r"C:\Users\Be\bi-mat\a.exe"}, {"sha256": "abc"}, {"name": "x" * 81}, {"exe": ""}])

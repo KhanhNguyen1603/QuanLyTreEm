@@ -22,7 +22,7 @@ def test_kiem_mat_khau_dung_thi_chua_go_gi(kho, may):  # noqa: F811
 def test_go_thi_ghi_lich_su_va_may_khong_con_goi_duoc(kho, me, may):  # noqa: F811
     assert may.goi("/uninstall", {"mat_khau": MAT_KHAU, "viec": "go"}).status_code == 200
     assert may.goi("/heartbeat").status_code == 410
-    trang = me.get("/lich-su?con=1").text
+    trang = me.get("/audit?con=1").text
     assert "Gỡ cài đặt OGK" in trang and "đã nhập mật khẩu phụ huynh" in trang
 
 
@@ -94,18 +94,18 @@ def _doc(r):
 
 
 def test_csv_cung_so_lieu_voi_trang_bao_cao(kho, me):
-    ds, b = _doc(me.get("/bao-cao/csv?con=1")), kho.bao_cao(1, 1)
+    ds, b = _doc(me.get("/reports/csv?con=1")), kho.bao_cao(1, 1)
     so = lambda muc: [int(d["Số"]) for d in ds if d["Mục"] == muc]
     assert so("Đã dùng") == [t["phut"] for t in b["tuan"]] and so("Tổng 7 ngày") == [b["tong"]]
     assert so("Ứng dụng dùng nhiều") == [p for _, p, _ in b["ung_dung"]] and so("Tổng số lần bị chặn") == [b["so_lan_chan"]]
-    assert "/bao-cao/csv?con=1" in me.get("/bao-cao?con=1").text
+    assert "/reports/csv?con=1" in me.get("/reports?con=1").text
 
 
 def test_csv_chi_phu_huynh_cua_be_tai_duoc(me, an, app):
     from tests.ho_tro import vao
-    assert vao(app, "ba.minh@example.com").get("/bao-cao/csv?con=1").status_code == 404
-    assert "text/csv" not in an.get("/bao-cao/csv?con=1").headers["content-type"]
-    assert "text/csv" not in vao(app, "quan.tri@example.com").get("/bao-cao/csv?con=1").headers["content-type"]
+    assert vao(app, "ba.minh@example.com").get("/reports/csv?con=1").status_code == 404
+    assert "text/csv" not in an.get("/reports/csv?con=1").headers["content-type"]
+    assert "text/csv" not in vao(app, "quan.tri@example.com").get("/reports/csv?con=1").headers["content-type"]
 
 
 def test_csv_ten_ung_dung_khong_thanh_cong_thuc(kho):

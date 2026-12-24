@@ -9,10 +9,13 @@ Cần Chromium, Chrome hoặc Edge để in PDF và vẽ sơ đồ. Thư viện 
 """
 
 import argparse
+import copy
+import csv
 import html
 import os
 import re
 import shutil
+import statistics
 import struct
 import subprocess
 import sys
@@ -25,6 +28,7 @@ import markdown
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 ANH = DOCS / "anh"
 CAM, XANH, DO, LAM, CHU = "#e8710a", "#1e9e5a", "#d4483b", "#2f6fb5", "#2b2320"
+DAM = "#1f3a5f"  # xanh đậm cho tiêu đề và đầu bảng
 
 
 # ---------- trình duyệt ----------
@@ -129,7 +133,49 @@ def so_do():
         (0, 1, "đổi luật, Khóa ngay hoặc +15 phút"), (1, 1, "lưu, tăng version, ghi nhật ký"), (1, 2, "WebSocket: \"doi\""),
         (2, 1, "POST /api/heartbeat"), (1, 2, "giờ server, phiên bản mới nhất, lệnh đang có"),
         (2, 1, "GET /api/policy (nếu khác phiên bản)"), (1, 2, "gói luật và chữ ký HMAC"), (2, 2, "kiểm chữ ký, đúng máy, không lùi phiên bản, rồi áp")])
-    return {"so-do-kien-truc": kien_truc, "so-do-goi-tin": goi_tin, "so-do-ghep-may": ghep, "so-do-doi-luat": doi_luat, "goi-dns": bang_goi()}
+    x_n = lambda x1, y1, x2, y2, chu, **k: ten(x1, y1, x2, y2, chu, DAM, **k)
+    du_lieu = 1040, 300, (
+        hop(20, 30, 190, 76, "Phụ huynh|accounts", CAM) + hop(290, 30, 190, 76, "Trẻ|children", CAM)
+        + hop(560, 30, 190, 76, "Máy|devices", CAM) + hop(830, 30, 190, 76, "Sự kiện|events, đúng 7 trường")
+        + hop(20, 200, 190, 76, "Nhật ký|audit: ai, lúc nào, IP") + hop(290, 200, 190, 76, "Bộ luật|policies, có version")
+        + hop(560, 200, 190, 76, "Ứng dụng, trang web|policy_apps, policy_domains") + hop(830, 200, 190, 76, "Yêu cầu của trẻ|requests")
+        + x_n(210, 68, 288, 68, "1 – n") + x_n(480, 68, 558, 68, "1 – n") + x_n(750, 68, 828, 68, "1 – n")
+        + x_n(115, 106, 115, 198, "1 – n", dx=26, dy=5) + x_n(385, 106, 385, 198, "1 – 1", dx=26, dy=5)
+        + x_n(480, 238, 558, 238, "1 – n") + x_n(700, 106, 880, 198, "1 – n", dx=34, dy=-2))
+    return {"so-do-du-lieu": du_lieu, "bieu-do-dns": bieu_do_dns(), "so-do-kien-truc": kien_truc, "so-do-goi-tin": goi_tin, "so-do-ghep-may": ghep, "so-do-doi-luat": doi_luat, "goi-dns": bang_goi()}
+
+
+def bieu_do_dns():
+    """Mỗi chấm mờ là một mẫu trong dns.csv, chấm đậm là p50, vạch đứng là p95."""
+    mau = {}
+    with open(DOCS / "so-lieu" / "dns.csv", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            mau.setdefault(r["cach_do"], []).append(float(r["ms"]))
+    trai, phai, het = 250, 1000, 1.6
+    ngang = lambda ms: trai + (phai - trai) * ms / het
+    so = lambda v: f"{v:.2f}".replace(".", ",")
+    ra, ngoai = "", 0
+    for i in range(0, 17, 4):
+        x = ngang(i / 10)
+        ra += (f'<line x1="{x}" y1="20" x2="{x}" y2="262" stroke="#e3e8ee"/>'
+               f'<text x="{x}" y="284" text-anchor="middle" font-size="13" fill="#5b6a84">{so(i / 10)}</text>')
+    for i, (khoa, nhan) in enumerate((("không OGK", "Không qua OGK"), ("có OGK", "Qua OGK, được phép"), ("trang bị chặn", "Qua OGK, bị chặn"))):
+        ds, y = sorted(mau[khoa]), 62 + 80 * i
+        p50, p95 = statistics.median(ds), statistics.quantiles(ds, n=100, method="inclusive")[94]  # cùng cách tính với do_hieu_nang.py
+        ra += (f'<text x="{trai - 20}" y="{y}" text-anchor="end" font-size="15" font-weight="700">{nhan}</text>'
+               f'<text x="{trai - 20}" y="{y + 19}" text-anchor="end" font-size="13" fill="#5b6a84">{len(ds)} mẫu</text>')
+        for n, ms in enumerate(ds):
+            if ms > het:
+                ngoai += 1
+            else:
+                ra += f'<circle cx="{ngang(ms):.1f}" cy="{y + (n * 7 % 23) - 11}" r="4" fill="{LAM}" opacity=".22"/>'
+        ra += (f'<circle cx="{ngang(p50)}" cy="{y}" r="8" fill="{DAM}" stroke="#fff" stroke-width="2"/>'
+               f'<line x1="{ngang(p95)}" y1="{y - 18}" x2="{ngang(p95)}" y2="{y + 18}" stroke="{DAM}" stroke-width="3"/>'
+               f'<text x="{ngang(p50)}" y="{y - 22}" text-anchor="end" font-size="13" font-weight="700">p50 {so(p50)}</text>'
+               f'<text x="{ngang(p95) + 6}" y="{y - 22}" font-size="13" font-weight="700">p95 {so(p95)}</text>')
+    ra += (f'<text x="{(trai + phai) / 2}" y="308" text-anchor="middle" font-size="13" fill="#5b6a84">Thời gian trả lời một câu hỏi DNS (ms)'
+           f'{f". Có {ngoai} mẫu trên {so(het)} ms nằm ngoài hình" if ngoai else ""}</text>')
+    return 1040, 320, ra
 
 
 def bang_goi():
@@ -177,15 +223,18 @@ def doc_md(tep):
 
 
 CSS = """
-@page { size: A4; margin: 2cm 2cm 2.2cm; @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Liberation Serif", serif } }
-body { font: 11.5pt/1.45 "Times New Roman", "Liberation Serif", serif; color: #1c1c1c }
-h1 { font-size: 21pt; margin: 0 0 6pt; text-align: center } h2 { font-size: 15pt; margin: 20pt 0 6pt; border-bottom: 1px solid #bbb; padding-bottom: 3pt }
-h3 { font-size: 12.5pt; margin: 13pt 0 4pt } h2, h3 { break-after: avoid } p, li { margin: 4pt 0; orphans: 3; widows: 3 }
-table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 10pt; line-height: 1.32 } tr { break-inside: avoid } thead { display: table-header-group }
-th, td { border: 1px solid #b9b1a8; padding: 4pt 6pt; vertical-align: top; text-align: left } th { background: #f1ebe4 }
-figure { margin: 10pt 0; text-align: center; break-inside: avoid } figure img { max-width: 100%; max-height: 8.5cm; border: 1px solid #ddd }
-figcaption { font-style: italic; font-size: 10pt; margin-top: 4pt } code { font: 9.5pt "Liberation Mono", Consolas, monospace }
-blockquote { margin: 8pt 0; padding: 4pt 10pt; border-left: 4px solid #e8710a; background: #fff6ea }
+@page { size: A4; margin: 2cm 2cm 2.2cm; @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Times New Roman", serif; color: #5b6a84 }
+  @top-right { content: "OGK · Báo cáo kỹ thuật mạng"; font: italic 9pt "Times New Roman", serif; color: #5b6a84 } }
+@page :first { @top-right { content: "" } }
+body { font: 12pt/1.45 "Times New Roman", "Liberation Serif", serif; color: #1c1c1c }
+h1 { font-size: 24pt; margin: 0 0 10pt; padding: 18pt 16pt; text-align: center; color: #fff; background: #1f3a5f; border-bottom: 5pt solid #e8710a; border-radius: 6pt }
+h2 { font-size: 16pt; margin: 22pt 0 8pt; color: #1f3a5f; border-bottom: 2pt solid #e8710a; padding-bottom: 3pt }
+h3 { font-size: 13pt; margin: 14pt 0 4pt; color: #1f3a5f } h2, h3 { break-after: avoid } p, li { margin: 4pt 0; orphans: 3; widows: 3 }
+table { border-collapse: collapse; width: 100%; margin: 9pt 0; font-size: 10.5pt; line-height: 1.32 } tr { break-inside: avoid } thead { display: table-header-group }
+th, td { border: 1px solid #d5dee8; padding: 5pt 7pt; vertical-align: top; text-align: left } th { background: #1f3a5f; color: #fff } tbody tr:nth-child(even) { background: #f3f7fb }
+figure { margin: 10pt 0; text-align: center; break-inside: avoid } figure img { max-width: 100%; max-height: 9cm; border: 1px solid #d5dee8; border-radius: 4pt }
+figcaption { font-style: italic; font-size: 10.5pt; margin-top: 4pt; color: #3c4a60 } code { font: 9.5pt "Liberation Mono", Consolas, monospace; color: #1f3a5f }
+blockquote { margin: 8pt 0; padding: 5pt 12pt; border-left: 4pt solid #e8710a; background: #fff6ea }
 """
 
 
@@ -204,7 +253,7 @@ class ViecDocx(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.tl, self.goc = tl, goc
         self.doan, self.dam, self.ma, self.nghieng, self.pre = None, 0, 0, 0, False
-        self.ds, self.bang, self.trich = [], None, False
+        self.ds, self.bang, self.trich, self.the = [], None, False, None
 
     def handle_starttag(self, the, tt):
         tt = dict(tt)
@@ -231,6 +280,9 @@ class ViecDocx(HTMLParser):
             self.bang.append([])
         elif the in ("td", "th"):
             self.bang[-1].append([])
+        elif the == "code" and tt.get("class") == "language-the":  # khối ```the: mỗi dòng "số | chú thích" thành một ô nổi bật
+            self.doan._p.getparent().remove(self.doan._p)
+            self.the, self.doan = "", None
         elif the == "strong":
             self.dam += 1
         elif the == "em":
@@ -240,7 +292,7 @@ class ViecDocx(HTMLParser):
         elif the == "br" and self.doan is not None:
             self.doan.add_run().add_break()
         elif the == "img":
-            self._hinh(tt["src"], tt["alt"])
+            self._hinh(tt["src"], tt["alt"], float(tt.get("title") or 10.5))
 
     def handle_endtag(self, the):
         if the in ("h1", "h2", "h3", "p", "li", "pre"):
@@ -257,10 +309,16 @@ class ViecDocx(HTMLParser):
             self.dam -= 1
         elif the == "em":
             self.nghieng -= 1
+        elif the == "code" and self.the is not None:
+            ve_the(self.tl, [d.split("|") for d in self.the.strip().splitlines()])
+            self.the = None
         elif the == "code":
             self.ma -= 1
 
     def handle_data(self, chu):
+        if self.the is not None:
+            self.the += chu
+            return
         if self.bang is not None and chu.strip(" ") == "\n":  # xuống dòng giữa các ô của HTML, không phải nội dung
             return
         if self.bang and self.bang[-1] and isinstance(self.bang[-1][-1], list) and (chu.strip() or self.bang[-1][-1]):
@@ -271,25 +329,83 @@ class ViecDocx(HTMLParser):
             elif chu.strip() or self.doan.runs:
                 viet(self.doan, chu.replace("\n", " "), self.dam, self.ma, self.nghieng)
 
-    def _hinh(self, src, chu):
+    def _hinh(self, src, chu, cao_nhat):
+        """Hình có viền mảnh. Chiều cao tối đa (cm) ghi ở phần tiêu đề của ảnh trong Markdown."""
         from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.shared import Cm
+        from docx.oxml import parse_xml
+        from docx.oxml.ns import nsdecls
+        from docx.shared import Cm, Pt
         from PIL import Image
         tep = (self.goc / src).resolve()
         rong, cao = Image.open(tep).size
-        w = min(16.0, 10.5 * rong / cao)
+        w = min(16.0, cao_nhat * rong / cao)
         self.doan.alignment = WD_ALIGN_PARAGRAPH.CENTER
         self.doan.paragraph_format.keep_with_next = True
         self.doan.add_run().add_picture(str(tep), width=Cm(w))
+        self.doan.paragraph_format.space_before = Pt(6)
         self.doan._p.xpath(".//wp:docPr")[0].set("descr", chu)
-        self.tl.add_paragraph(chu, style="Caption").alignment = WD_ALIGN_PARAGRAPH.CENTER
+        vien = parse_xml(f'<a:ln {nsdecls("a")} w="9525"><a:solidFill><a:srgbClr val="D5DEE8"/></a:solidFill></a:ln>')
+        self.doan._p.xpath(".//pic:spPr")[0].append(vien)
+        p = self.tl.add_paragraph(style="Caption")
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        so, cham, con = chu.partition(". ")
+        p.add_run(so + cham).bold = True
+        p.add_run(con)
 
 
 def viet(doan, chu, dam, ma, nghieng):
-    r = doan.add_run(chu)
-    r.bold, r.italic = True if dam else None, True if nghieng else None
-    if ma:
-        r.style = "MaTrongDong"
+    from docx.enum.text import WD_COLOR_INDEX
+    for phan in re.split(r"(\[ĐIỀN[^\]]*\])", chu):  # chỗ sinh viên phải điền thì tô vàng để không bỏ sót
+        if not phan:
+            continue
+        r = doan.add_run(phan)
+        r.bold, r.italic = True if dam else None, True if nghieng else None
+        if ma:
+            r.style = "MaTrongDong"
+        if phan.startswith("[ĐIỀN"):
+            r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+
+
+def to_nen(o, mau):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    nen = OxmlElement("w:shd")
+    for k, v in (("val", "clear"), ("color", "auto"), ("fill", mau.lstrip("#").upper())):
+        nen.set(qn(f"w:{k}"), v)
+    o._tc.get_or_add_tcPr().append(nen)
+
+
+def ke_vien(t, le=(60, 100), **mau):
+    """Viền của bảng: tên cạnh = (màu, độ dày). Cạnh không nêu thì không kẻ. `le` là lề trên dưới và trái phải của ô."""
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    canh = "".join(f'<w:{c} w:val="single" w:sz="{mau[c][1]}" w:space="0" w:color="{mau[c][0].lstrip("#")}"/>' if c in mau else f'<w:{c} w:val="nil"/>'
+                   for c in ("top", "left", "bottom", "right", "insideH", "insideV"))
+    pr = t._tbl.tblPr
+    bo = next(iter(pr.xpath("./w:tblLayout")), None)
+    vien = parse_xml(f'<w:tblBorders {nsdecls("w")}>{canh}</w:tblBorders>')
+    lep = parse_xml(f'<w:tblCellMar {nsdecls("w")}><w:top w:w="{le[0]}" w:type="dxa"/><w:left w:w="{le[1]}" w:type="dxa"/>'
+                    f'<w:bottom w:w="{le[0]}" w:type="dxa"/><w:right w:w="{le[1]}" w:type="dxa"/></w:tblCellMar>')
+    bo.addprevious(vien)
+    bo.addnext(lep)
+
+
+def ve_the(tl, ds):
+    """Một hàng ô số liệu nổi bật."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Cm, Pt, RGBColor
+    t = tl.add_table(1, len(ds))
+    t.autofit = False
+    ke_vien(t, (120, 80), top=(CAM, 24), insideV=("#ffffff", 48))
+    for o, (so, chu) in zip(t.rows[0].cells, ds):
+        o.width = Cm(16 / len(ds))
+        to_nen(o, "#eef4fa")
+        for i, p in enumerate((o.paragraphs[0], o.add_paragraph())):
+            p.alignment, p.paragraph_format.space_after, p.paragraph_format.line_spacing = WD_ALIGN_PARAGRAPH.CENTER, Pt(0), 1.0
+            r = p.add_run((so, chu)[i].strip())
+            r.bold, r.font.size = i == 0, Pt((21, 10.5)[i])
+            r.font.color.rgb = RGBColor.from_string(((DAM, "#3c4a60")[i]).lstrip("#").upper())
+    tl.add_paragraph().paragraph_format.space_after = Pt(0)
 
 
 def so_moi(tl):
@@ -308,9 +424,9 @@ def gan_so(doan, so):
 
 
 def ve_bang(tl, dong):
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    from docx.shared import Cm, Pt
+    from docx.shared import Cm, Pt, RGBColor
     cot = max(map(len, dong))
     # Cột nhiều chữ thì rộng hơn, nhưng cột ngắn nhất vẫn phải chứa vừa từ dài nhất của nó.
     chu = [["".join(t[0] for t in d[i]) if i < len(d) else "" for d in dong] for i in range(cot)]
@@ -320,8 +436,9 @@ def ve_bang(tl, dong):
     con = max(0, 16 - sum(nho))
     rong = [n + con * m / sum(muon) for n, m in zip(nho, muon)]
     rong = [r * 16 / sum(rong) for r in rong]
-    t = tl.add_table(len(dong), cot, style="Table Grid")
+    t = tl.add_table(len(dong), cot)
     t.autofit = False
+    ke_vien(t, **{c: ("#d5dee8", 4) for c in ("top", "left", "bottom", "right", "insideH", "insideV")})
     for i, d in enumerate(dong):
         hang = t.rows[i]._tr.get_or_add_trPr()
         hang.append(OxmlElement("w:cantSplit"))
@@ -331,21 +448,34 @@ def ve_bang(tl, dong):
             o = t.cell(i, j)
             o.width = Cm(rong[j])
             p = o.paragraphs[0]
-            p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(2)
-            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.line_spacing, p.alignment = 1.05, WD_ALIGN_PARAGRAPH.LEFT
             for ch, dam, ma, ng in d[j] if j < len(d) else []:
                 viet(p, ch, dam or i == 0, ma, ng)
-            for r in p.runs:
-                r.font.size = Pt(9 if r.style.name == "MaTrongDong" else 10.5)
+            for n, r in enumerate(p.runs):
+                r.font.size = Pt(9 if r.style.name == "MaTrongDong" else 11)
+                if i == 0:
+                    r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                elif re.match(r"CHƯA|\*?Lách được", r.text):
+                    r.font.color.rgb = RGBColor(0xB8, 0x4A, 0x00)
+                elif n == 0 and (tim := re.match(r"(Đạt|Đủ)\b", r.text)) and j:  # "Đạt" đậm và xanh, phần sau giữ nguyên
+                    sau = r.text[tim.end():]
+                    r.text = tim[0]
+                    r.bold, r.font.color.rgb = True, RGBColor(0x14, 0x7A, 0x45)
+                    r2 = copy.deepcopy(r._r)
+                    r._r.addnext(r2)
+                    r2 = type(r)(r2, p)
+                    r2.text, r2.bold, r2.font.color.rgb = sau, None, None
+            if i <= 1 or i == len(dong) - 2:
+                p.paragraph_format.keep_with_next = True  # đầu bảng và hàng cuối không nằm trơ một mình
             if i == 0:
-                p.paragraph_format.keep_with_next = True  # hàng tiêu đề không nằm trơ ở cuối trang
-                nen = OxmlElement("w:shd")
-                for k, v in (("val", "clear"), ("color", "auto"), ("fill", "F1EBE4")):
-                    nen.set(qn(f"w:{k}"), v)
-                o._tc.get_or_add_tcPr().append(nen)
+                to_nen(o, DAM)
+            elif i % 2 == 0:
+                to_nen(o, "#f3f7fb")
     for j, r in enumerate(rong):
         t.columns[j].width = Cm(r)
-    tl.add_paragraph().paragraph_format.space_after = Pt(4)
+    p = tl.add_paragraph()
+    p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(0), .8
 
 
 def truong(doan, lenh, cho=""):
@@ -367,12 +497,115 @@ def truong(doan, lenh, cho=""):
             r._r.append(e)
 
 
-def tao_docx(nguon, dich):
+def trang_cua_muc(tep, muc):
+    """Số trang của từng đề mục, đếm trên bản PDF do OnlyOffice đổi ra. Máy không có OnlyOffice thì trả rỗng, Word sẽ tự điền."""
+    goc = Path("/opt/onlyoffice/desktopeditors/converter")
+    chu = Path.home() / ".local/share/onlyoffice/desktopeditors/data/fonts"
+    if not (goc / "x2t").exists() or not shutil.which("pdftotext"):
+        return {}
+    with tempfile.TemporaryDirectory() as d:
+        pdf, lenh = Path(d) / "a.pdf", Path(d) / "a.xml"
+        lenh.write_text(f'<?xml version="1.0" encoding="utf-8"?><TaskQueueDataConvert><m_sFileFrom>{tep}</m_sFileFrom><m_sFileTo>{pdf}</m_sFileTo>'
+                        f"<m_nFormatTo>513</m_nFormatTo><m_sFontDir>{chu}</m_sFontDir><m_sAllFontsPath>{chu / 'AllFonts.js'}</m_sAllFontsPath>"
+                        f"<m_sTempDir>{d}</m_sTempDir></TaskQueueDataConvert>", encoding="utf-8")
+        subprocess.run([str(goc / "x2t"), str(lenh)], cwd=goc, env={**os.environ, "LD_LIBRARY_PATH": str(goc)}, capture_output=True, timeout=180)
+        if not pdf.exists():
+            return {}
+        trang = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
+    ra, tu = {}, 0
+    gon = lambda s: re.sub(r"\s+", " ", s).strip()
+    bat_dau = next(i for i, t in enumerate(trang) if any(gon(x) == gon(muc[0][1]) for x in t.splitlines()))
+    tu = bat_dau
+    for _, chu in muc:
+        for i in range(tu, len(trang)):
+            if any(gon(x) and gon(chu).startswith(gon(x)) and len(gon(x)) >= min(len(gon(chu)), 30) for x in trang[i].splitlines()):
+                ra[chu], tu = i + 1, i
+                break
+    return ra
+
+
+def muc_luc(tl, muc, trang):
+    """Mục lục có sẵn chữ và số trang, vẫn là trường của Word nên bấm Update Field là tính lại."""
+    from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+
+    def dau(p, kieu, truoc=None):
+        r = OxmlElement("w:r")
+        e = OxmlElement("w:fldChar")
+        e.set(qn("w:fldCharType"), kieu)
+        r.append(e)
+        p._p.append(r) if truoc is None else truoc.addprevious(r)
+
+    for n, (cap, chu) in enumerate(muc):
+        p = tl.add_paragraph()
+        p.paragraph_format.left_indent = Cm(.8 if cap == 2 else 0)
+        p.paragraph_format.space_after, p.paragraph_format.space_before = Pt(0), Pt(2 if cap == 1 else 0)
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        if n == 0:
+            dau(p, "begin")
+            lenh = p.add_run()._r
+            e = OxmlElement("w:instrText")
+            e.set(qn("xml:space"), "preserve")
+            e.text = r'TOC \o "1-2" \h \z \u'
+            lenh.append(e)
+            dau(p, "separate")
+        r = p.add_run(f"{chu}\t{trang.get(chu, '')}")
+        r.bold, r.font.size = cap == 1, Pt(11 if cap == 1 else 10.5)
+        if cap == 1:
+            r.font.color.rgb = RGBColor.from_string(DAM[1:].upper())
+    dau(p, "end")
+
+
+def ve_bia(tl, bia):
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Cm, Pt, RGBColor
+    mau = lambda m: RGBColor.from_string(m.lstrip("#").upper())
+
+    def dong(chu, co, dam=False, m=CHU, truoc=0, sau=0, nghieng=False):
+        p = tl.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before, p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(truoc), Pt(sau), 1.1
+        viet(p, chu, dam, 0, nghieng)
+        for r in p.runs:
+            r.font.size, r.font.color.rgb = Pt(co), mau(m)
+        return p
+
+    def hinh(ten_tep, rong, truoc=0, sau=0):
+        p = dong("", 11, truoc=truoc, sau=sau)
+        p.paragraph_format.line_spacing = 1.0
+        p.add_run().add_picture(str(ANH / ten_tep), width=Cm(rong))
+
+    ds = [d.strip() for d in bia.splitlines() if d.strip()]
+    i = next(n for n, d in enumerate(ds) if d.startswith("# "))
+    for n, d in enumerate(ds[:i]):
+        dong(d.upper() if n < 2 else d, 13 if n < 2 else 12.5, n < 2, DAM)
+    hinh("logo-ogk.png", 2.6, 16, 4)
+    thong_tin = [d for d in ds[i + 1:] if re.match(r"(Giảng viên|Sinh viên)", d)]
+    con = [d for d in ds[i + 1:] if d not in thong_tin]
+    dong(con[1], 15, True, CAM, 0, 4)
+    dong(ds[i][2:], 24, True, DAM, 0, 4)
+    dong(con[0], 13.5, m="#5b6a84", nghieng=True, sau=10)
+    hinh("web-tong-quan.png", 11.6, 0, 12)
+    t = tl.add_table(len(thong_tin), 2)
+    t.autofit = False
+    ke_vien(t, (70, 120), top=(CAM, 12), bottom=(CAM, 12), insideH=("#d5dee8", 4))
+    for h, d in zip(t.rows, thong_tin):
+        for o, chu, rong, dam in zip(h.cells, d.split(": ", 1), (5.2, 10.8), (1, 0)):
+            o.width = Cm(rong)
+            o.paragraphs[0].paragraph_format.space_after, o.paragraphs[0].paragraph_format.line_spacing = Pt(0), 1.0
+            viet(o.paragraphs[0], chu, dam, 0, 0)
+    dong(con[2], 12.5, truoc=16, m=DAM)
+
+
+def tao_docx(nguon, dich, trang=None):
     from docx import Document
     from docx.enum.style import WD_STYLE_TYPE
     from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement, parse_xml
+    from docx.oxml.ns import nsdecls, qn
     from docx.shared import Cm, Pt, RGBColor
     tl = Document()
     for ma, r in list(tl.part.rels.items()):  # bản kiểu chữ cũ trong tệp mẫu, Word đời mới không dùng nhưng vài trình xem đọc nhầm
@@ -380,7 +613,7 @@ def tao_docx(nguon, dich):
             tl.part.rels.pop(ma, None)
     s = tl.sections[0]
     s.page_width, s.page_height = Cm(21), Cm(29.7)
-    s.left_margin, s.right_margin, s.top_margin, s.bottom_margin = Cm(3), Cm(2), Cm(2.5), Cm(2.5)
+    s.left_margin, s.right_margin, s.top_margin, s.bottom_margin = Cm(3), Cm(2), Cm(2.3), Cm(2.2)
     s.different_first_page_header_footer = True
     kieu_chu = tl.styles.element
     mac_dinh = kieu_chu.find(".//" + qn("w:rPrDefault")).find(qn("w:rPr"))
@@ -392,10 +625,11 @@ def tao_docx(nguon, dich):
             f.set(qn(f"w:{the}"), "Times New Roman")
     for mau in kieu_chu.xpath(".//w:style[contains(@w:styleId, 'Char')]//w:color"):
         mau.getparent().remove(mau)
-    for ten_kieu, co in (("Normal", 13), ("Heading 1", 17), ("Heading 2", 14.5), ("Heading 3", 13), ("Title", 26), ("Caption", 11)):
+    xanh_dam = RGBColor.from_string(DAM[1:].upper())
+    for ten_kieu, co in (("Normal", 13), ("Heading 1", 19), ("Heading 2", 15), ("Heading 3", 13), ("Title", 26), ("Caption", 11)):
         k = tl.styles[ten_kieu]
         k.font.name, k.font.size = "Times New Roman", Pt(co)
-        k.font.color.rgb = RGBColor(0x1C, 0x1C, 0x1C)
+        k.font.color.rgb = RGBColor(0x1C, 0x1C, 0x1C) if ten_kieu == "Normal" else xanh_dam
         f = k.element.get_or_add_rPr().get_or_add_rFonts()
         for t in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
             f.attrib.pop(qn(f"w:{t}"), None)
@@ -403,37 +637,40 @@ def tao_docx(nguon, dich):
             f.set(qn(f"w:{t}"), "Times New Roman")
         k.paragraph_format.space_after = Pt(6)
         if ten_kieu.startswith("Heading"):
-            k.font.bold, k.paragraph_format.keep_with_next, k.paragraph_format.space_before = True, True, Pt(14)
-    tl.styles["Heading 1"].paragraph_format.page_break_before = False
+            k.font.bold, k.paragraph_format.keep_with_next = True, True
+            k.paragraph_format.space_before, k.paragraph_format.space_after = Pt(22 if co == 19 else 13), Pt(8 if co == 19 else 5)
+    vach = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="18" w:space="4" w:color="{CAM[1:]}"/></w:pBdr>')
+    kieu1 = tl.styles["Heading 1"].element.get_or_add_pPr()
+    kieu1.insert_element_before(vach, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:spacing", "w:ind", "w:jc", "w:outlineLvl")
     tl.styles["Normal"].paragraph_format.line_spacing = 1.25
     tl.styles["Caption"].font.bold, tl.styles["Caption"].font.italic = False, True
+    tl.styles["Caption"].paragraph_format.space_after = Pt(10)
     for ten_kieu in ("List Bullet", "List Number"):
         tl.styles[ten_kieu].paragraph_format.space_after = Pt(3)
     ma = tl.styles.add_style("Ma", WD_STYLE_TYPE.PARAGRAPH)
     ma.font.name, ma.font.size, ma.paragraph_format.line_spacing = "Consolas", Pt(9.5), 1.0
     ma.paragraph_format.left_indent = Cm(.6)
     m2 = tl.styles.add_style("MaTrongDong", WD_STYLE_TYPE.CHARACTER)
-    m2.font.name, m2.font.size = "Consolas", Pt(11)
+    m2.font.name, m2.font.size, m2.font.color.rgb = "Consolas", Pt(11), xanh_dam
     tr = tl.styles.add_style("Trich", WD_STYLE_TYPE.PARAGRAPH)
     tr.base_style = tl.styles["Normal"]
-    tr.paragraph_format.left_indent, tr.font.color.rgb = Cm(.6), RGBColor(0xA8, 0x4A, 0x00)
+    tr.paragraph_format.left_indent, tr.paragraph_format.right_indent = Cm(.4), Cm(.2)
+    tr.paragraph_format.space_before, tr.paragraph_format.space_after = Pt(6), Pt(10)
+    ppr = tr.element.get_or_add_pPr()
+    ppr.insert_element_before(parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="36" w:space="8" w:color="{CAM[1:]}"/></w:pBdr>'),
+                              "w:shd", "w:tabs", "w:spacing", "w:ind", "w:jc")
+    ppr.insert_element_before(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="FFF4E6"/>'), "w:tabs", "w:spacing", "w:ind", "w:jc")
 
     chu = nguon.read_text(encoding="utf-8")
     bia, _, than = chu.partition("\n---\n")
-    for i, dong in enumerate(d for d in bia.splitlines() if d.strip()):
-        p = tl.add_paragraph(dong.lstrip("# "), style="Title" if dong.startswith("# ") else None)
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        if i == 0:
-            p.paragraph_format.space_before = Pt(60)
-        if dong.startswith("# "):
-            p.paragraph_format.space_before = Pt(110)
-            for v in tl.styles["Title"].element.xpath("./w:pPr/w:pBdr"):  # bỏ vạch kẻ có sẵn trong kiểu Title
-                v.getparent().remove(v)
+    ve_bia(tl, bia)
     tl.add_page_break()
     p = tl.add_paragraph()
-    p.add_run("MỤC LỤC").bold = True
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    truong(tl.add_paragraph(), r'TOC \o "1-2" \h \z \u', "Bấm chuột phải vào đây, chọn Update Field để hiện mục lục.")
+    p.paragraph_format.space_after = Pt(8)
+    r = p.add_run("Mục lục")
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(19), xanh_dam
+    muc = [(len(m[1]), m[2].strip()) for m in re.finditer(r"^(#{1,2}) (.+)$", re.sub(r"```.*?```", "", than, flags=re.S), re.M)]
+    muc_luc(tl, muc, trang or {})
     tl.add_page_break()
     cap_nhat = OxmlElement("w:updateFields")  # Word hỏi cập nhật mục lục ngay lúc mở
     cap_nhat.set(qn("w:val"), "true")
@@ -441,11 +678,17 @@ def tao_docx(nguon, dich):
     cai_dat.find(qn("w:zoom")).set(qn("w:percent"), "100")
     cai_dat.find(qn("w:compat")).addprevious(cap_nhat)
     ViecDocx(tl, nguon.parent).feed(markdown.markdown(than, extensions=["tables", "fenced_code", "sane_lists"]))
-    chan = s.footer.paragraphs[0]
-    chan.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    xam = RGBColor(0x5B, 0x6A, 0x84)
+    dau, chan = s.header.paragraphs[0], s.footer.paragraphs[0]
+    dau.alignment, chan.alignment = WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER
+    dau.add_run("OGK · Báo cáo đồ án Mạng máy tính").italic = True
     truong(chan, "PAGE", "1")
+    for r in dau.runs + chan.runs:
+        r.font.size, r.font.color.rgb = Pt(10), xam
     tl.core_properties.title, tl.core_properties.author, tl.core_properties.language = "Báo cáo đồ án OGK", "Nhóm OGK", "vi-VN"
     tl.save(dich)
+    if trang is None and (so := trang_cua_muc(dich, muc)):  # dựng lần hai để mục lục có số trang
+        return tao_docx(nguon, dich, so)
     print("  xong", dich)
 
 

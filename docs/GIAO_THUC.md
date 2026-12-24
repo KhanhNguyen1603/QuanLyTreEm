@@ -10,7 +10,7 @@ Mọi lời gọi là JSON qua HTTPS (TLS 1.2 trở lên), dưới địa chỉ 
 | `POST /api/enroll/check` | Có mã ghép | `ma` | Tên và hình của con, tên phụ huynh |
 | `POST /api/enroll` | Có mã ghép | `ma`, `ten_may`, `tai_khoan`, `van_tay`, `dong_y` | `device_id`, `refresh`, `access`, `khoa_luat` |
 | `POST /api/token` | Có refresh token | `device_id`, `refresh` | `access` mới |
-| `POST /api/heartbeat` | Có access token | | Giờ server, phiên bản luật mới nhất, lệnh đang có |
+| `POST /api/heartbeat` | Có access token | `trang_thai`, `da_dung`, `policy_version` | Giờ server, phiên bản luật mới nhất, lệnh đang có |
 | `GET /api/policy` | Có access token | | `goi` (luật dạng chữ), `chu_ky` |
 | `POST /api/events` | Có access token | `khoa` chống trùng, `su_kien`, `nhat_ky`, `yeu_cau`, `ung_dung` | `nhan` hoặc `trung` |
 | `POST /api/uninstall` | Có access token | `mat_khau` của phụ huynh, `viec`: `kiem`, `go` hoặc `giu` | `dung`; sai mật khẩu trả `403`, sai quá 5 lần trả `429` |
@@ -44,7 +44,7 @@ Phụ huynh (web)            Server                      Agent (mở bằng quy�
 - **Giới hạn:** lần `GET /api/ca` đầu tiên chưa có gì để kiểm. Vì vậy lúc ghép, agent in **dấu vân CA** để phụ huynh so với dòng server in ra khi khởi động. Khác nhau thì dừng, vì có thể có người giả làm server.
 
 ## 4. Nhịp tim 60 giây
-Trước mỗi nhịp, agent gửi hết sự kiện đang chờ, để số phút trên web khớp với máy. Server trả:
+Trước mỗi nhịp, agent gửi hết sự kiện đang chờ, để số phút trên web khớp với máy. Nhịp tim gửi `trang_thai` (`mo`, `khoa`, `ngoai_lich`, `het_gio`), `da_dung` (số giây hôm nay ở máy này) và `policy_version` đang áp. Áp xong lệnh khóa hay luật mới thì agent gửi thêm một nhịp để web biết máy đã làm theo. Server trả:
 
 | Trường | Agent làm gì |
 |---|---|

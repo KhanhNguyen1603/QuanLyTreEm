@@ -1,11 +1,13 @@
 # OGK: công cụ đồng hành quản lý việc dùng máy tính của trẻ em
 
-Đồ án môn Mạng máy tính. OGK giúp ba mẹ đặt giờ dùng máy, chặn ứng dụng và trang web không hợp tuổi, còn trẻ luôn biết OGK đang chạy, vì sao bị chặn, và xin thêm giờ được.
+Đồ án môn Mạng máy tính, Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. OGK (OpenGuard Kids) giúp ba mẹ đặt giờ dùng máy, chặn ứng dụng và trang web không hợp tuổi, còn trẻ luôn biết OGK đang chạy, vì sao bị chặn, và xin thêm giờ được.
 
 | Phần | Chạy ở đâu | Làm gì |
 |---|---|---|
 | `server/`, `dashboard/` | Máy của ba mẹ hoặc máy lab | Web cho phụ huynh, trẻ và quản trị; lưu luật và lịch sử |
 | `agent/` | Máy Windows của trẻ | Dịch vụ `OGKAgent` đếm giờ, lọc web, chặn ứng dụng, khóa máy; biểu tượng khay cho trẻ |
+| `tests/` | Máy lập trình | Test đơn vị và kịch bản tích hợp |
+| `docs/`, `demo/` | | Báo cáo, tài liệu; dữ liệu mẫu và video demo |
 
 ## Cần có
 - Windows 10 hoặc 11 (64 bit), có mạng để tải thư viện.
@@ -43,7 +45,7 @@ Lệnh `du-lieu-mau` tạo các tài khoản này và **in ra mật khẩu chung
 | `be.an@example.com`, `be.binh@example.com` | Trẻ |
 | `quan.tri@example.com` | Quản trị, không xem được dữ liệu của trẻ |
 
-Lịch sử có sẵn của An và Bình là số liệu mẫu, nên web hiện dải **DỮ LIỆU GIẢ**.
+Lịch sử có sẵn của An và Bình là số liệu mẫu, nên web hiện dải **Dữ liệu mẫu**.
 
 ## Bước 2: Cài agent trên máy của trẻ
 Làm trên cùng máy với server cũng được.
@@ -57,7 +59,7 @@ Làm trên cùng máy với server cũng được.
    ```
    Server ở máy khác thì chạy server bằng `-m server --lan` và thay `127.0.0.1` bằng địa chỉ nó in ra.
 4. So **dấu vân CA** hiện ra với dòng server đã in. Giống nhau thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
-5. Đăng nhập Windows bằng tài khoản `Be`. Biểu tượng OGK hiện ở khay (Windows 11 có thể giấu sau dấu `^`).
+5. Đăng nhập Windows bằng tài khoản `Be`. Lời chào hiện ở góc màn hình.
 
 ## Bước 3: Thử nhanh
 | Làm | Phải thấy |
@@ -76,7 +78,7 @@ Ngoài khung giờ mặc định (ngày thường 17:00 đến 20:30, cuối tu�
 .venv-win\Scripts\python -m pip install -r requirements-dev.txt
 .venv-win\Scripts\python -m pytest
 ```
-Kết quả ngày 24/12/2026: Linux 415 đạt, 3 bỏ qua; Windows 11 418 đạt.
+Kết quả ngày 25/12/2026: Windows 11: 434 đạt, gồm 330 phần chung và 104 phần cửa sổ chạy trong phiên của tài khoản Be. Linux (phần gọi Windows được giả lập): 431 đạt, 3 bỏ qua.
 
 ## Phạm vi sử dụng
 Chỉ dùng trên máy của gia đình mình, cho con dưới 16 tuổi mà mình là cha mẹ hoặc người giám hộ, và con được biết. Không dùng để theo dõi người lớn, người yêu, vợ chồng hay nhân viên. OGK không có chế độ ẩn: không hiện được biểu tượng thì tự dừng. Chi tiết: [docs/THREATMODEL.md](docs/THREATMODEL.md).

@@ -53,6 +53,13 @@ def _kho():
 def du_lieu_mau(a):
     from server import du_lieu_mau as mau
     tep = cau_hinh.tep_db()
+    if a.lich_su:
+        if not tep.exists():
+            raise LoiCauHinh("Chưa có database. Chạy: python -m server du-lieu-mau")
+        kho, cat = _kho(), tep.with_name(f"ogk-cu-{datetime.now():%Y%m%d-%H%M%S}.db")
+        _chep(tep, cat)
+        print(f"Đã thay lịch sử bằng {mau.lam_moi_lich_su(kho)} sự kiện mẫu. Bản cũ: {cat}")
+        return
     if tep.exists() and a.lam_lai:
         cat = tep.with_name(f"ogk-cu-{datetime.now():%Y%m%d-%H%M%S}.db")
         _gop_wal(tep)
@@ -67,6 +74,15 @@ def du_lieu_mau(a):
     for email, vai in mau.nap(_kho(), mat_khau):
         print(f"  {email:<26} {VAI[vai]}")
     print(f"Mật khẩu chung: {mat_khau}\n(quên thì xem dòng OGK_MAT_KHAU_MAU trong {cau_hinh.TEP_ENV})")
+
+
+def _chep(tep, toi):
+    """Chép database bằng chính SQLite, nên server đang chạy vẫn chép được đủ."""
+    import sqlite3
+    nguon, dich = sqlite3.connect(tep), sqlite3.connect(toi)
+    nguon.backup(dich)
+    nguon.close()
+    dich.close()
 
 
 def _gop_wal(tep):
@@ -99,6 +115,7 @@ def main():
     con = p.add_subparsers()
     m = con.add_parser("du-lieu-mau", help="tạo dữ liệu mẫu và tài khoản demo")
     m.add_argument("--lam-lai", action="store_true", help="cất database cũ rồi tạo mới")
+    m.add_argument("--lich-su", action="store_true", help="chỉ làm mới lịch sử dùng máy mẫu, giữ máy đã ghép; chạy được khi server đang bật")
     m.set_defaults(viec=du_lieu_mau)
     q = con.add_parser("tao-admin", help="tạo tài khoản quản trị")
     q.add_argument("email")

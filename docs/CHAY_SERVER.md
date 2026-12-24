@@ -34,6 +34,7 @@ Lệnh `du-lieu-mau` in ra mật khẩu chung của các tài khoản mẫu, và
 | Lệnh (sau `.venv-win\Scripts\python`) | Để làm gì |
 |---|---|
 | `-m server --lan` | Cho điện thoại, máy khác trong mạng vào. Windows hỏi tường lửa thì chọn mạng riêng (Private) |
+| `-m server du-lieu-mau --lich-su` | Chỉ làm mới lịch sử của hai bé mẫu, giữ máy đã ghép. **Xóa cả lịch sử thật** của hai bé này; tự chép một bản database cũ trước. Chạy sau 19:30 thì trang Hôm nay mới có số liệu |
 | `-m server du-lieu-mau --lam-lai` | Làm lại dữ liệu mẫu. Database cũ được đổi tên, không bị xóa |
 | `-m server tao-admin EMAIL` | Tạo tài khoản quản trị |
 

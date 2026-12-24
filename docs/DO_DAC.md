@@ -22,7 +22,7 @@ Tệp `docs/so-lieu/goi_dns.pcap`, mở bằng Wireshark. Lệnh: `python -m too
 
 - Trang bị chặn (`tiktok.com`): trình duyệt hỏi 127.0.0.1:53, OGK trả ngay "không có tên này". Không có gói nào ra khỏi máy.
 - Trang được phép (`vi.wikipedia.org`): hỏi 127.0.0.1:53, OGK hỏi tiếp 192.168.122.1:53, nhận trả lời rồi chuyển lại.
-- Ảnh chụp Wireshark: CHƯA CÓ.
+- Ảnh chụp tcpdump đọc tệp này: `anh/tcpdump-dns.png`. Lệnh: `tcpdump -nn -r goi_dns.pcap`.
 
 ## SafeSearch và DoH trong Edge thật (F2)
 Edge 159 chạy bằng tài khoản Be, ở chế độ không hiện cửa sổ (headless) vì màn hình đang khóa.
@@ -95,11 +95,11 @@ Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do
 - **Lùi đúng 3 giờ** (22:00 thành 19:00, 24/12, có mạng): số phút đã dùng giữ 102, còn lại giữ 48, cả sau khi khởi động lại dịch vụ. Web ghi `22:00 24/12 -> 19:00 24/12`. Lúc thử, màn hình của Be đang khóa nên đồng hồ đếm không chạy. Ảnh: `anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png`.
 - Chưa thử chỉnh đồng hồ trong lúc mất mạng.
 
-## Kết quả test tự động, 24/12
-- Linux: 415 đạt, 3 bỏ qua. Bảng ở `so-lieu/ket_qua_test_linux.txt`, ảnh `anh/ket-qua-test-linux.png` dựng từ tệp đó.
-- Windows 11: 418 đạt (319 phần chung, 99 phần cửa sổ chạy trong phiên của Be).
+## Kết quả test tự động, 25/12
+- Linux: 431 đạt, 3 bỏ qua. Bảng ở `so-lieu/ket_qua_test_linux.txt`, ảnh `anh/ket-qua-test-linux.png` dựng từ tệp đó.
+- Windows 11: 434 đạt, gồm 330 phần chung và 104 phần cửa sổ chạy trong phiên của tài khoản Be. Bảng ở `so-lieu/ket_qua_test_windows.txt`, ảnh `anh/ket-qua-test-windows.png` dựng từ tệp đó.
 
 ## Còn CHƯA ĐO
 Giới hạn giờ theo nhóm với một trò chơi thật trên Windows: CHƯA THỬ TRÊN WINDOWS.
 
-Sai số đếm giờ so với đồng hồ bấm tay (tối đa 30 giây mỗi giờ), các dòng CHƯA THỬ ở M3, ảnh Wireshark của M1.
+Sai số đếm giờ so với đồng hồ bấm tay (tối đa 30 giây mỗi giờ), các dòng CHƯA THỬ ở M3.

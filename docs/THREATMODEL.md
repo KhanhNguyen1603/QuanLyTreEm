@@ -42,7 +42,7 @@ S giả mạo, T sửa đổi, R chối bỏ, I lộ thông tin, D từ chối d
 ## 3. Chống bị lạm dụng làm phần mềm theo dõi người lớn
 | Kẻ lạm dụng muốn | OGK làm gì |
 |---|---|
-| Chạy lén | Không có chế độ ẩn. Khay luôn hiện, có lời chào lúc khởi động. Ba lần liền không hiện được thì dịch vụ **tự dừng** và trả DNS |
+| Chạy lén | Không có chế độ ẩn. Biểu tượng được ghim trên thanh tác vụ suốt lúc chạy, có lời chào lúc khởi động. Ba lần liền không hiện được thì dịch vụ **tự dừng** và trả DNS |
 | Đọc tin nhắn, xem màn hình, ghi phím | Không có chức năng đó, database cũng không có chỗ chứa |
 | Biết xem trang nào | Chỉ có tên miền cấp hai, không có địa chỉ đầy đủ |
 | Để nạn nhân không biết mình bị xem gì | Người dùng máy xem được cùng số liệu và lịch sử đổi luật, biết tên người đặt luật |

@@ -14,7 +14,7 @@
    robocopy Z:\ C:\OGK /E /XD .git .venv-linux du_lieu __pycache__ /XF .env
    ```
 2. Mở `C:\OGK\tools`, chuột phải **cai_agent.bat**, chọn **Run as administrator**, gõ `Be`.
-3. Đăng nhập tài khoản `Be`. Lời chào hiện ở góc màn hình, biểu tượng đồng hồ tai gấu nằm ở khay. Windows 11 hay giấu biểu tượng mới sau dấu `^`: kéo nó ra ngoài để luôn thấy.
+3. Đăng nhập tài khoản `Be`. Lời chào hiện ở góc màn hình, biểu tượng đồng hồ tai gấu nằm ở khay. OGK tự ghim nó ra thanh tác vụ; không thấy thì bấm dấu `^` rồi kéo ra.
 
 Cài lại hay cập nhật thì chạy đúng tệp đó lần nữa, số phút đã dùng vẫn giữ.
 
@@ -56,6 +56,18 @@ Ghép xong thì luật lấy từ web, các lệnh thử ở trên không dùng 
 ## Chặn ứng dụng và tường lửa
 - Ứng dụng bé đã dùng tự hiện trên web, mục **Ứng dụng và web**. Bấm **Chặn** thì máy tắt nó, đổi tên tệp vẫn bị nhận ra.
 - Khi dịch vụ chạy có 4 luật tường lửa tên `OGK-...`, chỉ áp cho tài khoản của bé. Dừng dịch vụ là luật được gỡ. Xem: `Get-NetFirewallRule -DisplayName "OGK-*"`.
+
+## Khuyến nghị: khóa DNS-over-HTTPS trong trình duyệt
+OGK đã chặn các dịch vụ DNS-over-HTTPS phổ biến. Muốn chắc hơn, phụ huynh tắt hẳn chức năng này bằng chính sách của trình duyệt, trẻ không bật lại được. PowerShell mở bằng **Run as administrator**:
+
+```powershell
+reg add "HKLM\SOFTWARE\Policies\Google\Chrome" /v DnsOverHttpsMode /t REG_SZ /d off /f
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v DnsOverHttpsMode /t REG_SZ /d off /f
+reg add "HKLM\SOFTWARE\Policies\Mozilla\Firefox\DNSOverHTTPS" /v Enabled /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\Mozilla\Firefox\DNSOverHTTPS" /v Locked /t REG_DWORD /d 1 /f
+```
+
+Mở lại trình duyệt, xem ở `chrome://policy`, `edge://policy` hoặc `about:policies`. Chính sách áp cho mọi tài khoản trên máy. Script cài của OGK không tự đặt. CHƯA THỬ trong máy ảo.
 
 ## Khôi phục DNS
 Dừng dịch vụ là DNS tự về như cũ:

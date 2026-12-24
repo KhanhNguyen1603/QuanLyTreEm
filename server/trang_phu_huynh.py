@@ -28,7 +28,7 @@ def gan(app, c):
     def tong_quan(request: Request, nguoi=phu_huynh):
         return ve(request, "tong_quan.html", nguoi, ds=[kho.tinh_hinh(nguoi["id"], x["id"]) for x in kho.con_cua(nguoi["id"])])
 
-    @app.post("/con/{child_id}/lenh/{lenh}")
+    @app.post("/commands/{child_id}/{lenh}")
     def ra_lenh(request: Request, child_id: int, lenh: str, nguoi=phu_huynh):
         if lenh == "cong-gio":
             kho.cong_gio(nguoi["id"], child_id, 15, ip(request))
@@ -67,7 +67,7 @@ def gan(app, c):
         return ve(request, "_mot_yeu_cau.html", nguoi, y=y, vua_xong=True)
 
     # ---------- Báo cáo ----------
-    @app.get("/bao-cao", response_class=HTMLResponse)
+    @app.get("/reports", response_class=HTMLResponse)
     def bao_cao(request: Request, con: int | None = None, ngay: date | None = None, nguoi=phu_huynh):
         ds, x = chon_con(nguoi, con)
         if ngay and not kho.nay.date() - timedelta(days=6) <= ngay <= kho.nay.date():
@@ -75,7 +75,7 @@ def gan(app, c):
         return ve(request, "bao_cao.html", nguoi, ds=ds, x=x, ngay=ngay,
                   b=kho.bao_cao(nguoi["id"], x["id"], ngay) if x else None)
 
-    @app.get("/bao-cao/csv")
+    @app.get("/reports/csv")
     def bao_cao_csv(con: int, nguoi=phu_huynh):
         """Báo cáo 7 ngày, cùng số liệu với trang Báo cáo. Bộ nhớ đệm của trình duyệt không được giữ lại tệp này."""
         chu = tinh.bao_cao_csv(kho.bao_cao(nguoi["id"], con), kho.nay)
@@ -193,7 +193,7 @@ def gan(app, c):
         return c.ve_trang(request, "/con-va-may", f"Đã gỡ {kho.go_may(nguoi['id'], device_id, ip(request))}.")
 
     # ---------- Lịch sử, mục khác ----------
-    @app.get("/lich-su", response_class=HTMLResponse)
+    @app.get("/audit", response_class=HTMLResponse)
     def lich_su(request: Request, con: int | None = None, trang: int = 1, nguoi=phu_huynh):
         return ve(request, "lich_su.html", nguoi, ds=kho.con_cua(nguoi["id"]), con=con, nhat_ky=kho.nhat_ky(nguoi["id"], con, trang))
 

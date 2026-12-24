@@ -2,9 +2,9 @@
 {% from "_ve.html" import chon_con, chua_co_con %}
 {% block ten %}Báo cáo{% endblock %}
 {% block noi_dung %}
-<div class="chao"><h1>Báo cáo</h1>{% if x %}<a class="nut nho trang" href="/bao-cao/csv?con={{ x.id }}" download>Tải 7 ngày về Excel (CSV)</a>{% endif %}</div>
+<div class="chao"><h1>Báo cáo</h1>{% if x %}<a class="nut nho trang" href="/reports/csv?con={{ x.id }}" download>Tải 7 ngày về Excel (CSV)</a>{% endif %}</div>
 {% if not x %}{{ chua_co_con() }}{% else %}
-{{ chon_con(ds, x, '/bao-cao') }}
-{% with duong = '/bao-cao?con=%d&' % x.id, ten = x.name, goi = 'con' %}{% include "_bao_cao.html" %}{% endwith %}
+{{ chon_con(ds, x, '/reports') }}
+{% with duong = '/reports?con=%d&' % x.id, ten = x.name, goi = 'con' %}{% include "_bao_cao.html" %}{% endwith %}
 {% endif %}
 {% endblock %}

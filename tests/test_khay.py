@@ -37,12 +37,13 @@ def test_luc_khoa_lay_cai_toi_truoc():
 def test_vong_gio_dung_mau():
     pytest.importorskip("tkinter")
     ve = pytest.importorskip("agent.khay.ve")
-    cam = lambda p: p[0] > 200 and p[2] < 90
-    xanh = lambda p: p[1] > 180 and p[0] < 120
+    xam = lambda p: min(p[:3]) > 200
+    xanh = lambda p: p[1] > 150 and p[0] < 60
     phai, trai = (190, 100), (9, 100)  # 3 giờ và 9 giờ trên mặt vòng 200 điểm ảnh
     nua = ve.anh_vong(200, .5)
-    assert cam(nua.getpixel(phai)) and xanh(nua.getpixel(trai)) and nua.getpixel((100, 100))[3] == 0
-    assert xanh(ve.anh_vong(200, 0).getpixel(phai)) and cam(ve.anh_vong(200, 1.4).getpixel(trai))
+    assert xam(nua.getpixel(phai)) and xanh(nua.getpixel(trai)) and nua.getpixel((100, 100))[3] == 0  # còn lại mới có màu
+    assert xanh(ve.anh_vong(200, 0).getpixel(phai)) and xam(ve.anh_vong(200, 1.4).getpixel(trai))
+    assert xam(ve.anh_vong(200, .5, nghi=True).getpixel(trai))
 
 
 def test_menu_khay_du_muc_va_chi_gui_viec():
@@ -122,7 +123,7 @@ def den_buoc(w, buoc):
 
 
 TEN_CUA_SO = ["con_gio", "xin_gio", "bao_chan", "ghi_nhan", "khoi_dong", "bi_chan", "dem_nguoc", "ghep_doi",
-              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi", "canh_bao_nhom"]
+              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi", "canh_bao_nhom", "nhac_chan"]
 
 
 def test_do_bo_cuc_du_moi_cua_so(ung_dung):

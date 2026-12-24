@@ -1,12 +1,10 @@
 {% extends "nen.html" %}
-{% from "_ve.html" import mau_vong %}
 {% block ten %}Tổng quan{% endblock %}
 {% block noi_dung %}
 <div class="chao">
   <h1>Chào {{ nguoi.name }}!</h1>
-  <p>{{ hom_nay }}</p>
+  <p>{{ THU[hom_nay.weekday()][0] | upper }}{{ THU[hom_nay.weekday()][1:] }}, {{ hom_nay.strftime('%d/%m/%Y') }}</p>
 </div>
-{{ mau_vong() }}
 {% if ds %}
 <div class="luoi" id="cac-con" hx-get="/tong-quan" hx-select="#cac-con" hx-select-oob="#so-cho" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">{% for t in ds %}{% include "_mot_con.html" %}{% endfor %}</div>
 {% else %}

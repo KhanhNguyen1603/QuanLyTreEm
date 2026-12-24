@@ -25,7 +25,7 @@ LAN = "me.lan@example.com"
 
 
 def thu(app, mat_khau, email=LAN):
-    return Khach(app).post("/dang-nhap", data={"email": email, "mat_khau": mat_khau})
+    return Khach(app).post("/auth/login", data={"email": email, "mat_khau": mat_khau})
 
 
 # ---------- mật khẩu ----------
@@ -91,7 +91,7 @@ def test_ma_khoi_phuc_mo_duoc_tai_khoan_dang_khoa(app, kho):
     for _ in range(5):
         thu(app, "sai")
     moi = "mat khau moi cua me"
-    r = Khach(app).post("/quen-mat-khau", data={"email": LAN, "ma": ma, "mat_khau": moi, "nhap_lai": moi})
+    r = Khach(app).post("/auth/forgot", data={"email": LAN, "ma": ma, "mat_khau": moi, "nhap_lai": moi})
     assert "Mã khôi phục của bạn" in r.text
     assert kho.dang_nhap(LAN, moi)[0] == DUNG and kho.dang_nhap(LAN, MAT_KHAU)[0] == SAI
 
@@ -99,7 +99,7 @@ def test_ma_khoi_phuc_mo_duoc_tai_khoan_dang_khoa(app, kho):
 # ---------- phiên ----------
 def test_cookie_va_phien_12_gio(app, kho, dong_ho):
     c = Khach(app)
-    r = c.post("/dang-nhap", data={"email": LAN, "mat_khau": MAT_KHAU}, follow_redirects=False)
+    r = c.post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU}, follow_redirects=False)
     ck = next(x for x in r.headers.get_list("set-cookie") if x.startswith("ogk_phien="))
     assert all(x in ck for x in ("HttpOnly", "Secure", "SameSite=lax", "Max-Age=43200"))
     assert c.cookies["ogk_phien"] not in str(cac_dong(kho, "sessions"))  # database chỉ có dấu vân
@@ -107,12 +107,12 @@ def test_cookie_va_phien_12_gio(app, kho, dong_ho):
     assert c.get("/tong-quan", follow_redirects=False).status_code == 200
     dong_ho.them(minutes=2)
     assert c.get("/tong-quan", follow_redirects=False).status_code == 303
-    assert c.post("/con/1/lenh/khoa", headers=HTMX).headers["hx-redirect"] == "/dang-nhap"
+    assert c.post("/commands/1/khoa", headers=HTMX).headers["hx-redirect"] == "/auth/login"
 
 
 def test_moi_lan_dang_nhap_doi_ma_phien_va_huy_ma_cu(app, me):
     cu = me.cookies["ogk_phien"]
-    me.post("/dang-nhap", data={"email": LAN, "mat_khau": MAT_KHAU})
+    me.post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU})
     assert me.cookies["ogk_phien"] != cu
     assert Khach(app, cookies={"ogk_phien": cu}).get("/tong-quan", follow_redirects=False).status_code == 303
 
@@ -138,11 +138,11 @@ def test_form_that_co_o_an_va_gui_duoc(app):
     """Đi đúng như trình duyệt: mở trang, lấy ô ẩn trong form, gửi lại."""
     o = lambda r: re.search(r'name="csrf" value="([0-9a-f]{64})"', r.text).group(1)
     c = Khach(app)
-    r = c.post("/dang-nhap", data={"email": LAN, "mat_khau": MAT_KHAU, "csrf": o(c.get("/dang-nhap"))}, csrf=False)
+    r = c.post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU, "csrf": o(c.get("/auth/login"))}, csrf=False)
     assert "Chào Mẹ Lan!" in r.text
-    r = c.post("/con/1/lenh/khoa", data={"csrf": o(c.get("/tong-quan"))}, csrf=False, headers=HTMX)
+    r = c.post("/commands/1/khoa", data={"csrf": o(c.get("/tong-quan"))}, csrf=False, headers=HTMX)
     assert "Đang khóa" in r.text
-    assert c.post("/con/1/lenh/mo-khoa", data={"csrf": o(r)}, csrf=False, headers=HTMX).status_code == 200  # mảnh trang mới cũng có
+    assert c.post("/commands/1/mo-khoa", data={"csrf": o(r)}, csrf=False, headers=HTMX).status_code == 200  # mảnh trang mới cũng có
 
 
 def test_moi_form_ghi_deu_co_o_an():
@@ -155,8 +155,8 @@ def test_thieu_hoac_sai_ma_trang_thi_khong_lam_gi(app, kho, me, an):
     truoc = chup(kho)
     ma_cua_be = re.search(r'name="csrf" value="(\w+)"', an.get("/be").text).group(1)
     for data in ({}, {"csrf": ""}, {"csrf": "sai"}, {"csrf": "mã có dấu"}, {"csrf": ma_cua_be}):
-        assert me.post("/con/1/lenh/khoa", data=data, csrf=False).status_code == 403
-    assert Khach(app).post("/dang-nhap", data={"email": LAN, "mat_khau": MAT_KHAU}, csrf=False).status_code == 403
+        assert me.post("/commands/1/khoa", data=data, csrf=False).status_code == 403
+    assert Khach(app).post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU}, csrf=False).status_code == 403
     assert chup(kho) == truoc and me.get("/tong-quan").status_code == 200
 
 
@@ -210,9 +210,9 @@ def test_kho_tu_kiem_quyen_khong_trong_vao_trang_web(kho, ham, them):
 def test_doi_id_tren_thanh_dia_chi(app, me):
     ba = vao(app, "ba.minh@example.com")
     for con in ("1", "2", "999", "9" * 30, "-1", "abc", "1 OR 1=1"):
-        r = ba.get("/bao-cao", params={"con": con})
+        r = ba.get("/reports", params={"con": con})
         assert r.status_code == 404 and "Không tìm thấy" in r.text and "An" not in re.findall(r">\s*(An|Bình)\s*<", r.text)
-    assert me.get("/bao-cao?con=1").status_code == 200
+    assert me.get("/reports?con=1").status_code == 200
 
 
 # ---------- giới hạn tần suất ----------
@@ -268,7 +268,7 @@ def test_tls_xac_thuc_duoc_bang_ca_va_toi_thieu_1_2(may_chu):
     cong, ca = may_chu
     ctx = ssl.create_default_context(cafile=ca)
     for ten in ("127.0.0.1", "localhost"):
-        with urllib.request.urlopen(f"https://{ten}:{cong}/dang-nhap", context=ctx, timeout=5) as r:
+        with urllib.request.urlopen(f"https://{ten}:{cong}/auth/login", context=ctx, timeout=5) as r:
             assert r.status == 200 and "Đăng nhập" in r.read().decode()
     with pytest.raises(urllib.error.URLError):  # không có CA thì phải báo không tin được
         urllib.request.urlopen(f"https://127.0.0.1:{cong}/", context=ssl.create_default_context(), timeout=5)
@@ -301,7 +301,7 @@ def test_tat_server_khong_treo_du_trinh_duyet_con_mo(tmp_path):
                 time.sleep(.1)
         ctx = ssl.create_default_context(cafile=tmp_path / "ogk-ca.crt")
         with ctx.wrap_socket(giu, server_hostname="127.0.0.1") as t:  # giữ kết nối mở như trình duyệt
-            t.sendall(b"GET /dang-nhap HTTP/1.1\r\nHost: x\r\n\r\n")
+            t.sendall(b"GET /auth/login HTTP/1.1\r\nHost: x\r\n\r\n")
             assert t.recv(15) == b"HTTP/1.1 200 OK"
             p.terminate()
             p.wait(8)

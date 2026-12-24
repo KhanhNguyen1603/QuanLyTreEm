@@ -24,6 +24,11 @@ DOH = {"dns.google", "dns.google.com", "cloudflare-dns.com", "one.one.one.one", 
        "freedns.controld.com", "doh.dns.sb"}
 
 
+def la_doh(ghi):
+    """`ghi` là tên trong sự kiện. Trình duyệt tự gọi mấy trang này để tránh bộ lọc, không phải bé mở."""
+    return ghi in DOH_GHI
+
+
 def sach(ten):
     return ten.strip().lower().rstrip(".")
 
@@ -38,6 +43,9 @@ def cac_cha(ten):
     """a.b.vn -> a.b.vn, b.vn, vn. Tên cụ thể nhất đứng trước."""
     phan = sach(ten).split(".")
     return [".".join(phan[i:]) for i in range(len(phan))]
+
+
+DOH_GHI = {cap_hai(t) for t in DOH | CANARY} - {"google.com"}
 
 
 @lru_cache

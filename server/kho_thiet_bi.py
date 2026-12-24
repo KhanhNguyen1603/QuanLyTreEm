@@ -99,12 +99,14 @@ class KhoThietBi:
             return {**self._may(c, int(m[1])), "het_han": int(m[2])}
 
     # ---------- nhịp tim và luật ----------
-    def nhip(self, may):
-        """Trạng thái hiện tại mà máy cần theo. Gửi trạng thái chứ không gửi lệnh, nên mất một nhịp cũng không sao."""
+    def nhip(self, may, bao=None):
+        """Ghi lại điều máy vừa báo (`bao`), rồi trả trạng thái hiện tại mà máy cần theo. Gửi trạng thái chứ không gửi lệnh, nên mất một nhịp cũng không sao."""
         with self.ghi() as c:
             nay = self.nay
             ngay, child_id = nay.date(), may["child_id"]
-            c.execute(update(b.devices).where(b.devices.c.id == may["id"]).values(last_seen=nay.isoformat(timespec="seconds")))
+            c.execute(update(b.devices).where(b.devices.c.id == may["id"]).values(
+                last_seen=nay.isoformat(timespec="seconds"),
+                **({"state": bao["trang_thai"], "used_sec": bao["da_dung"], "policy_version": bao["policy_version"]} if bao else {})))
             tong, _ = self._giay_hom_nay(c, child_id, nay)
             luat = self.luat(child_id)
             nhom, nhom_may = self._giay_nhom(c, luat, nay), self._giay_nhom(c, luat, nay, may["id"])

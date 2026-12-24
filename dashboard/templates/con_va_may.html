@@ -51,7 +51,7 @@
     <h2>Tài khoản của bạn</h2>
     <p class="mo ten-mien">{{ nguoi.name }}, {{ nguoi.email }}</p>
     <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Tạo mã khôi phục mới</span></summary>
-      <form method="post" action="/ma-khoi-phuc"><input type="hidden" name="csrf" value="{{ csrf }}"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
+      <form method="post" action="/auth/recovery-code"><input type="hidden" name="csrf" value="{{ csrf }}"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
         {{ mk('mk-ma') }}<button class="nut vang nho">Tạo mã mới</button></form></details>
   </section>
 </div>
