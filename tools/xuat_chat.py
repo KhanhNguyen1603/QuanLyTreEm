@@ -31,6 +31,7 @@ BI_MAT = [
 GAN = re.compile(
     r"""(?i)((?:password|passwd|mat_khau|secret|token|api_key)\w*\\?["']?\s*[:=]\s*\\?["'])([^"'\\\n]{6,})""")
 NHAC = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
+THE_DAN = re.compile(r"[ \t]*</?pasted_content[^>]*>[ \t]*\n?")  # thẻ Claude Code tự thêm quanh chữ được dán
 HE_THONG = re.compile(r"<(local-command|command-|task-notification|bash-)")
 
 
@@ -109,9 +110,9 @@ def xuat(f):
     def noi(ai, s):
         xa()
         dem[ai] += 1
-        dong = "\n**%s:** %s\n" % (ai, che(s))
-        gon.append(dong)
-        full.append(dong)
+        s = che(s)
+        full.append("\n**%s:** %s\n" % (ai, s))
+        gon.append("\n**%s:** %s\n" % (ai, re.sub(r"\n{3,}", "\n\n", THE_DAN.sub("", s)).strip()))
 
     for o in doc(f):
         u = o.get("uuid")

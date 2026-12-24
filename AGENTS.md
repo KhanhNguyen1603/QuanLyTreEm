@@ -55,7 +55,7 @@ Một phần là một cụm mục đã chia ở đầu phiên, không phải t�
    - Nên chụp màn hình nào cho báo cáo hoặc video.
    Phần không nhìn được (hàm tính toán, mã hóa...) thì nói rõ, và đưa một lệnh nhỏ in kết quả ra xem.
 4. **DỪNG chờ sinh viên báo.** Chưa được báo thì ghi "chờ sinh viên kiểm", không ghi là xong. Sinh viên muốn làm phần sau trước khi kiểm thì cứ làm, giữ `[~]` và nhắc lại ở cuối phiên. Báo lỗi thì hỏi đúng thứ cần biết rồi sửa, sau đó mời kiểm lại.
-5. Sinh viên xác nhận ổn thì hỏi **2 câu vấn đáp**, góp ý câu trả lời.
+5. Sinh viên xác nhận ổn thì đi tiếp, không hỏi câu kiểm tra kiến thức. Nhắc nên quay cảnh nào cho video nếu phần đó lên hình.
 6. Đổi `[~]` thành `[x]`, cập nhật `AI_USAGE.md`, commit, đề xuất phần tiếp theo.
 
 ## Giới hạn không được vượt

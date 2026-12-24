@@ -59,13 +59,6 @@ Kẹt ở bước ___: README viết ___ nhưng mình thấy ___.
 Bước ___ mình phải tự đoán. Bạn sửa README, rồi mình thử lại từ đầu.
 ```
 
-## Trả lời vấn đáp
-```text
-Câu 1, mình nghĩ là: ___
-Câu 2, mình nghĩ là: ___, nhưng chưa chắc chỗ ___.
-Bạn chấm như thầy khó tính: thiếu ý nào, và thầy có thể hỏi vặn tiếp câu gì?
-```
-
 ## Kết thúc
 ```text
 Mình dừng phần này ở đây. Bạn tóm lại giúp mình:

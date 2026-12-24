@@ -100,22 +100,6 @@ Mình thử như một gia đình thật:
 Còn màn hình nào đang hiện chữ DỮ LIỆU GIẢ không?
 ```
 
-## Kể lại để AI chấm
-```text
-Mình thử kể lại, bạn chấm nhé.
-Khi bé mở trang bị chặn: đầu tiên ___, rồi ___, cuối cùng bé thấy ___.
-Khi mẹ bấm "Khóa ngay": ___.
-Mất mạng thì ___.
-Chỗ nào sai hoặc thiếu cứ nói thẳng, rồi hỏi mình thêm 2 câu như thầy hỏi vấn đáp.
-```
-
-## Trả lời vấn đáp
-```text
-Câu 1, mình nghĩ là: ___
-Câu 2, mình nghĩ là: ___, nhưng chưa chắc chỗ ___.
-Bạn chấm như thầy khó tính: thiếu ý nào, và thầy có thể hỏi vặn tiếp câu gì?
-```
-
 ## Kết thúc
 ```text
 Mình dừng phần này ở đây. Bạn tóm lại giúp mình:

@@ -56,13 +56,6 @@ Mình làm xong:
 Mục nào chưa đủ bằng chứng để đưa vào báo cáo?
 ```
 
-## Trả lời vấn đáp
-```text
-Câu 1, mình nghĩ là: ___
-Câu 2, mình nghĩ là: ___, nhưng chưa chắc chỗ ___.
-Bạn chấm như thầy khó tính: thiếu ý nào, và thầy có thể hỏi vặn tiếp câu gì?
-```
-
 ## Kết thúc
 ```text
 Mình dừng phần này ở đây. Bạn tóm lại giúp mình:

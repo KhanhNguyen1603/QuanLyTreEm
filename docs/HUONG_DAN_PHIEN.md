@@ -8,7 +8,7 @@
 3. Nói hôm nay muốn làm gì, không cần nói số phiên. AI sẽ chia việc thành 2-4 phần, xem có hợp lý không.
 4. Hỏi, chốt, để AI làm, rồi **tự kiểm theo hướng dẫn của AI**.
 5. Báo lại đúng những gì mình thấy, kể cả khi lạ hoặc không chắc.
-6. Trả lời 2 câu vấn đáp, sai cũng được.
+6. Phần nào lên video thì quay thử luôn khi nó đang chạy tốt.
 7. Mở một terminal khác, xuất chat: `python tools/xuat_chat.py 01-giao-dien`. Đọc lướt xem có lộ gì riêng tư không.
 8. Commit cả code lẫn chat, đẩy ra ngoài máy ảo.
 9. Gõ `/clear` trước khi sang phiên mới.
@@ -48,7 +48,7 @@ Nói đủ ba ý: mình đã bấm gì, mình thấy gì, mình tưởng sẽ th
 | 7. Tài liệu | Tự kể lại toàn bộ, không nhìn máy | Mỗi trường dữ liệu có thật sự cần không |
 
 ## Trước khi chốt một quyết định, tự hỏi
-Vấn đề là gì? Có những cách nào? Mình chọn gì, vì sao? Nhược điểm là gì? Trả lời được bốn câu này là đủ để vấn đáp phần đó.
+Vấn đề là gì? Có những cách nào? Mình chọn gì, vì sao? Nhược điểm là gì? Trả lời được bốn câu này là đủ để thuyết minh trong video và báo cáo.
 
 ## Khi mất mạng trong máy ảo
 Chuột phải `tools/khoi_phuc_dns.bat`, chọn Run as administrator. Có mạng lại rồi báo AI chuyện vừa xảy ra.
