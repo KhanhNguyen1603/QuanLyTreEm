@@ -67,3 +67,22 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Bị loại:** PySide6. Đẹp hơn (SVG, bóng đổ, nền trong suốt), khay và cửa sổ chung một bộ, nhưng nặng và nhiều thứ phải học hơn.
 - **Rủi ro chấp nhận:** khay và cửa sổ là hai vòng lặp riêng, nối sai thì treo; pystray bản mới nhất từ năm 2023, phải thử sớm trên Windows. Xem cửa sổ đầu tiên không đủ đẹp thì đổi lại PySide6.
 - **Ai chốt:** sinh viên.
+
+## Phiên 3, ngày 24/12/2026
+
+### Q9. Chỉnh đồng hồ, tắt khay, gỡ cài đặt ghi ở đâu
+- **Chọn:** ghi vào nhật ký kiểm toán, không thêm vào 9 loại sự kiện của đề.
+- **Lý do:** đề khóa cứng 9 loại sự kiện. Nhật ký kiểm toán thì bé cũng xem được (NT5).
+- **Bị loại:** thêm loại sự kiện thứ 10.
+- **Ai chốt:** sinh viên chốt theo gợi ý trong kế hoạch.
+
+### Q15. "Xóa toàn bộ dữ liệu của con tôi" xóa tới đâu
+- **Chọn:** xóa lịch sử dùng máy, yêu cầu và ghép đôi. **Giữ tài khoản của bé.** Giữ một dòng nhật ký ghi rằng đã xóa. Giữ số phút đã dùng hôm nay tới hết ngày.
+- **Lý do của sinh viên:** giữ số phút để bé không được thêm giờ nhờ việc xóa.
+- **Bị loại:** xóa luôn tài khoản của bé.
+- **Ai chốt:** sinh viên; phần giữ tài khoản của bé là yêu cầu riêng của sinh viên.
+
+### G9. Server phải chạy được trên Windows trước hết
+- **Chọn:** Windows là nơi chạy chính của server, Linux chỉ là máy phát triển.
+- **Lý do của sinh viên:** máy của thầy dùng để chạy server là Windows.
+- **Ai chốt:** sinh viên.

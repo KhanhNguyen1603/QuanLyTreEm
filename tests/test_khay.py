@@ -121,8 +121,17 @@ def den_buoc(w, buoc):
         w.xong()
 
 
+TEN_CUA_SO = ["con_gio", "xin_gio", "bao_chan", "ghi_nhan", "khoi_dong", "bi_chan", "dem_nguoc", "ghep_doi",
+              "canh_bao_10", "canh_bao_5", "canh_bao_1"]
+
+
+def test_do_bo_cuc_du_moi_cua_so(ung_dung):
+    assert set(TEN_CUA_SO) == set(ung_dung.CUA_SO)
+
+
+@pytest.mark.parametrize("ten", [*TEN_CUA_SO, "sau khi bấm"])  # mỗi cửa sổ một test, để chạy song song được
 @pytest.mark.parametrize("phong", [1, 1.25, 1.5])
-def test_chu_khong_de_khong_tran(ung_dung, monkeypatch, phong):
+def test_chu_khong_de_khong_tran(ung_dung, monkeypatch, phong, ten):
     from agent.khay.cua_so import CuaSo
     monkeypatch.setattr(CuaSo, "_phong_man_hinh", lambda self: phong)
     loi = {}
@@ -133,9 +142,11 @@ def test_chu_khong_de_khong_tran(ung_dung, monkeypatch, phong):
         assert int(w.canh.cget("height")) <= w.winfo_screenheight() - 99, nhan
         w.destroy()
 
-    for ten in ung_dung.CUA_SO:
+    if ten in TEN_CUA_SO:
         for con, kieu in ([(1, k) for k in KIEU] + [(2, "binh_thuong")] if ten == "con_gio" else [(1, "binh_thuong"), (2, "sap_het")]):
             do((ten, con, kieu), mo(ung_dung, ten, con, kieu))
+        assert not loi
+        return
     w = mo(ung_dung, "xin_gio", 2)
     w.chon_ly_do(nd.KHAC)
     w.gui()  # chưa viết gì: báo lỗi hoặc gửi, đều phải gọn

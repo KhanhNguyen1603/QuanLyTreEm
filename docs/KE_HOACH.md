@@ -25,6 +25,17 @@ Ký hiệu: `[ ]` chưa làm, `[~]` AI làm xong, chờ sinh viên kiểm, `[x]`
 - Phụ huynh chỉ dùng web, bằng email và mật khẩu. Ngoại lệ trên máy trẻ: gỡ cài đặt cần mật khẩu phụ huynh (F4); ghép đôi chỉ cần mã 8 ký tự, không nhập mật khẩu web.
 - Phiên của trẻ không bao giờ có quyền phụ huynh.
 
+## Thứ tự làm, đổi ngày 24/12/2026
+Sinh viên chưa mở được máy ảo Windows trong ngày, nên làm trước phần không cần Windows. Số phiên giữ nguyên, chỉ đổi thứ tự:
+
+1. Phiên 1: giao diện (xong, còn vài mục chờ kiểm).
+2. **Phiên 3: server thật**, làm trên Linux.
+3. **Phần tính toán của phiên 4**, chưa gọi Windows.
+4. **Phiên 2: agent trên Windows**, bắt đầu tối 24/12 khi có máy ảo.
+5. Phần còn lại của phiên 4, rồi phiên 5, 6, 7.
+
+Máy của thầy chạy server bằng **Windows**, nên server phải chạy được trên Windows trước hết: chỉ dùng thư viện có bản cài sẵn cho Windows, không cần bash hay openssl, đọc ghi file ghi rõ UTF-8. Phần nào mới chạy trên Linux thì ghi "CHƯA THỬ TRÊN WINDOWS".
+
 ## Các quyết định cần sinh viên chốt
 
 | # | Quyết định | Chốt ở phiên |
