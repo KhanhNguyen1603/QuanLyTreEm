@@ -50,4 +50,12 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Cách làm:** hổ, gấu, mây, biểu tượng tự vẽ bằng `tools/ve_nhan_vat.py`, không cắt từ ảnh mẫu. Font Baloo 2 và Nunito (giấy phép OFL) để trong dự án.
 - **Màu có nghĩa cố định:** cam là đã dùng, xanh lá là còn lại hoặc đồng ý, vàng là cộng giờ, đỏ san hô là khóa.
 - **Không lấy từ ảnh mẫu, vì trái đề:** ô gửi ảnh chụp màn hình và ô dán đường dẫn đầy đủ (NT2). Không lấy nút "Cài đặt phụ huynh", vì phụ huynh chỉ dùng web.
-- **Ai chốt:** sinh viên chọn phong cách. Kết quả CHỜ SINH VIÊN XEM.
+- **Ai chốt:** sinh viên chọn phong cách. Sinh viên đã xem bản mới và đồng ý.
+
+### Q16. Phụ huynh quên mật khẩu
+- **Chọn:** phương án B, mã khôi phục. Mã hiện đúng một lần lúc đăng ký, phụ huynh chép lại; quên mật khẩu thì nhập mã để đặt mật khẩu mới và nhận mã khác.
+- **Lý do của sinh viên:** không muốn admin xem được dữ liệu của bé.
+- **Bị loại:** (A) admin đặt lại, vì admin có thể tự dùng để vào tài khoản phụ huynh; (C) gửi link qua email, vì thường phải qua dịch vụ bên thứ ba.
+- **Kéo theo:** server chỉ lưu bản băm của mã; dùng mã xong thì mọi phiên cũ bị đăng xuất và nhật ký ghi lại; màn hình nhắc cất mã chỗ con không thấy.
+- **Rủi ro còn lại:** mất cả mật khẩu lẫn mã thì phải tạo tài khoản mới và ghép lại máy; bé nhặt được mã thì chiếm được tài khoản.
+- **Ai chốt:** sinh viên.
