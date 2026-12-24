@@ -59,7 +59,7 @@ class NguonGia:
                 khung.append((dau * 30, i * 30))
                 dau = None
         return {"ten": con["name"], "hinh": con["avatar"], "ten_ph": kho.tai_khoan(con["parent_id"])["name"],
-                "da_dung": s["da_dung"], "tong": s["tong"], "con_lai": s["con_lai"], "cong_them": s["cong_them"],
+                "da_dung": s["da_dung"], "tong": s["tong"], "con_lai": s["con_lai"], "cong_them": s["cong_them"], "nhom": s["nhom"],
                 "trang_thai": s["trang_thai"], "bay_gio": kho.nay, "moc_lich": tinh.moc_doi_lich(luat, kho.nay),
                 "khung": khung, "co_mang": self.kieu != "mat_mang"}
 

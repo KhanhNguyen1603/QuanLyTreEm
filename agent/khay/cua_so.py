@@ -153,6 +153,11 @@ class ConGio(CuaSo):
                 y = k.y
                 k.dong(hinh, ten, 17, 28, 14)
                 c.chu(k.x + k.rong, y + 14, nd.chu_phut(phut), 18, True, ho=ve.TIEU_DE, neo="e")
+            for n in t.get("nhom", []):  # nhóm có giới hạn giờ riêng
+                y = k.y
+                k.dong(f"nhom-{n['ma']}", n["ten"], 17, 28, 14)
+                c.chu(k.x + k.rong, y + 14, f"còn {nd.chu_phut(n['con'])}" if n["con"] else "hết giờ", 18, True,
+                      ve.CHU if n["con"] else ve.DO_CHU, ve.TIEU_DE, "e")
             self._ve_khung_gio(c, k, t)
         chinh, phu = nd.loi_noi(t)
         if t["trang_thai"] == "mo" and not t.get("da_ghep", True):

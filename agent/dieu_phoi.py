@@ -312,7 +312,7 @@ class DieuPhoi:
         """Đúng hình dạng mà các cửa sổ cần, xem agent/khay/noi_dung.py."""
         nay, ch = self.nay(), self.cau_hinh
         t = tom_tat(self.luat, nay, self._da_dung(nay.date()), self._cong(nay.date()), self._khoa(nay))
-        return {**t, "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
+        return {**t, "nhom": [], "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
                 "bay_gio": nay.isoformat(), "moc_lich": t["moc_lich"] and t["moc_lich"].isoformat(), "co_mang": self.co_mang}
 
     # ---------- yêu cầu của bé ----------

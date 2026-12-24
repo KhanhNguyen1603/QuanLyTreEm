@@ -57,6 +57,7 @@ def _luat(id_, child_id, version, thuong, cuoi_tuan):
         + [app(t, "tro_choi" if t == "Roblox" else "mang_xa_hoi", "block") for t in APP_CHAN],
         "domains": [{"domain": t, "action": "block"} for t in TEN_MIEN_CHAN],
         "categories": dict(mac_dinh.NHOM),
+        "limits": {"tro_choi": 45},  # chưa có trong database thật
     }
 
 

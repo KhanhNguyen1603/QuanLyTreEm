@@ -88,6 +88,12 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Lý do của sinh viên:** máy của thầy dùng để chạy server là Windows.
 - **Ai chốt:** sinh viên.
 
+### Q29. Hết giờ riêng của một nhóm (ví dụ trò chơi 45 phút) thì trang web cùng nhóm thế nào
+- **Chọn:** đóng ứng dụng của nhóm và chặn luôn các trang web của nhóm tới hết ngày. Bé được báo trước và có 30 giây lưu bài.
+- **Bị loại:** chỉ đóng ứng dụng, vì bé chuyển sang chơi trên web là chơi tiếp được.
+- **Rủi ro:** OGK chỉ đếm được giờ dùng ứng dụng. Bé chỉ chơi trên web thì số phút của nhóm không bị trừ, chỉ bị giới hạn bởi tổng giờ trong ngày.
+- **Ai chốt:** sinh viên chọn đề xuất của AI.
+
 ### Q17. Tên miền thật trong danh sách luôn mở (NT6)
 - **Chọn:** `tongdai111.vn`, `bocongan.gov.vn` (113), `canhsatpccc.gov.vn` (114), `115.org.vn` và `ttcapcuu115.medinet.gov.vn` (115 TP.HCM), `moet.gov.vn`, `hanoi.edu.vn`, `hcm.edu.vn`, `vnedu.vn`. Tính cả tên miền con.
 - **Lý do:** tên nào cũng chỉ ra được là của cơ quan nào. Ngày 24/12/2026 AI mở thử từng trang chủ, đúng tên cơ quan. Riêng `tongdai111.vn` máy của AI không vào được, chỉ thấy báo cáo năm 2025 của tổng đài ở tên miền này: CHỜ SINH VIÊN MỞ THỬ.

@@ -23,6 +23,14 @@
   <div class="chong">
     {% for y in yeu_cau %}<section class="the khung"><h2>Yêu cầu mới nhất</h2>{% include "_yeu_cau_be.html" %}
       <p class="giua"><a href="/be/yeu-cau">Xem tất cả yêu cầu</a></p></section>{% endfor %}
+    {% if t.nhom %}<section class="the khung">
+      <h2>Giờ riêng của từng nhóm</h2>
+      <ul class="be-app be-nhom">
+        {% for n in t.nhom %}<li>{{ hinh_nhom(n.ma) }}<div><p><b>{{ n.ten }}</b><span>{{ 'còn ' ~ (n.con | phut) if n.con else 'hết giờ hôm nay' }}</span></p>
+          <progress max="{{ n.gioi_han }}" value="{{ [n.da_dung, n.gioi_han] | min }}" aria-hidden="true"></progress>
+          <small>Đã dùng {{ n.da_dung | phut }} trong {{ n.gioi_han | phut }}</small></div></li>{% endfor %}
+      </ul>
+    </section>{% endif %}
     <section class="the khung">
       <h2>Hôm nay em đã dùng gì</h2>
       {% if b.ung_dung %}

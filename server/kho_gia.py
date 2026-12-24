@@ -46,6 +46,7 @@ class KhoGia:
         khoa = any(m["locked_by_parent"] for m in may)
         trang_thai = ("khoa" if khoa else "ngoai_lich" if not trong_lich else "het_gio" if dung >= tong else "mo")
         return {"con": con, "may": may, "da_dung": dung, "tong": tong, "cong_them": cong,
+                "nhom": tinh.gio_nhom(luat, tinh.giay_nhom(ev, luat, child_id, hom_nay)),
                 "con_lai": max(0, tong - dung), "trang_thai": trang_thai, "moc_lich": tinh.moc_doi_lich(luat, self.nay),
                 "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 

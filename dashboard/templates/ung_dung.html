@@ -9,10 +9,10 @@
 <div class="chong">
   <section class="the khung">
     <h2>Theo nhóm</h2>
-    <p class="mo">Mặc định dành cho trẻ 6 đến 11 tuổi. Bấm là lưu ngay.</p>
+    <p class="mo">Mặc định dành cho trẻ 6 đến 11 tuổi. Bấm là lưu ngay.{% if luat.limits is defined %} Chọn số phút mỗi ngày cho từng nhóm, hết giờ thì nhóm đó bị chặn tới hết ngày.{% endif %}</p>
     <ul class="muc-ds">
       {% for ma, ten in TEN_NHOM.items() %}{% set gt = luat.categories[ma] %}
-      <li><span>{{ ten }}</span>{% if gt is none %}<span class="nhan xanh">Cho qua, có ghi lại</span>{% else %}{% with loai='nhom', muc=ma, cho=(gt == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}{% endif %}</li>
+      <li><span>{{ ten }}{% if gt == 'allow' and luat.limits is defined %}{% include "_gio_nhom.html" %}{% endif %}</span>{% if gt is none %}<span class="nhan xanh">Cho qua, có ghi lại</span>{% else %}{% with loai='nhom', muc=ma, cho=(gt == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}{% endif %}</li>
       {% endfor %}
     </ul>
   </section>

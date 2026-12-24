@@ -37,7 +37,7 @@ def nap(kho, mat_khau):
         c.execute(insert(b.children), [{**x, "account_id": tk_cua[x["id"]]} for x in d["children"]])
         c.execute(insert(b.devices), [{**m, "secret_hash": mat_ma.dau_van(secrets.token_hex(32), "thiet-bi")} for m in d["devices"]])
         for luat in d["policies"]:
-            c.execute(insert(b.policies).values({k: v for k, v in luat.items() if k not in ("apps", "domains")}))
+            c.execute(insert(b.policies).values({k: v for k, v in luat.items() if k not in ("apps", "domains", "limits")}))
             for khoa, bang in (("apps", b.policy_apps), ("domains", b.policy_domains)):
                 c.execute(insert(bang), [{**x, "policy_id": luat["id"]} for x in luat[khoa]])
         for ten in ("events", "requests", "audit", "admin_log"):

@@ -155,6 +155,32 @@ TEN_MUC = {
 }
 
 
+GIOI_HAN_NHOM = (15, 30, 45, 60, 90, 120)  # phút một ngày, phụ huynh chọn một trong các mức này
+
+
+def gio_nhom(luat, giay):
+    """Giờ riêng của từng nhóm hôm nay: [{ma, ten, da_dung, gioi_han, con}], tính bằng phút. `giay` là {nhóm: số giây đã dùng}.
+
+    `luat["limits"]` là {nhóm: số phút}. Nhóm không có trong đó thì không giới hạn; nhóm đang bị chặn thì không cần đếm.
+    """
+    ds = []
+    for ma, ten in TEN_NHOM.items():
+        han = luat.get("limits", {}).get(ma)
+        if han is not None and luat["categories"].get(ma) == "allow":
+            dung = int(giay.get(ma, 0) // 60)
+            ds.append({"ma": ma, "ten": ten, "da_dung": dung, "gioi_han": han, "con": max(0, han - dung)})
+    return ds
+
+
+def giay_nhom(events, luat, child_id, ngay):
+    """{nhóm: số giây} đã dùng trong ngày, cộng từ các đoạn dùng ứng dụng."""
+    nhom, tong = {a["name"]: a["category"] for a in luat["apps"]}, {}
+    for e in _cua_ngay(events, child_id, ngay, "app_stop"):
+        ma = nhom.get(e["subject"], "chua_phan_loai")
+        tong[ma] = tong.get(ma, 0) + e["duration_sec"]
+    return tong
+
+
 def ly_do_chan(luat, ten):
     """Vì sao một ứng dụng hay tên miền đang bị chặn (NT4). Không còn bị chặn thì trả None."""
     app = next((a for a in luat["apps"] if a["name"] == ten and a["action"] == "block"), None)

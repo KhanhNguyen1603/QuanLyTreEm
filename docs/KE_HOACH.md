@@ -181,7 +181,7 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [~] Bảng phân loại từ 200 mục, 6 nhóm, chính sách mặc định cho trẻ 6-11 tuổi
 - [~] SafeSearch bằng DNS; danh sách miễn chặn vĩnh viễn (NT6)
 - [~] Đối phó DoH: chặn điểm cuối phổ biến, NXDOMAIN cho tên miền canary; đối phó đổi DNS thủ công (NÊN CÓ, cần cho M3)
-- [ ] Ngân sách riêng theo nhóm ứng dụng, ví dụ trò chơi 45 phút (NÊN CÓ)
+- [ ] Ngân sách riêng theo nhóm ứng dụng, ví dụ trò chơi 45 phút (NÊN CÓ). Mới có màn hình bằng DỮ LIỆU GIẢ, chờ sinh viên duyệt
 - [~] Các cửa sổ nhỏ của khay hiện số liệu thật của agent
 - [~] Thư mục dữ liệu chỉ SYSTEM và Administrators được ghi; bí mật bảo vệ bằng DPAPI
 
