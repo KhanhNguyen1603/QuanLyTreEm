@@ -173,3 +173,14 @@ def test_tu_cap_nhat_khong_nuot_loi_bao(app, me, an):
     an.post("/be/yeu-cau", data=XIN, follow_redirects=False)
     an.get("/be/yeu-cau", headers=HTMX)
     assert "Đã gửi cho Mẹ Lan" in an.get("/be/yeu-cau").text
+
+
+def test_yeu_cau_hom_qua_chua_tra_loi_van_xin_duoc_hom_nay(app, an, dong_ho):
+    assert an.post("/be/yeu-cau", data=XIN).status_code == 400  # An đã xin lúc 19:21 cùng ngày
+    dong_ho.them(days=1)
+    an = vao(app, "be.an@example.com")
+    assert 'value="more_time"' in an.get("/be/yeu-cau").text  # có lại form xin giờ
+    assert an.post("/be/yeu-cau", data=XIN).status_code == 200
+    assert an.post("/be/yeu-cau", data=XIN).status_code == 400  # nhưng mỗi ngày vẫn chỉ một cái đang chờ
+    cho = [y for y in cac_dong(app.state.kho, "requests", child_id=1, kind="more_time") if y["status"] == "pending"]
+    assert [y["created_at"][:10] for y in cho] == ["2026-12-24", "2026-12-25"]  # cái cũ vẫn còn cho mẹ trả lời

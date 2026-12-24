@@ -6,6 +6,7 @@
 
 import threading
 import time
+import traceback
 from datetime import datetime
 
 from agent.khay.nguon_gia import Loi
@@ -19,7 +20,7 @@ class NguonThat:
 
     def __init__(self, goi, tay):
         self.goi, self.tay = goi, tay
-        self._nhan(goi({"viec": "nhip", "hien": False, "ranh": 0, "pid": None}))
+        self._nhan(goi({"viec": "nhip", "hien": False, "ranh": 0, "pid": None, "cua_so": 0}))
         self._viec_dau = self._viec  # việc nhận được trước khi vòng lặp chạy
 
     def _nhan(self, tra):
@@ -28,33 +29,48 @@ class NguonThat:
                    "khung": [tuple(k) for k in t["khung"]]}
         self._chan, self._xin, self._viec = tra["bi_chan"], tra["dang_xin"], tra["viec"]
 
-    def theo_doi(self, gui, hien):
-        """Chạy vòng hỏi dịch vụ ở luồng riêng. `gui` xếp việc cho luồng cửa sổ, `hien()` cho biết biểu tượng còn hiện không."""
-        def lam(viec):
+    def _lam(self, ds, gui):
+        for viec in ds:
             if viec[0] == "khoa":
                 gui("dong_dem_nguoc")
                 self.tay.khoa_man_hinh()
             elif viec[0] == "mo":
                 gui((viec[1], viec[2]))
 
+    def mot_nhip(self, gui, hien, nhip_cua_so):
+        """Hỏi dịch vụ một câu rồi làm những việc nó giao."""
+        self._nhan(self.goi({"viec": "nhip", "hien": hien(), "ranh": self.tay.giay_ranh(), "pid": self.tay.pid_truoc_mat(),
+                             "cua_so": nhip_cua_so()}))
+        self._lam(self._viec, gui)
+
+    def theo_doi(self, gui, hien, nhip_cua_so):
+        """Chạy vòng hỏi dịch vụ ở luồng riêng. `gui` xếp việc cho luồng cửa sổ, `hien()` cho biết biểu tượng còn hiện không,
+        `nhip_cua_so()` là số vòng luồng cửa sổ đã chạy: luồng này vẫn hỏi đều nên tự nó không cho biết cửa sổ có bị treo không."""
         def vong():
-            for v in self._viec_dau:
-                lam(v)
+            self._lam(self._viec_dau, gui)
             hong = 0
             while True:
                 try:
-                    self._nhan(self.goi({"viec": "nhip", "hien": hien(), "ranh": self.tay.giay_ranh(), "pid": self.tay.pid_truoc_mat()}))
+                    self.mot_nhip(gui, hien, nhip_cua_so)
                     hong = 0
-                    for v in self._viec:
-                        lam(v)
                 except OSError:
                     hong += 1
                     if hong >= MAT_DICH_VU:
                         return gui("thoat")
+                except Exception:
+                    self.bao_loi("Lỗi trong nhịp của khay\n" + traceback.format_exc())
+                    return  # hết nhịp thì dịch vụ mở lại khay
                 time.sleep(1)
         threading.Thread(target=vong, daemon=True, name="nhip").start()
 
     # ---------- cùng tên hàm với NguonGia ----------
+    def bao_loi(self, chu):
+        """Nhờ dịch vụ ghi lỗi vào ogk.log, vì tài khoản của bé không ghi được vào đó."""
+        try:
+            self.goi({"viec": "loi", "chu": chu})
+        except OSError:
+            pass  # dịch vụ không còn thì khay cũng sắp tự thoát
+
     @property
     def co_web(self):
         return self._t["da_ghep"]
@@ -96,6 +112,10 @@ def khay_that(ten_ong, ung_dung):
             time.sleep(.5)
     else:
         return 1
-    return ung_dung(nguon).chay()
+    try:
+        return ung_dung(nguon).chay()
+    except Exception:
+        nguon.bao_loi("Khay dừng vì lỗi\n" + traceback.format_exc())
+        raise
 
 

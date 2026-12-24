@@ -165,6 +165,18 @@ def test_yeu_cau_trung_khong_lam_ket_hang_cho(kho, may, dong_ho):
     assert cac_dong(kho, "events", device_id=may.r["device_id"], type="app_stop")
 
 
+def test_xin_luc_mat_mang_tu_hom_qua_khong_lam_mat_yeu_cau_hom_nay(kho, may, dong_ho):
+    dong_ho.them(days=1)
+    hom_qua = dong_ho.luc
+    dong_ho.them(days=1)
+    may.token = may.c.post("/api/token", json={"device_id": may.r["device_id"], "refresh": may.r["refresh"]}).json()["access"]
+    xin = lambda luc, ly_do: {"luc": luc.isoformat(), "loai": "more_time", "phut": 30, "ten": "", "ly_do": ly_do}
+    truoc = {y["id"] for y in cac_dong(kho, "requests", child_id=1)}
+    assert may.gui(yeu_cau=[xin(hom_qua, "tối qua"), xin(dong_ho.luc, "hôm nay")]).status_code == 200
+    moi = {(y["created_at"][:10], y["reason"]) for y in cac_dong(kho, "requests", child_id=1) if y["id"] not in truoc}
+    assert moi == {("2026-12-25", "tối qua"), ("2026-12-26", "hôm nay")}
+
+
 def test_su_kien_truoc_luc_xoa_du_lieu_thi_khong_nhan_lai(app, kho, may, dong_ho):
     cu = dong_ho.luc
     dong_ho.them(minutes=5)

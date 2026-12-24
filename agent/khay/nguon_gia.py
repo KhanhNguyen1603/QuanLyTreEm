@@ -5,6 +5,7 @@ Chỉ còn dùng để xem thử cửa sổ. Khay thật dùng nguon_that.py, c�
 
 import copy
 import socket
+import sys
 from datetime import timedelta
 
 from server import tinh
@@ -28,8 +29,11 @@ class NguonGia:
         socket.create_connection(WEB, 1.5).close()
         return f"https://{WEB[0]}:{WEB[1]}/be"
 
-    def theo_doi(self, gui, hien):
+    def theo_doi(self, gui, hien, nhip_cua_so):
         """Bản giả không có dịch vụ nào để nghe."""
+
+    def bao_loi(self, chu):
+        print(chu, file=sys.stderr)
 
     def __init__(self, child_id=1, kieu="binh_thuong"):
         self.kho, self.child_id, self.kieu = KhoGia(), child_id, kieu
@@ -66,11 +70,9 @@ class NguonGia:
                 for b in self.kho.bi_chan_cua_be(self.child_id, 7) if b["ly_do"]]
 
     def dang_xin(self):
-        """Yêu cầu xin giờ còn chờ ba mẹ trả lời: (số phút, lúc gửi) hoặc None."""
-        for y in self.kho.yeu_cau_cua_be(self.child_id):
-            if y["kind"] == "more_time" and y["status"] == "pending":
-                return y["minutes"], tinh.chu_ngay(y["created_at"], self.kho.nay)
-        return None
+        """Yêu cầu xin giờ hôm nay còn chờ ba mẹ trả lời: (số phút, lúc gửi) hoặc None."""
+        y = tinh.dang_xin(self.kho.yeu_cau_cua_be(self.child_id), self.kho.nay.isoformat())
+        return y and (y["minutes"], tinh.chu_ngay(y["created_at"], self.kho.nay))
 
     def gui_yeu_cau(self, loai, phut=None, ten="", ly_do=""):
         """Trả "gui" nếu ba mẹ nhận được, "luu" nếu đang mất mạng. Nhập thiếu thì báo Loi."""

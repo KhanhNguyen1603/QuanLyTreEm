@@ -38,7 +38,8 @@ class Be:
             self.may.troi()
             self.dp.nhip()
             if self.may.khay:
-                tra = json.loads(json.dumps(self.dp.khay_goi({"viec": "nhip", "hien": self.khay_hien, "ranh": self.ranh, "pid": 7}), default=str))
+                hoi = {"viec": "nhip", "hien": self.khay_hien, "ranh": self.ranh, "pid": 7, "cua_so": self.i}
+                tra = json.loads(json.dumps(self.dp.khay_goi(hoi), default=str))
                 for v in tra["viec"]:
                     self.viec.append((self.i, *v))
                     if v[0] == "khoa" and self.khay_khoa_duoc:

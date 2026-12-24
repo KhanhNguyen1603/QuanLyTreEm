@@ -144,9 +144,9 @@ class KhoThietBi:
                 if (luc := self._gio_hop_le(n["ts"], tu)):
                     self.ghi_tu_may(may["id"], n["field"], n["old"], n["new"], ip, luc)
             for y in yeu_cau:
-                if self._gio_hop_le(y["luc"], tu):
+                if (luc := self._gio_hop_le(y["luc"], tu)):
                     try:
-                        self.gui_yeu_cau(may["child_id"], y["loai"], y["phut"], y["ten"], y["ly_do"].strip(), may["id"])
+                        self.gui_yeu_cau(may["child_id"], y["loai"], y["phut"], y["ten"], y["ly_do"].strip(), may["id"], luc)
                     except (DuLieuSai, KhongCo):
                         pass  # ví dụ bé đã xin trên điện thoại rồi: bỏ yêu cầu trùng, không bỏ cả lô
             return True

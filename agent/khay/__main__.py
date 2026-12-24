@@ -11,6 +11,8 @@ import argparse
 import queue
 import sys
 import threading
+import time
+import traceback
 import webbrowser
 
 import customtkinter as ctk
@@ -30,6 +32,7 @@ CUA_SO = {  # tên việc: (cửa sổ, tham số)
     **{f"canh_bao_{p}": (CanhBao, {"phut": p}) for p in (10, 5, 1)},
 }
 CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
+LOI_LAI = 60       # giây: cùng một lỗi thì chừng này mới ghi lại, khỏi đẩy trôi nhật ký
 
 
 class UngDung:
@@ -37,10 +40,24 @@ class UngDung:
         ve.nap_font()
         ctk.set_appearance_mode("light")
         self.nguon, self.viec, self.dang_mo, self.khay, self.khay_hien = nguon, queue.Queue(), {}, None, False
+        self._nhip_cua_so, self._loi_da_bao = 0, {}
         self.goc = ctk.CTk()
         self.goc.withdraw()
+        self.goc.report_callback_exception = lambda *loi: self.bao_loi("Lỗi trong cửa sổ", loi[1])  # nút bấm, hẹn giờ
 
-    def mo(self, ten, **kem):
+    def bao_loi(self, viec, loi):
+        """Khay chạy không có màn hình lệnh nên lỗi in ra là mất. Gửi cho nguồn để ghi vào nhật ký của dịch vụ."""
+        chu, nay = f"{viec}\n" + "".join(traceback.format_exception(loi)), time.monotonic()
+        if nay - self._loi_da_bao.get(chu, -LOI_LAI) >= LOI_LAI:
+            self._loi_da_bao = {**{k: v for k, v in self._loi_da_bao.items() if nay - v < LOI_LAI}, chu: nay}
+            self.nguon.bao_loi(chu)
+
+    def nhip_cua_so(self):
+        """Số này còn tăng thì luồng cửa sổ còn chạy. Dịch vụ thấy nó đứng im quá lâu thì mở lại khay."""
+        return self._nhip_cua_so
+
+    def mo(self, ten, /, **kem):
+        """Mở cửa sổ `ten`. Dấu / để `kem` có quyền chứa một `ten` khác: tên trang hay ứng dụng bị chặn."""
         cu = self.dang_mo.get(ten)
         if cu and cu.winfo_exists() and kem:  # ví dụ báo chặn một thứ khác: mở lại từ đầu
             cu.destroy()
@@ -65,29 +82,36 @@ class UngDung:
 
     def _doc_viec(self):
         """Luồng khay chỉ bỏ việc vào hàng đợi, ở đây mới mở cửa sổ: Tk chỉ an toàn khi dùng từ một luồng."""
+        self._nhip_cua_so += 1
         while not self.viec.empty():
             viec = self.viec.get()
-            if isinstance(viec, tuple):  # việc dịch vụ giao: mở một cửa sổ
-                self.mo(viec[0], **viec[1])
-            elif viec == "dong_dem_nguoc":
-                cu = self.dang_mo.get("dem_nguoc")
-                if cu and cu.winfo_exists():
-                    cu.destroy()
-            elif viec == "khay_da_hien":
-                self.khay_hien = True
-                self.mo("khoi_dong")
-            elif viec in ("khay_hong", "thoat"):
+            if viec in ("khay_hong", "thoat"):
                 self.dung(1 if viec == "khay_hong" else 0)
                 return
-            elif viec == "mo_web":
-                self.mo_web()
-            else:
-                self.mo(viec)
+            try:
+                self._lam(viec)
+            except Exception as loi:  # một cửa sổ hỏng không được kéo theo cả khay
+                self.bao_loi(f"Không làm được việc {viec if isinstance(viec, str) else viec[0]}", loi)
         self.goc.after(100, self._doc_viec)
 
+    def _lam(self, viec):
+        if isinstance(viec, tuple):  # việc dịch vụ giao: mở một cửa sổ
+            self.mo(viec[0], **viec[1])
+        elif viec == "dong_dem_nguoc":
+            cu = self.dang_mo.get("dem_nguoc")
+            if cu and cu.winfo_exists():
+                cu.destroy()
+        elif viec == "khay_da_hien":
+            self.khay_hien = True
+            self.mo("khoi_dong")
+        elif viec == "mo_web":
+            self.mo_web()
+        else:
+            self.mo(viec)
+
     def _doi_chu_khay(self):
-        self.khay.doi_chu(nd.chu_khay(self.nguon.tinh_trang()))
         self.goc.after(5000, self._doi_chu_khay)
+        self.khay.doi_chu(nd.chu_khay(self.nguon.tinh_trang()))
 
     def _doi_dong_het(self):
         """Chế độ xem thử: đóng cửa sổ cuối cùng thì thoát."""
@@ -120,7 +144,7 @@ class UngDung:
             self.khay.bat()
             self.goc.after(CHO_KHAY, self._kiem_khay)
             self.goc.after(1000, self._doi_chu_khay)
-            self.nguon.theo_doi(self.viec.put, self.hien_that)
+            self.nguon.theo_doi(self.viec.put, self.hien_that, self.nhip_cua_so)
         self._doc_viec()
         self.goc.mainloop()
         return self.ma_thoat

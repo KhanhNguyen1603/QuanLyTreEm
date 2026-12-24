@@ -1,5 +1,6 @@
 """Nguồn dữ liệu thật của cửa sổ ghép đôi: gọi server và đọc tài khoản Windows. Mở bằng `ogk ghep`, cần quyền quản trị."""
 
+import sys
 from datetime import datetime
 
 from agent.ket_noi import DaGo, MayChu, TuChoi
@@ -24,6 +25,9 @@ class NguonGhep:
 
     def __init__(self, dia_chi, ca, tai_khoan, lam_ghep):
         self.may_chu, self._tai_khoan, self.lam_ghep = MayChu(dia_chi, ca), tai_khoan, lam_ghep
+
+    def bao_loi(self, chu):
+        print(chu, file=sys.stderr)  # người cài đang mở sẵn PowerShell
 
     def tinh_trang(self):
         """Cửa sổ ghép đôi không hiện giờ, chỉ cần có đủ trường."""

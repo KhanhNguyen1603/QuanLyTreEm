@@ -32,6 +32,7 @@ from server import mac_dinh
 LAN_MO_KHAY = 3      # Q3, tạm chọn: ba lần liền không hiện được biểu tượng thì agent dừng
 CHO_KHAY_HIEN = 30   # giây chờ biểu tượng hiện ra ở mỗi lần mở
 KHAY_IM = 15         # khay không báo gì quá lâu thì coi như treo
+CUA_SO_IM = 30       # khay vẫn báo đều nhưng luồng cửa sổ đứng im chừng này giây thì cũng là treo
 CHO_MAN_HINH = 60    # lúc mới đăng nhập, chờ màn hình nền có khay rồi mới mở biểu tượng
 DE_DOC = 4           # giây cho bé đọc lý do khi mở khóa lại lúc không được dùng
 CHO_KHOA = 6         # khay không khóa được máy sau chừng này giây thì dịch vụ tự ngắt phiên
@@ -42,6 +43,7 @@ BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
 BAO_APP_LAI = 10     # mở lại ứng dụng bị chặn thì gần như lần nào cũng phải giải thích
 LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
 GIU_NGAY = 90
+LOI_DAI = 4000       # chữ cuối của một lỗi do khay báo lên
 HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
 KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
 log = logging.getLogger("ogk")
@@ -104,6 +106,7 @@ class DieuPhoi:
         # khay
         self.khay_hien, self._nhip_khay, self._ranh, self._pid = False, mono, 0, None
         self._mo_khay_luc, self._hong, self._mat_tu = None, 0, None
+        self._nhip_cua_so, self._cua_so_luc = None, mono  # số vòng luồng cửa sổ báo lên, và lần cuối số đó đổi
         # khóa máy
         self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
         # ghi nhận
@@ -162,7 +165,7 @@ class DieuPhoi:
         with self._khoa_luong:
             mono = self.may.mono()
             if mono - self._mono_cu > KHAY_IM / 2:  # máy vừa ngủ dậy: đừng tưởng khay bị treo
-                self._nhip_khay = mono
+                self._nhip_khay = self._cua_so_luc = mono
             self._mono_cu, nay = mono, self.dong_ho.bay_gio(mono)
             if chinh := self.dong_ho.kiem_gio_may(self.may.gio(), mono):
                 self._ghi_dong_ho(*chinh)
@@ -245,7 +248,8 @@ class DieuPhoi:
         if not self.phien:
             return
         song = self.may.khay_song()
-        if song and self.khay_hien and mono - self._nhip_khay < KHAY_IM:
+        cua_so_treo = mono - self._nhip_khay < KHAY_IM and mono - self._cua_so_luc >= CUA_SO_IM
+        if song and self.khay_hien and mono - self._nhip_khay < KHAY_IM and not cua_so_treo:
             self._hong, self._mat_tu = 0, None
             return
         if song and not self.khay_hien and mono - self._mo_khay_luc < CHO_KHAY_HIEN:
@@ -260,7 +264,8 @@ class DieuPhoi:
         elif cho < 2:
             return
         if self.khay_hien:
-            self.nhat_ky("tray", "đang hiện", "bị tắt, đang mở lại")
+            # Cửa sổ treo là lỗi của OGK, không ghi thành bé tắt khay
+            self.nhat_ky("tray", "đang hiện", "cửa sổ của OGK bị treo, đang mở lại" if song and cua_so_treo else "bị tắt, đang mở lại")
             self._hong = 0
         elif self._mo_khay_luc is not None and self._mo_khay_luc >= self._phien_tu:
             self._hong += 1
@@ -271,7 +276,7 @@ class DieuPhoi:
             self.nhat_ky("tray", "đang mở lại", f"{LAN_MO_KHAY} lần không hiện được, OGK dừng")
             self.dung = "khay"
             return
-        self._viec, self._mat_tu, self._mo_khay_luc = [], None, mono
+        self._viec, self._mat_tu, self._mo_khay_luc, self._cua_so_luc = [], None, mono, mono
         self.may.mo_khay(so)
 
     # ---------- khay gọi vào ----------
@@ -287,9 +292,14 @@ class DieuPhoi:
         if viec == "mo_web":
             duong = noi and noi.duong_web()
             return {"duong": duong} if duong else {"loi": "Chưa tới được server."}
+        if viec == "loi":  # lùi dòng để chữ khay gửi lên không giả được một dòng nhật ký khác
+            log.error("Khay báo lỗi: %s", str(y.get("chu"))[-LOI_DAI:].replace("\r", "").replace("\n", "\n    "))
+            return {}
         with self._khoa_luong:
             if viec == "nhip":
                 self._nhip_khay, self.khay_hien = self.may.mono(), bool(y.get("hien"))
+                if y.get("cua_so") != self._nhip_cua_so:
+                    self._nhip_cua_so, self._cua_so_luc = y.get("cua_so"), self._nhip_khay
                 self._ranh, self._pid = max(0, float(y.get("ranh", 0))), y.get("pid")
                 lam, self._viec = self._viec, []
                 return {"t": self.tinh_trang(), "bi_chan": self.bi_chan(), "dang_xin": self.dang_xin(), "viec": lam}
@@ -311,7 +321,9 @@ class DieuPhoi:
         return self.kho.doc("yeu_cau_cho", []) + [nd for _, _, nd in self.kho.hang("yeu_cau")]
 
     def dang_xin(self):
-        return next(([y["phut"], y["luc"]] for y in self.yeu_cau_cho() if y["loai"] == "more_time"), None)
+        """Yêu cầu xin giờ của hôm nay còn chờ. Cái từ hôm trước ba mẹ quên trả lời thì không cản bé xin hôm nay."""
+        nay = self.nay().date().isoformat()
+        return next(([y["phut"], y["luc"]] for y in self.yeu_cau_cho() if y["loai"] == "more_time" and y["luc"][:10] == nay), None)
 
     def nhan_yeu_cau(self, loai, phut, ten, ly_do):
         if self.nghi:

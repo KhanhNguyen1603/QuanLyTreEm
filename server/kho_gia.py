@@ -70,12 +70,11 @@ class KhoGia:
 
     def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do):
         may = self.may_cua_con(child_id)
-        cho = [y for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"]
         if loai == "more_time":
             ten = ""
             if phut not in (15, 30, 45, 60) or not may:
                 raise DuLieuSai("Chưa gửi được. Em tải lại trang rồi thử lại nhé.")
-            if any(y["kind"] == loai for y in cho):
+            if tinh.dang_xin(self.yeu_cau_cua_be(child_id), self.nay.isoformat()):
                 raise DuLieuSai("Em đã xin rồi. Đợi ba mẹ trả lời nhé.")
         elif loai == "wrong_block":
             phut = None

@@ -19,7 +19,7 @@ class CuaSo(ctk.CTkToplevel):
 
     TIEU_DE, RONG, NEN = "OGK", 400, None
     GHI_CHU_GIA = "không có máy nào bị khóa thật"
-    THONG_BAO = False  # True: khung nhỏ không viền ở góc màn hình, luôn nằm trên, không cướp bàn phím của bé
+    THONG_BAO = False  # True: khung nhỏ không viền ở góc màn hình, không cướp bàn phím của bé
     HIEN = True  # test bố cục đặt False để khỏi nháy màn hình
 
     def __init__(self, ung_dung, **du_lieu):
@@ -39,10 +39,10 @@ class CuaSo(ctk.CTkToplevel):
         if not self.HIEN:
             return
         self.deiconify()
+        # Windows không cho chương trình nền nhảy lên trước, nên không có dòng này thì cửa sổ nằm khuất dưới trình duyệt
+        self.attributes("-topmost", True)
         self.lift()
-        if self.THONG_BAO:
-            self.attributes("-topmost", True)
-        else:
+        if not self.THONG_BAO:
             self.after(50, self.focus_force)
 
     def bat_dau(self):

@@ -55,6 +55,11 @@ def chu_phut(phut):
 THU = ["thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật"]
 
 
+def dang_xin(ds, luc):
+    """Yêu cầu xin giờ gửi cùng ngày với `luc` mà ba mẹ chưa trả lời. Cái từ hôm trước thì không cản bé xin tiếp."""
+    return next((y for y in ds if y["kind"] == "more_time" and y["status"] == "pending" and y["created_at"][:10] == luc[:10]), None)
+
+
 def chu_ngay(luc, nay):
     """19:21 | hôm qua, 19:40 | thứ Hai 21/12, 17:25"""
     luc = datetime.fromisoformat(luc) if isinstance(luc, str) else luc

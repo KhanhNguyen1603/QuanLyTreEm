@@ -73,6 +73,7 @@ Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QU
 | Q25 | Tắt ứng dụng bị chặn ngay hay cho lưu bài | 4 |
 | Q26 | Luật tường lửa áp cho bé hay cả máy | 4 |
 | Q27 | Chặn nhóm thì ứng dụng trong nhóm ra sao | 4 |
+| Q28 | Cửa sổ "đã chặn" tự bật lên thế nào để không làm phiền, không cướp bàn phím | 4 |
 
 Phát sinh thêm thì đánh số tiếp.
 

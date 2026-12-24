@@ -58,7 +58,7 @@ class GiaLap:
                 self.bao(f"đã tắt {x[1]}")
         if not self.may.khay:
             return
-        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": self.pid})
+        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": self.pid, "cua_so": self.dp.may.mono()})
         for v in tra["viec"]:
             if v[0] == "khoa":
                 self.may.khoa = True

@@ -588,16 +588,18 @@ class Kho(KhoThietBi):
         return "ba mẹ chặn riêng trang này" if rieng == [ten] else BoLoc(luat, self.luon_mo()).hoi(ten)["ly_do"] or (
             f"ba mẹ chặn riêng {', '.join(rieng)}" if rieng else None)
 
-    def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do, device_id=None):
-        """`device_id` có khi bé gửi từ khay; gửi từ web thì không biết máy nào nên lấy máy đầu tiên."""
+    def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do, device_id=None, luc=None):
+        """`device_id` có khi bé gửi từ khay; gửi từ web thì không biết máy nào nên lấy máy đầu tiên.
+
+        `luc` là lúc bé bấm gửi, có thể từ hôm trước nếu lúc đó máy mất mạng.
+        """
         with self.ghi() as c:
-            may = self.may_cua_con(child_id)
-            cho = [y for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"]
+            may, luc = self.may_cua_con(child_id), luc or _iso(self.nay)
             if loai == "more_time":
                 ten = ""
                 if phut not in (15, 30, 45, 60) or not may:
                     raise DuLieuSai("Chưa gửi được. Em tải lại trang rồi thử lại nhé.")
-                if any(y["kind"] == loai for y in cho):
+                if tinh.dang_xin(self.yeu_cau_cua_be(child_id), luc):
                     raise DuLieuSai("Em đã xin rồi. Đợi ba mẹ trả lời nhé.")
             elif loai == "wrong_block":
                 phut = None
@@ -612,7 +614,7 @@ class Kho(KhoThietBi):
                 raise DuLieuSai("Em nói lý do để ba mẹ hiểu nhé.")
             may_id = device_id or (may[0]["id"] if may else None)
             c.execute(insert(b.requests).values(child_id=child_id, device_id=may_id, kind=loai, minutes=phut, subject=ten,
-                                                reason=ly_do[:200], created_at=_iso(self.nay), status="pending", reply=""))
+                                                reason=ly_do[:200], created_at=luc, status="pending", reply=""))
             if may:
                 self._them_su_kien(c, child_id, may_id, "unlock_request", ten, 0)
             self._bao_may(child_id)

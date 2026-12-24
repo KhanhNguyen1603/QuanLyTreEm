@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from server import tinh
 from server.chung import DuLieuSai, KhongCo
 
 LY_DO = ["Em chưa xong bài", "Em đang làm dở", "Em muốn xem nốt"]
@@ -44,7 +45,7 @@ def gan(app, c):
         ph, id_, ten_ph = ho_so(nguoi)
         return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO,
                   co_may=bool(kho.may_cua_con(id_)),
-                  dang_xin=next((y for y in kho.yeu_cau_cua_be(id_) if y["kind"] == "more_time" and y["status"] == "pending"), None),
+                  dang_xin=tinh.dang_xin(kho.yeu_cau_cua_be(id_), kho.nay.isoformat()),
                   chan=kho.bi_chan_cua_be(id_, 7), **kem)
 
     @app.get("/be/yeu-cau", response_class=HTMLResponse)
