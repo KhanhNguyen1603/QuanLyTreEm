@@ -26,6 +26,12 @@ BIEU_TUONG = {
     "mo-khoa": "M7.500 11h9a2.500 2.500 0 0 1 2.500 2.500v4a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 17.500v-4A2.500 2.500 0 0 1 7.500 11zM8 11V8a4 4 0 0 1 7.600-1.700",
     "ra": "M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10",
     "cong": "M12 5v14M5 12h14",
+    "tru": "M5 12h14",
+    "nguoi": "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 20c.500-4 3.500-6 8-6s7.500 2 8 6",
+    "chep": "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM5 16a1.500 1.500 0 0 1-1-1.500V6a2 2 0 0 1 2-2h8.500A1.500 1.500 0 0 1 16 5",
+    "xoa": "M4 7h16M9 7V4.500h6V7M6 7l1 12a1.500 1.500 0 0 0 1.500 1.500h7A1.500 1.500 0 0 0 17 19l1-12",
+    "chia-khoa": "M8 11a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM11 12l8-8M16 7l3 3",
+    "di": "M9 5l7 7-7 7",
 }
 
 
@@ -77,6 +83,23 @@ def dau_gau(kieu="mo", ha=False):
             f'<path d="{DAU}" fill="none" {NET}/>' + MA + mat(kieu) + mieng(ha))
 
 
+def dau_gau_truc():
+    den = "#41454f"
+    dom = "".join(f'<ellipse cx="{x}" cy="108" rx="21" ry="25" fill="{den}" transform="rotate({g} {x} 108)"/>' for x, g in ((63, 24), (137, -24)))
+    return (tai({"long": den, "tai": "#6a6f7c"}) + f'<path d="{DAU}" fill="#fff"/><path d="M17 130C40 172 160 172 183 130C174 163 141 178 100 178S26 163 17 130Z" fill="#e9f0f6"/>'
+            f'<path d="{DAU}" fill="none" {NET}/>' + dom + MA + mat("mo")
+            + "".join(f'<circle cx="{x}" cy="108" r="12" fill="none" stroke="#fff" stroke-width="2.500"/>' for x in (64, 136)) + mieng(False))
+
+
+def dau_tho():
+    tai_dai = "".join(f'<g transform="rotate({g} {x} 60)"><ellipse cx="{x}" cy="34" rx="20" ry="46" fill="#f6eef6" {NET}/><ellipse cx="{x}" cy="38" rx="9" ry="30" fill="#f7a8b8"/></g>'
+                      for x, g in ((68, -9), (132, 9)))
+    return (tai_dai + f'<g transform="translate(14 32) scale(.86)"><path d="{DAU}" fill="#f6eef6"/>'
+            '<path d="M17 130C40 172 160 172 183 130C174 163 141 178 100 178S26 163 17 130Z" fill="#e6d9ea"/>'
+            f'<path d="{DAU}" fill="none" {NET}/>' + MA + mat("mo") + mieng(False)
+            + f'<path d="M93 146h14v9q-7 5-14 0z" fill="#fff" stroke="{VIEN}" stroke-width="4" stroke-linejoin="round"/></g>')
+
+
 def tay(x, mau):
     """Bàn tay bám lên mép thẻ, đặt tại hoành độ x."""
     return (f'<g transform="translate({x} 176)"><rect x="-19" y="-14" width="38" height="34" rx="17" fill="{mau["long"]}" {NET}/>'
@@ -111,6 +134,8 @@ def ve():
     RA.mkdir(parents=True, exist_ok=True)
     ghi("ho", "8 12 184 178", dau_ho())
     ghi("gau", "8 12 184 178", dau_gau())
+    ghi("gau-truc", "8 12 184 178", dau_gau_truc())
+    ghi("tho", "2 -14 196 208", dau_tho())
     ghi("gau-tim", "8 12 184 190", dau_gau() + kinh_lup())
     # Cảnh trên đầu thẻ đăng nhập: hai bạn ló lên sau mép thẻ, mép thẻ nằm ở y = 190.
     canh = (may(8, 34, .62) + may(392, 22, .8) + may(330, 92, .42, mo=.8) + may(96, 8, .34, mo=.8)

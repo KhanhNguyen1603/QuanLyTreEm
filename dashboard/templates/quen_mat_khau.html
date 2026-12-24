@@ -1,0 +1,25 @@
+{% extends "nen.html" %}
+{% block ten %}Quên mật khẩu{% endblock %}
+{% block noi_dung %}
+<div class="the hep">
+  <h1>Đặt lại mật khẩu của ba mẹ</h1>
+  <p class="mo">Con quên mật khẩu thì ba mẹ đặt lại ở mục Con và máy.</p>
+  {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
+  <form method="post" action="/quen-mat-khau">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required value="{{ email or '' }}">
+    <label for="ma">Mã khôi phục</label>
+    <input id="ma" name="ma" class="o-ma" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="ABCD-EFGH-JKMN-PQRS">
+    <p class="goi-y">Mã 16 ký tự bạn chép lúc đăng ký.</p>
+    <label for="mat_khau">Mật khẩu mới</label>
+    <input id="mat_khau" name="mat_khau" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="goi-y">Ít nhất 10 ký tự.</p>
+    <label for="nhap_lai">Gõ lại mật khẩu mới</label>
+    <input id="nhap_lai" name="nhap_lai" type="password" autocomplete="new-password" required>
+    <button class="nut vang rong">Đặt lại mật khẩu</button>
+  </form>
+  <p class="ghi-chu">Xong bước này, tài khoản bị đăng xuất ở mọi máy khác và bạn nhận một mã khôi phục mới.</p>
+  <details><summary>Mất cả mã khôi phục?</summary><p>Bạn cần tạo tài khoản mới và ghép lại máy của con.</p></details>
+  <p class="giua"><a href="/dang-nhap">Về trang đăng nhập</a></p>
+</div>
+{% endblock %}

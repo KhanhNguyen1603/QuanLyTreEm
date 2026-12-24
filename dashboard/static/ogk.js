@@ -1,5 +1,9 @@
 // Báo khi bấm nút mà server không trả lời được, để không ai tưởng là đã xong.
 (function () {
+  document.addEventListener("DOMContentLoaded", () => { // ngày đang xem có thể nằm ngoài màn hình điện thoại
+    const chon = document.querySelector(".vien-ngay [aria-current]");
+    if (chon) chon.parentElement.scrollLeft = chon.offsetLeft - (innerWidth - chon.offsetWidth) / 2;
+  });
   const o = () => document.getElementById("bao-loi");
   const bao = (chu) => { o().textContent = chu; o().hidden = false; };
   document.addEventListener("htmx:sendError", () => bao("Mất kết nối với server. Lệnh chưa được gửi, bạn thử lại."));

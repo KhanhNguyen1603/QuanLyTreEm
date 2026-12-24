@@ -1,0 +1,187 @@
+"""Các trang của phụ huynh. Mọi việc với dữ liệu của con đều đi qua kho kèm id phụ huynh đang đăng nhập."""
+
+from datetime import date, timedelta
+
+from fastapi import Form, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+
+from server.kho_gia import DuLieuSai, KhongCo
+from server.trang_tai_khoan import loi_mat_khau
+
+HINH = {"ho": "Hổ", "gau": "Gấu", "gau-truc": "Gấu trúc", "tho": "Thỏ"}
+
+
+def gan(app, c):
+    kho, ve, ip = c.kho, c.ve, c.ip
+    phu_huynh = c.can_vai("parent")
+
+    def chon_con(nguoi, child_id):
+        """(danh sách con, con đang xem). Không nói rõ con nào thì lấy con đầu tiên."""
+        ds = kho.con_cua(nguoi["id"])
+        if child_id is not None:
+            return ds, kho.mot_con(nguoi["id"], child_id)
+        return ds, ds[0] if ds else None
+
+    # ---------- Tổng quan ----------
+    @app.get("/tong-quan", response_class=HTMLResponse)
+    def tong_quan(request: Request, nguoi=phu_huynh):
+        return ve(request, "tong_quan.html", nguoi, ds=[kho.tinh_hinh(nguoi["id"], x["id"]) for x in kho.con_cua(nguoi["id"])])
+
+    @app.post("/con/{child_id}/lenh/{lenh}")
+    def ra_lenh(request: Request, child_id: int, lenh: str, nguoi=phu_huynh):
+        if lenh == "cong-gio":
+            kho.cong_gio(nguoi["id"], child_id, 15, ip(request))
+            tin = "Đã cộng 15 phút."
+        elif lenh in ("khoa", "mo-khoa"):
+            kho.dat_khoa(nguoi["id"], child_id, lenh == "khoa", ip(request))
+            tin = "Đã gửi lệnh khóa." if lenh == "khoa" else "Đã mở khóa."
+        else:
+            raise KhongCo
+        t = kho.tinh_hinh(nguoi["id"], child_id)
+        if lenh == "cong-gio" and t["trang_thai"] == "khoa":
+            tin += " Máy vẫn đang khóa, bấm Mở khóa để con dùng."
+        elif lenh == "mo-khoa" and t["trang_thai"] != "mo":
+            tin += " Con vẫn chưa dùng được vì hết giờ hoặc ngoài lịch."
+        if not c.la_htmx(request):
+            return RedirectResponse("/tong-quan", 303)
+        return ve(request, "_mot_con.html", nguoi, t=t, tin=tin)
+
+    # ---------- Yêu cầu ----------
+    @app.get("/yeu-cau", response_class=HTMLResponse)
+    def trang_yeu_cau(request: Request, nguoi=phu_huynh):
+        return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True),
+                  da_xong=kho.yeu_cau(nguoi["id"], False))
+
+    @app.post("/yeu-cau/{id_}")
+    def tra_loi(request: Request, id_: int, quyet_dinh: str = Form(...), phut: int = Form(15),
+                loi_nhan: str = Form(""), tu: str = Form("yeu-cau"), nguoi=phu_huynh):
+        if quyet_dinh not in ("dong_y", "tu_choi") or phut not in (15, 30, 45, 60):
+            raise KhongCo
+        kho.tra_loi(nguoi["id"], id_, quyet_dinh == "dong_y", phut, loi_nhan, ip(request))
+        if not c.la_htmx(request):
+            return RedirectResponse("/tong-quan" if tu == "tong-quan" else "/yeu-cau", 303)
+        y = next(y for y in kho.yeu_cau(nguoi["id"]) if y["id"] == id_)
+        if tu == "tong-quan":
+            return ve(request, "_mot_con.html", nguoi, t=kho.tinh_hinh(nguoi["id"], y["child_id"]), tin="Đã trả lời con.")
+        return ve(request, "_mot_yeu_cau.html", nguoi, y=y, vua_xong=True)
+
+    # ---------- Báo cáo ----------
+    @app.get("/bao-cao", response_class=HTMLResponse)
+    def bao_cao(request: Request, con: int | None = None, ngay: date | None = None, nguoi=phu_huynh):
+        ds, x = chon_con(nguoi, con)
+        if ngay and not kho.nay.date() - timedelta(days=6) <= ngay <= kho.nay.date():
+            raise KhongCo
+        return ve(request, "bao_cao.html", nguoi, ds=ds, x=x, ngay=ngay,
+                  b=kho.bao_cao(nguoi["id"], x["id"], ngay) if x else None)
+
+    # ---------- Giờ dùng ----------
+    @app.get("/gio-dung", response_class=HTMLResponse)
+    def gio_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
+        ds, x = chon_con(nguoi, con)
+        return ve(request, "gio_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None)
+
+    @app.post("/con/{child_id}/gio-dung")
+    def luu_gio(request: Request, child_id: int, thuong: int = Form(...), cuoi_tuan: int = Form(...),
+                lich: list[str] = Form(...), nguoi=phu_huynh):
+        duong = f"/gio-dung?con={child_id}"
+        try:
+            doi = kho.dat_gio(nguoi["id"], child_id, thuong, cuoi_tuan, lich, ip(request))
+        except DuLieuSai as loi:
+            return c.ve_trang(request, duong, str(loi), True)
+        return c.ve_trang(request, duong, "Đã lưu. Con xem được thay đổi này." if doi else "Không có gì thay đổi.")
+
+    # ---------- Ứng dụng và web ----------
+    @app.get("/ung-dung", response_class=HTMLResponse)
+    def ung_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
+        ds, x = chon_con(nguoi, con)
+        return ve(request, "ung_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None,
+                  luon_mo=kho.d["always_allowed"])
+
+    @app.post("/con/{child_id}/{loai}")
+    def bat_tat(request: Request, child_id: int, loai: str, muc: str = Form(...), cho: bool = Form(...), nguoi=phu_huynh):
+        ham = {"nhom": kho.dat_nhom, "app": kho.dat_ung_dung, "web": kho.dat_ten_mien}.get(loai)
+        if not ham:
+            raise KhongCo
+        duong = f"/ung-dung?con={child_id}"
+        try:
+            ten = ham(nguoi["id"], child_id, muc, cho, ip(request))
+        except DuLieuSai as loi:
+            return c.ve_trang(request, duong + "#web", str(loi), True)
+        if c.la_htmx(request):
+            return ve(request, "_cong_tac.html", nguoi, x={"id": child_id}, loai=loai, muc=muc, cho=cho, doi_xong=True)
+        if loai == "web":
+            return c.ve_trang(request, duong + "#web", f"{'Đã cho phép' if cho else 'Đã chặn'} {ten} và mọi trang con của nó.")
+        return RedirectResponse(duong, 303)
+
+    @app.post("/con/{child_id}/web/bo")
+    def bo_web(request: Request, child_id: int, muc: str = Form(...), nguoi=phu_huynh):
+        kho.bo_ten_mien(nguoi["id"], child_id, muc, ip(request))
+        return c.ve_trang(request, f"/ung-dung?con={child_id}#web", f"Đã bỏ {muc} khỏi danh sách riêng. Trang này theo luật của nhóm.")
+
+    # ---------- Con và máy ----------
+    @app.get("/con-va-may", response_class=HTMLResponse)
+    def con_va_may(request: Request, nguoi=phu_huynh):
+        ds = [{**x, "email": kho.email_cua_con(x["id"]), "may": kho.may_cua_con(x["id"])} for x in kho.con_cua(nguoi["id"])]
+        return ve(request, "con_va_may.html", nguoi, ds=ds, HINH=HINH)
+
+    @app.post("/con-va-may")
+    def them_con(request: Request, ten: str = Form(""), tuoi: int = Form(0), hinh: str = Form("ho"), email: str = Form(""),
+                 mat_khau: str = Form(""), nhap_lai: str = Form(""), nguoi=phu_huynh):
+        try:
+            loi = loi_mat_khau(mat_khau, nhap_lai)
+            if loi or hinh not in HINH:
+                raise DuLieuSai(loi or "Bạn chọn một hình cho con.")
+            kho.them_con(nguoi["id"], ten, tuoi, hinh, email, ip(request))
+        except DuLieuSai as loi:
+            ds = [{**x, "email": kho.email_cua_con(x["id"]), "may": kho.may_cua_con(x["id"])} for x in kho.con_cua(nguoi["id"])]
+            return ve(request, "con_va_may.html", nguoi, 400, ds=ds, HINH=HINH, loi=str(loi),
+                      cu={"ten": ten, "tuoi": tuoi, "hinh": hinh, "email": email})
+        return c.ve_trang(request, "/con-va-may", f"Đã thêm {ten.strip()}. Tiếp theo, ghép máy của con.")
+
+    @app.post("/con-va-may/{child_id}/ghep-may", response_class=HTMLResponse)
+    def ghep_may(request: Request, child_id: int, nguoi=phu_huynh):
+        ma = kho.tao_ma_ghep(nguoi["id"], child_id, ip(request))
+        return ve(request, "ma_ghep.html", nguoi, x=kho.mot_con(nguoi["id"], child_id), ma_ghep=ma)
+
+    def can_mat_khau(request, mat_khau):
+        """Việc khó lấy lại thì hỏi mật khẩu lần nữa (G5). Bản giả chỉ kiểm là có gõ."""
+        if not mat_khau:
+            return c.ve_trang(request, "/con-va-may", "Bạn cần gõ mật khẩu của mình.", True)
+
+    @app.post("/con-va-may/{child_id}/mat-khau")
+    def mat_khau_con(request: Request, child_id: int, mat_khau: str = Form(""), moi: str = Form(""), nhap_lai: str = Form(""),
+                     nguoi=phu_huynh):
+        ten = kho.mot_con(nguoi["id"], child_id)["name"]
+        loi = loi_mat_khau(moi, nhap_lai)
+        if loi:
+            return c.ve_trang(request, "/con-va-may", loi, True)
+        thieu = can_mat_khau(request, mat_khau)
+        if thieu:
+            return thieu
+        c.huy_phien(kho.dat_lai_mat_khau_con(nguoi["id"], child_id, ip(request)))
+        return c.ve_trang(request, "/con-va-may", f"Đã đặt mật khẩu mới cho {ten}. {ten} cần đăng nhập lại ở các máy khác.")
+
+    @app.post("/con-va-may/{child_id}/xoa-du-lieu")
+    def xoa_du_lieu(request: Request, child_id: int, mat_khau: str = Form(""), nguoi=phu_huynh):
+        ten = kho.mot_con(nguoi["id"], child_id)["name"]
+        thieu = can_mat_khau(request, mat_khau)
+        if thieu:
+            return thieu
+        kho.xoa_du_lieu(nguoi["id"], child_id, ip(request))
+        return c.ve_trang(request, "/con-va-may", f"Đã xóa toàn bộ dữ liệu sử dụng của {ten}.")
+
+    @app.post("/may/{device_id}/go")
+    def go_may(request: Request, device_id: int, mat_khau: str = Form(""), nguoi=phu_huynh):
+        thieu = can_mat_khau(request, mat_khau)
+        if thieu:
+            return thieu
+        return c.ve_trang(request, "/con-va-may", f"Đã gỡ {kho.go_may(nguoi['id'], device_id, ip(request))}.")
+
+    # ---------- Lịch sử, mục khác ----------
+    @app.get("/lich-su", response_class=HTMLResponse)
+    def lich_su(request: Request, con: int | None = None, nguoi=phu_huynh):
+        return ve(request, "lich_su.html", nguoi, ds=kho.con_cua(nguoi["id"]), con=con, nhat_ky=kho.nhat_ky(nguoi["id"], con))
+
+    @app.get("/muc-khac", response_class=HTMLResponse)
+    def muc_khac(request: Request, nguoi=phu_huynh):
+        return ve(request, "muc_khac.html", nguoi)

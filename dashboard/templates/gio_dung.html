@@ -1,0 +1,59 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import chon_con, chua_co_con, bt %}
+{% block ten %}Giờ dùng{% endblock %}
+{% block them_dau %}<script src="/static/lich.js" defer></script>{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Giờ dùng</h1></div>
+{% if not x %}{{ chua_co_con() }}{% else %}
+{{ chon_con(ds, x, '/gio-dung') }}
+<form id="gio-dung" method="post" action="/con/{{ x.id }}/gio-dung">
+  <section class="the khung">
+    <h2>{{ x.name }} được dùng bao lâu một ngày</h2>
+    <div class="han-muc">
+      {% for ten, chu, gia_tri in [('thuong', 'Ngày thường, thứ Hai tới thứ Sáu', luat.quota_weekday), ('cuoi_tuan', 'Cuối tuần, thứ Bảy và Chủ nhật', luat.quota_weekend)] %}
+      <div class="han">
+        <label for="{{ ten }}">{{ chu }}</label>
+        <output for="{{ ten }}">{{ gia_tri | phut }}</output>
+        <div class="han-keo">
+          <button type="button" class="nut tron" data-buoc="-15" aria-label="Bớt 15 phút">{{ bt('tru') }}</button>
+          <input type="range" id="{{ ten }}" name="{{ ten }}" min="0" max="{{ [480, gia_tri] | max }}" step="15" value="{{ gia_tri }}">
+          <button type="button" class="nut tron" data-buoc="15" aria-label="Thêm 15 phút">{{ bt('cong') }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="the khung">
+    <h2>Khung giờ được mở máy</h2>
+    <p class="mo">Kéo ngang trên một ngày để tô hoặc xóa giờ. Ngoài phần xanh, máy sẽ khóa dù còn phút.</p>
+    <div class="lich" id="lich">
+      <div class="lich-thuoc" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+      {% for chuoi in luat.schedule %}
+      <div class="lich-hang" data-ten="{{ THU[loop.index0] | replace('thứ', 'Thứ') }}">
+        <b>{{ THU[loop.index0] | replace('thứ', 'Thứ') }}</b>
+        <span class="lich-chu">{% for k in (chuoi | lich).split(', ') %}<span>{{ k }}{{ ',' if not loop.last }}</span> {% endfor %}</span>
+        <div class="lich-o" aria-hidden="true">{% for o in chuoi %}<i{% if o == '1' %} class="mo"{% endif %}></i>{% endfor %}</div>
+        <button type="button" class="nut-chu lich-chep">{{ bt('chep') }}<span>Chép</span></button>
+        <input type="hidden" name="lich" value="{{ chuoi }}">
+      </div>
+      {% endfor %}
+    </div>
+    <p id="lich-bao" class="lich-bao" role="status" hidden></p>
+    <details class="chinh-tay">
+      <summary>Chỉnh bằng cách chọn giờ</summary>
+      <div class="chon chon-ngay" id="chon-ngay"><div>
+        {% for t in ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] %}<label><input type="checkbox" value="{{ loop.index0 }}" {{ 'checked' if loop.index < 6 }} aria-label="{{ THU[loop.index0] }}"><span>{{ t }}</span></label>{% endfor %}
+      </div></div>
+      <div class="tu-den">
+        <label>Từ <select id="tu">{% for i in range(48) %}<option value="{{ i }}" {{ 'selected' if i == 34 }}>{{ i | moc }}</option>{% endfor %}</select></label>
+        <label>Đến <select id="den">{% for i in range(1, 49) %}<option value="{{ i }}" {{ 'selected' if i == 41 }}>{{ i | moc }}</option>{% endfor %}</select></label>
+        <button type="button" class="nut xanh nho" data-to="1">Cho dùng</button>
+        <button type="button" class="nut do nho" data-to="0">Khóa</button>
+      </div>
+    </details>
+  </section>
+  <div class="thanh-luu" id="thanh-luu"><span>Có thay đổi chưa lưu</span>
+    <a class="nut nho trang" href="/gio-dung?con={{ x.id }}" id="bo-thay-doi">Bỏ</a><button class="nut nho xanh">Lưu</button></div>
+</form>
+{% endif %}
+{% endblock %}

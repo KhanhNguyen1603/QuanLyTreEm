@@ -1,13 +1,11 @@
 {% from "_ve.html" import bt %}
-{% macro muc(dia_chi, ten, hinh, lop='') -%}
-<li class="{{ lop }}"><a href="{{ dia_chi }}" {% if duong_dan == dia_chi %}aria-current="page"{% endif %}>{{ bt(hinh) }}<span>{{ ten }}</span>{{ caller() if caller }}</a></li>
-{%- endmacro %}
+{% set ds = MENU[nguoi.role] %}
 <nav class="menu" aria-label="Các trang">
   <ul>
-    {{ muc('/tong-quan', 'Tổng quan', 'nha') }}
-    {% call muc('/yeu-cau', 'Yêu cầu', 'thu') %}{% include "_so_cho.html" %}{% endcall %}
-    {{ muc('/bao-cao', 'Báo cáo', 'bieu-do') }}
-    {% for dia_chi, ten, hinh in MUC_KHAC %}{{ muc(dia_chi, ten, hinh, 'chi-may-tinh') }}{% endfor %}
-    <li class="chi-dien-thoai"><a href="/muc-khac" {% if duong_dan == '/muc-khac' or duong_dan in (MUC_KHAC | map(attribute=0) | list) %}aria-current="page"{% endif %}>{{ bt('them') }}<span>Mục khác</span></a></li>
+    {% for dia_chi, ten, hinh in ds %}
+    <li class="{{ 'chi-may-tinh' if loop.index > 3 }}"><a href="{{ dia_chi }}" {% if duong_dan == dia_chi %}aria-current="page"{% endif %}>{{ bt(hinh) }}<span>{{ ten }}</span>
+      {%- if dia_chi == '/yeu-cau' %}{% include "_so_cho.html" %}{% endif %}</a></li>
+    {% endfor %}
+    {% if ds | length > 3 %}<li class="chi-dien-thoai"><a href="/muc-khac" {% if duong_dan == '/muc-khac' or duong_dan in (ds[3:] | map(attribute=0) | list) %}aria-current="page"{% endif %}>{{ bt('them') }}<span>Mục khác</span></a></li>{% endif %}
   </ul>
 </nav>

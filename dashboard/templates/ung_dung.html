@@ -1,0 +1,52 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import chon_con, chua_co_con, bt %}
+{% block ten %}Ứng dụng và web{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Ứng dụng và web</h1></div>
+{% if not x %}{{ chua_co_con() }}{% else %}
+{{ chon_con(ds, x, '/ung-dung') }}
+<div class="luoi">
+<div class="chong">
+  <section class="the khung">
+    <h2>Theo nhóm</h2>
+    <p class="mo">Mặc định dành cho trẻ 6 đến 11 tuổi. Bấm là lưu ngay.</p>
+    <ul class="muc-ds">
+      {% for ma, ten in TEN_NHOM.items() %}{% set gt = luat.categories[ma] %}
+      <li><span>{{ ten }}</span>{% if gt is none %}<span class="nhan">Chờ chốt Q11</span>{% else %}{% with loai='nhom', muc=ma, cho=(gt == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="the khung" id="web">
+    <h2>Trang web riêng</h2>
+    <p class="mo">Mạnh hơn luật của nhóm, tính cả trang con.</p>
+    <form class="them-web" method="post" action="/con/{{ x.id }}/web">
+      <label for="muc" class="an-chu">Tên trang</label>
+      <input id="muc" name="muc" required maxlength="2000" placeholder="tro-choi.example" autocapitalize="none" autocomplete="off" spellcheck="false">
+      <button class="nut do nho" name="cho" value="false">Chặn</button>
+      <button class="nut xanh nho" name="cho" value="true">Cho phép</button>
+    </form>
+    <ul class="muc-ds">
+      {% for d in luat.domains | sort(attribute='domain') %}
+      <li><span class="ten-mien">{{ d.domain }}</span>{% with loai='web', muc=d.domain, cho=(d.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}
+        <form method="post" action="/con/{{ x.id }}/web/bo"><input type="hidden" name="muc" value="{{ d.domain }}"><button class="nut-hinh" aria-label="Bỏ {{ d.domain }} khỏi danh sách">{{ bt('xoa') }}</button></form></li>
+      {% else %}<li class="mo">Chưa có trang nào.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="the khung">
+    <h2>Luôn được mở</h2>
+    <p class="mo">Để con an toàn, không ai chặn được các trang này.</p>
+    <ul class="muc-ds">{% for m in luon_mo %}<li><span>{{ m.name }} <small>{{ m.domain }}</small></span><span class="nhan xanh">Luôn mở</span></li>{% endfor %}</ul>
+  </section>
+</div>
+  <section class="the khung">
+    <h2>Ứng dụng trên máy của {{ x.name }}</h2>
+    <p class="mo">Đổi tên tệp vẫn bị nhận ra.</p>
+    <ul class="muc-ds">
+      {% for a in luat.apps | sort(attribute='name') %}
+      <li><span>{{ a.name }} <small>{{ TEN_NHOM[a.category] }}</small></span>{% with loai='app', muc=a.sha256, cho=(a.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

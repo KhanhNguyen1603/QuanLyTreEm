@@ -1,0 +1,19 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import thu %}
+{% block ten %}Ghép máy{% endblock %}
+{% block noi_dung %}
+<div class="the hep">
+  <div class="giua">{{ thu(x) }}</div>
+  <h1>Ghép máy cho {{ x.name }}</h1>
+  <p class="ma"><span>{{ ma_ghep.code[:4] }}</span><span>{{ ma_ghep.code[4:] }}</span></p>
+  <p class="giua mo">Mã hết hạn lúc {{ luc(ma_ghep.expires_at) }}, chỉ dùng được một lần.</p>
+  <ol class="buoc">
+    <li>Trên máy của {{ x.name }}, đăng nhập Windows bằng tài khoản quản trị rồi mở phần cài đặt OGK.</li>
+    <li>Nhập mã ở trên.</li>
+    <li>Chọn tài khoản Windows của {{ x.name }}.</li>
+    <li>Đọc OGK ghi lại những gì và xác nhận đồng ý. Nên để {{ x.name }} ngồi xem cùng.</li>
+  </ol>
+  <p class="ghi-chu">Không cần gõ mật khẩu web của bạn trên máy con.</p>
+  <a class="nut trang rong" href="/con-va-may">Quay lại</a>
+</div>
+{% endblock %}

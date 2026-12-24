@@ -1,0 +1,58 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import bt, thu %}
+{% block ten %}Con và máy{% endblock %}
+{% macro mk(id) %}<label for="{{ id }}">Mật khẩu của ba mẹ</label><input id="{{ id }}" name="mat_khau" type="password" autocomplete="off" required>{% endmacro %}
+{% block noi_dung %}
+<div class="chao"><h1>Con và máy</h1></div>
+<div class="luoi">
+  {% for x in ds %}
+  <section class="the khung" aria-labelledby="con-ten-{{ x.id }}">
+    <div class="con-dau">{{ thu(x) }}<div><h2 id="con-ten-{{ x.id }}">{{ x.name }}</h2><p class="mo ten-mien">{{ x.age }} tuổi, đăng nhập bằng {{ x.email }}</p></div></div>
+    <h3 class="muc-nho">Máy tính</h3>
+    <ul class="may-ds">
+      {% for m in x.may %}
+      <li><details class="mo-ra"><summary>{{ bt('may') }}<span>{{ m.name }}<small>Tài khoản Windows: {{ m.windows_user }}</small></span></summary>
+        <form method="post" action="/may/{{ m.id }}/go">
+          <p>Gỡ máy này thì OGK không còn đếm giờ hay chặn gì trên đó. Muốn dùng lại phải ghép từ đầu.</p>
+          {{ mk('mk-may-%d' % m.id) }}<button class="nut do nho">Gỡ {{ m.name }}</button></form></details></li>
+      {% else %}<li class="mo">Chưa ghép máy nào.</li>{% endfor %}
+    </ul>
+    <form method="post" action="/con-va-may/{{ x.id }}/ghep-may"><button class="nut {{ 'trang' if x.may else 'vang' }} nho">{{ bt('cong') }}Ghép thêm máy</button></form>
+    <h3 class="muc-nho">Tài khoản</h3>
+    <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Đặt lại mật khẩu cho {{ x.name }}</span></summary>
+      <form method="post" action="/con-va-may/{{ x.id }}/mat-khau">
+        <label for="moi-{{ x.id }}">Mật khẩu mới của con</label><input id="moi-{{ x.id }}" name="moi" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="goi-y">Ít nhất 10 ký tự. Một câu con dễ nhớ là tốt nhất.</p>
+        <label for="lai-{{ x.id }}">Gõ lại</label><input id="lai-{{ x.id }}" name="nhap_lai" type="password" autocomplete="new-password" required>
+        {{ mk('mk-con-%d' % x.id) }}<button class="nut vang nho">Đặt mật khẩu mới</button></form></details>
+    <details class="mo-ra nguy"><summary>{{ bt('xoa') }}<span>Xóa toàn bộ dữ liệu của {{ x.name }}</span></summary>
+      <form method="post" action="/con-va-may/{{ x.id }}/xoa-du-lieu">
+        <p><strong>Không lấy lại được.</strong> Xóa lịch sử dùng máy của {{ x.name }} trên server và trong bộ nhớ của máy con. Lịch sử thay đổi vẫn giữ một dòng ghi rằng đã xóa.</p>
+        {{ mk('mk-xoa-%d' % x.id) }}<button class="nut do nho">Xóa dữ liệu của {{ x.name }}</button></form></details>
+  </section>
+  {% endfor %}
+  <section class="the khung">
+    <details class="mo-ra to" {{ 'open' if loi or not ds }}><summary>{{ bt('cong') }}<span>Thêm con</span></summary>
+      {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
+      <form method="post" action="/con-va-may">
+        <div class="hai-o"><div><label for="ten">Tên con</label><input id="ten" name="ten" required maxlength="40" value="{{ cu.ten if cu }}"></div>
+          <div><label for="tuoi">Tuổi</label><input id="tuoi" name="tuoi" type="number" min="3" max="17" required value="{{ cu.tuoi if cu }}"></div></div>
+        <fieldset class="chon chon-hinh"><legend>Bạn đồng hành</legend><div>
+          {% for ma, ten in HINH.items() %}<label><input type="radio" name="hinh" value="{{ ma }}" {{ 'checked' if ma == (cu.hinh if cu else 'ho') }}><span><img src="/static/hinh/{{ ma }}.svg" alt="" width="56" height="56">{{ ten }}</span></label>{% endfor %}</div></fieldset>
+        <label for="email">Email để con đăng nhập</label><input id="email" name="email" type="email" autocomplete="off" required value="{{ cu.email if cu }}">
+        <p class="goi-y">Chỉ dùng làm tên đăng nhập, OGK không gửi thư tới đây.</p>
+        <label for="mat_khau">Mật khẩu của con</label><input id="mat_khau" name="mat_khau" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="goi-y">Ít nhất 10 ký tự. Một câu con dễ nhớ là tốt nhất.</p>
+        <label for="nhap_lai">Gõ lại</label><input id="nhap_lai" name="nhap_lai" type="password" autocomplete="new-password" required>
+        <button class="nut vang rong">Thêm con</button>
+      </form></details>
+  </section>
+  <section class="the khung">
+    <h2>Tài khoản của bạn</h2>
+    <p class="mo ten-mien">{{ nguoi.name }}, {{ nguoi.email }}</p>
+    <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Tạo mã khôi phục mới</span></summary>
+      <form method="post" action="/ma-khoi-phuc"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
+        {{ mk('mk-ma') }}<button class="nut vang nho">Tạo mã mới</button></form></details>
+  </section>
+</div>
+{% endblock %}

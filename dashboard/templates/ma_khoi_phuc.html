@@ -1,0 +1,15 @@
+{% extends "nen.html" %}
+{% block ten %}Mã khôi phục{% endblock %}
+{% block noi_dung %}
+<div class="the hep">
+  <h1>Mã khôi phục của bạn</h1>
+  <p class="mo">Khi quên mật khẩu, bạn cần mã này để vào lại.</p>
+  <p class="ma ma-dai">{% for doan in ma_moi.split('-') %}<span>{{ doan }}</span>{% endfor %}</p>
+  <ul class="nhac">
+    <li><strong>Chép ra giấy ngay bây giờ.</strong> Mã chỉ hiện một lần.</li>
+    <li>Cất ở chỗ con không thấy. Ai có mã này thì vào được tài khoản của bạn.</li>
+    <li>Người quản trị không có mã này và không lấy lại giúp được.</li>
+  </ul>
+  <a class="nut vang rong" href="/tong-quan">Mình đã chép xong</a>
+</div>
+{% endblock %}

@@ -21,3 +21,24 @@
   </div>
 </div>
 {% endmacro %}
+
+{# Hàng chọn con ở đầu trang #}
+{% macro chon_con(ds, x, duong) %}
+{% if ds | length > 1 %}<nav class="vien-con" aria-label="Chọn con">{% for k in ds %}
+  <a href="{{ duong }}?con={{ k.id }}" {% if x and k.id == x.id %}aria-current="true"{% endif %}>{{ thu(k) }}{{ k.name }}</a>{% endfor %}</nav>{% endif %}
+{% endmacro %}
+
+{% macro chua_co_con() %}
+<div class="the trong"><img src="/static/hinh/gau-tim.svg" alt="" width="130" height="134">
+  <p>Chưa có con nào trong tài khoản này.</p><a class="nut vang" href="/con-va-may">Thêm con</a></div>
+{% endmacro %}
+
+{# Một cột biểu đồ: phút, mốc cao nhất của biểu đồ, hạn mức (nếu có) #}
+{% macro cot(phut, cao_nhat, han=None, an_0=False) %}
+{% set h = (150 * phut / cao_nhat) | round(1) %}{% set y = 180 - h %}
+<svg class="cot" width="48" height="182" aria-hidden="true">
+  {% if phut %}<path class="cot-dung" d="M12 180V{{ y + [6, h] | min }}q0-{{ [6, h] | min }} 6-{{ [6, h] | min }}h12q6 0 6 {{ [6, h] | min }}V180z"/>{% endif %}
+  {% if han is not none %}<line class="cot-han" x1="2" x2="46" y1="{{ 180 - (150 * han / cao_nhat) | round(1) }}" y2="{{ 180 - (150 * han / cao_nhat) | round(1) }}"/>{% endif %}
+  <text x="24" y="{{ y - 7 }}" text-anchor="middle">{{ phut | gon if phut else '' if an_0 else '0' }}</text>
+</svg>
+{% endmacro %}

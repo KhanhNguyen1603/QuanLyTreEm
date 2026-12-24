@@ -1,0 +1,12 @@
+{% extends "nen.html" %}
+{% block ten %}Tài khoản phụ huynh{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Tài khoản phụ huynh</h1></div>
+<p class="loi-dan">Trang này chỉ có tài khoản. Quản trị không xem được con, máy hay việc dùng máy của gia đình nào.</p>
+<ul class="the nhat-ky">
+  {% for a in ds %}<li><div><h3>{{ a.name }}</h3><p class="mo ten-mien">{{ a.email }}</p><p class="mo">Tạo {{ luc(a.created_at) }}</p></div>
+    <span class="nhan {{ 'xanh' if a.status == 'active' else 'do' }}">{{ 'Đang dùng' if a.status == 'active' else 'Đang khóa' }}</span>
+    <form method="post" action="/quan-tri/{{ a.id }}/{{ 'khoa' if a.status == 'active' else 'mo' }}">
+      <button class="nut nho {{ 'do' if a.status == 'active' else 'xanh' }}" aria-label="{{ 'Khóa' if a.status == 'active' else 'Mở lại' }} {{ a.email }}">{{ 'Khóa' if a.status == 'active' else 'Mở lại' }}</button></form></li>{% endfor %}
+</ul>
+{% endblock %}

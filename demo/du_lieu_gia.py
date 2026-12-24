@@ -63,6 +63,8 @@ def _luat(id_, child_id, version, thuong, cuoi_tuan):
         + [{"name": t, "sha256": bam(t), "category": "tro_choi" if t == "Roblox" else "mang_xa_hoi",
             "action": "block"} for t in APP_CHAN],
         "domains": [{"domain": t, "action": "block"} for t in TEN_MIEN_CHAN],
+        "categories": {"giao_duc": "allow", "giai_tri": "allow", "tro_choi": "allow", "mang_xa_hoi": "block",
+                       "khong_phu_hop": "block", "chua_phan_loai": None},  # None: chờ chốt Q11
     }
 
 
@@ -141,12 +143,20 @@ def tao(ngay=None):
     def nhat_ky(id_, child, field, cu, moi, ts, ip="192.168.1.20"):
         return {"id": id_, "ts": ts, "actor_id": 1, "ip": ip, "child_id": child, "field": field, "old": cu, "new": moi}
 
+    def tai_khoan(id_, role, email, name, tuoi_ngay, child_id=None, status="active"):
+        return {"id": id_, "role": role, "email": email, "name": name, "child_id": child_id, "status": status,
+                "created_at": luc(tuoi_ngay, 20, 10), "recovery_hash": None}
+
     return {
         "now": nay.isoformat(),
         "accounts": [
-            {"id": 1, "role": "parent", "email": "me.lan@example.com", "name": "Mẹ Lan", "child_id": None},
-            {"id": 2, "role": "child-view", "email": "be.an@example.com", "name": "An", "child_id": 1},
-            {"id": 3, "role": "child-view", "email": "be.binh@example.com", "name": "Bình", "child_id": 2},
+            tai_khoan(1, "parent", "me.lan@example.com", "Mẹ Lan", 40),
+            tai_khoan(2, "child-view", "be.an@example.com", "An", 40, 1),
+            tai_khoan(3, "child-view", "be.binh@example.com", "Bình", 39, 2),
+            tai_khoan(4, "admin", "quan.tri@example.com", "Quản trị", 60),
+            # Hai phụ huynh dưới đây chưa có con, chỉ để trang admin có hơn một dòng.
+            tai_khoan(5, "parent", "ba.minh@example.com", "Ba Minh", 12),
+            tai_khoan(6, "parent", "me.hanh@example.com", "Mẹ Hạnh", 33, status="locked"),
         ],
         "children": [
             {"id": 1, "parent_id": 1, "name": "An", "age": 8, "avatar": "ho"},
@@ -174,6 +184,16 @@ def tao(ngay=None):
             yeu_cau(5, 1, 1, "more_time", 15, "", "Con vẽ gần xong bức tranh tặng bà.", luc(0, 19, 21)),
             yeu_cau(6, 2, 2, "wrong_block", None, "thu-vien-sach.example", "Con cần tìm truyện cho bài tập đọc.",
                     luc(0, 18, 52)),
+        ],
+        # Miễn chặn vĩnh viễn (NT6): không ai tắt được, kể cả phụ huynh.
+        "always_allowed": [
+            {"name": "Cổng thông tin của trường", "domain": "truong-cua-con.example"},
+            {"name": "Tổng đài bảo vệ trẻ em 111", "domain": "tongdai111.vn"},
+            {"name": "Dịch vụ khẩn cấp 113, 114, 115", "domain": "khan-cap.example"},
+        ],
+        "enrollments": [],  # mã ghép đôi: {code, child_id, expires_at}
+        "admin_log": [
+            {"id": 1, "ts": luc(6, 9, 30), "actor_id": 4, "ip": "192.168.1.5", "account_id": 6, "action": "lock"},
         ],
         "audit": [
             nhat_ky(1, 1, "quota_weekday", "60", "90", luc(5, 20, 15)),

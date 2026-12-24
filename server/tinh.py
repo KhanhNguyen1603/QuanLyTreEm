@@ -60,3 +60,89 @@ def chu_ngay(luc, nay):
     if lech == -1:
         return f"{gio} ngày mai"
     return f"{THU[luc.weekday()]} {luc.strftime('%d/%m')}, {gio}"
+
+
+def chu_gon(phut):
+    """Dạng ngắn để ghi trên cột biểu đồ: 45p, 1h05."""
+    return f"{phut // 60}h{phut % 60:02d}" if phut >= 60 else f"{phut}p"
+
+
+# ---------- báo cáo ----------
+def theo_ngay(events, luat, child_id, nay, so_ngay=7):
+    """Số phút của từng ngày, ngày cũ đứng trước. `han` là hạn mức đang đặt, chưa tính phút cộng thêm."""
+    ds = []
+    for lui in range(so_ngay - 1, -1, -1):
+        ngay = nay.date() - timedelta(days=lui)
+        ds.append({"ngay": ngay, "phut": phut_da_dung(events, child_id, ngay), "han": han_muc(luat, ngay)})
+    return ds
+
+
+def theo_gio(events, child_id, ngay):
+    """Số phút dùng trong từng giờ của một ngày. Lượt dùng vắt qua hai giờ thì chia cho đúng giờ."""
+    giay = [0] * 24
+    for e in _cua_ngay(events, child_id, ngay, "app_stop"):
+        cuoi = datetime.fromisoformat(e["ts"])
+        dau = cuoi - timedelta(seconds=e["duration_sec"])
+        while dau < cuoi:
+            het_gio = dau.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+            toi = min(cuoi, het_gio)
+            if dau.date() == ngay:
+                giay[dau.hour] += (toi - dau).total_seconds()
+            dau = toi
+    return [round(g / 60) for g in giay]
+
+
+def khung_gio(gio, it_nhat=6):
+    """Đoạn giờ cần vẽ: từ giờ đầu tới giờ cuối có dùng, nới ra cho đủ `it_nhat` cột."""
+    co = [i for i, p in enumerate(gio) if p] or [17]
+    dau, cuoi = co[0], co[-1] + 1
+    while cuoi - dau < it_nhat:
+        dau, cuoi = max(0, dau - 1), min(24, cuoi + 1)
+    return range(dau, cuoi)
+
+
+def dem(events, child_id, tu, den, loai, theo="luot", toi_da=10):
+    """Bảng xếp hạng `subject` của các sự kiện thuộc `loai`, theo số lượt hoặc theo thời lượng (phút)."""
+    tong = {}
+    for e in events:
+        if e["child_id"] == child_id and e["type"] in loai and tu <= datetime.fromisoformat(e["ts"]).date() <= den:
+            tong[e["subject"]] = tong.get(e["subject"], 0) + (e["duration_sec"] if theo == "phut" else 1)
+    xep = sorted(tong.items(), key=lambda x: (-x[1], x[0]))[:toi_da]
+    return [(ten, so // 60 if theo == "phut" else so) for ten, so in xep]
+
+
+# ---------- lịch 7x48 ----------
+def chu_moc(o):
+    return f"{o // 2:02d}:{'30' if o % 2 else '00'}"
+
+
+def chu_lich(chuoi):
+    """Đổi chuỗi 48 ký tự 0/1 thành chữ: '17:00–20:30'."""
+    khoang, dau = [], None
+    for i, c in enumerate(chuoi + "0"):
+        if c == "1" and dau is None:
+            dau = i
+        elif c == "0" and dau is not None:
+            khoang.append(f"{chu_moc(dau)}–{chu_moc(i)}")
+            dau = None
+    if khoang == ["00:00–24:00"]:
+        return "cả ngày"
+    return ", ".join(khoang) or "khóa cả ngày"
+
+
+# ---------- nhật ký, viết cho người đọc ----------
+TEN_NHOM = {
+    "giao_duc": "Giáo dục", "giai_tri": "Giải trí", "mang_xa_hoi": "Mạng xã hội", "tro_choi": "Trò chơi",
+    "khong_phu_hop": "Không phù hợp lứa tuổi", "chua_phan_loai": "Chưa phân loại",
+}
+TEN_MUC = {
+    "quota_weekday": "Hạn mức ngày thường", "quota_weekend": "Hạn mức cuối tuần", "schedule": "Lịch tuần",
+    "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "command": "Lệnh ngay",
+    "child": "Tài khoản của con", "device": "Máy của con", "data": "Dữ liệu", "recovery": "Mã khôi phục",
+}
+
+
+def chu_nhat_ky(dong):
+    """Trả (tên mục, giá trị cũ, giá trị mới) bằng chữ dễ đọc."""
+    doi = (lambda v: chu_phut(v) if v else "") if dong["field"].startswith("quota_") else (lambda v: v)
+    return TEN_MUC.get(dong["field"], dong["field"]), doi(dong["old"]), doi(dong["new"])

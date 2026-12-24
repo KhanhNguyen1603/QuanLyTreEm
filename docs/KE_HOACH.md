@@ -35,7 +35,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` AI làm xong, chờ sinh viên kiểm, `[x]`
 | Q3 | Trẻ tắt khay: mở lại mấy lần, cách nhau bao lâu? Trong lúc chờ có khóa máy không? (Mở không được thì agent phải dừng, đề bắt buộc) | 2 |
 | Q8 | Lọc web cả máy hay chỉ khi trẻ đang ngồi trước máy? | 2 |
 | Q9 | Chỉnh đồng hồ, gỡ cài đặt, khay bị tắt ghi ở đâu, vì 9 loại sự kiện của đề không có? Gợi ý: nhật ký kiểm toán | 3 |
-| Q15 | "Xóa toàn bộ dữ liệu của con tôi" xóa tới đâu: sự kiện, yêu cầu, tài khoản của trẻ, ghép đôi? Gợi ý: vẫn giữ một dòng nhật ký rằng đã xóa | 3 |
+| Q15 | "Xóa toàn bộ dữ liệu của con tôi" xóa tới đâu: sự kiện, yêu cầu, tài khoản của trẻ, ghép đôi? Gợi ý: vẫn giữ một dòng nhật ký rằng đã xóa. Xóa sự kiện của hôm nay làm số phút đã dùng về 0, tức là trẻ được thêm một lượt hạn mức: cần giữ riêng con số này tới hết ngày | 3 |
 | Q10 | Ân hạn 60 giây nằm trước hay sau mốc hết giờ? Gợi ý: là 60 giây cuối trước mốc, để vẫn khóa đúng trong 5 giây; "Khóa ngay" không có ân hạn | 4 |
 | Q11 | Tên miền "chưa phân loại": cho qua, chặn, hay cho qua và báo phụ huynh? | 4 |
 | Q13 | "+15 phút" và "Mở khóa" thắng luật nào? Gợi ý: +15 phút thắng cả hạn mức lẫn lịch cho tới khi hết 15 phút; Mở khóa chỉ gỡ "Khóa ngay" | 4 |
@@ -89,13 +89,13 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [x] Một tệp dữ liệu giả dùng chung, có đúng hình dạng dữ liệu mà server sẽ trả về sau này
 - [x] Phong cách giao diện theo ảnh mẫu của sinh viên (xem G7 trong `QUYET_DINH.md`)
 - [x] Web chung: trang đăng ký phụ huynh, trang đăng nhập (email + mật khẩu), đăng nhập giả vào vai phụ huynh hoặc trẻ
-- [ ] Web phụ huynh: tổng quan và biểu đồ ngày, tuần; top 10 ứng dụng, top 10 tên miền, số lần chặn
-- [ ] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
-- [ ] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu
+- [~] Web phụ huynh: tổng quan và biểu đồ ngày, tuần; top 10 ứng dụng, top 10 tên miền, số lần chặn
+- [~] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
+- [~] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu
 - [ ] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
 - [ ] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ
 - [ ] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
-- [ ] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
+- [~] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
 - [ ] Cửa sổ của agent: thông báo khởi động, lý do bị chặn và ai đặt luật, cảnh báo 10, 5, 1 phút, đếm ngược ân hạn
 - [ ] Dùng được trên điện thoại
 

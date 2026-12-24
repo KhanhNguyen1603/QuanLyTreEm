@@ -11,19 +11,22 @@
   <link rel="icon" href="/static/ogk.svg" type="image/svg+xml">
   <script src="/static/vendor/htmx-2.0.4.min.js" defer></script>
   <script src="/static/ogk.js" defer></script>
+  {% block them_dau %}{% endblock %}
 </head>
-<body class="{{ 'co-menu' if nguoi and nguoi.role == 'parent' else '' }}">
+<body class="{{ 'co-menu' if nguoi and MENU[nguoi.role] else '' }}">
 {% if du_lieu_gia %}<p class="bang-gia"><strong>DỮ LIỆU GIẢ</strong> Không có máy nào bị khóa thật.</p>{% endif %}
 {% if nguoi %}
 <header class="dau">
   <a class="ten-sp" href="/"><img src="/static/ogk.svg" alt="" width="34" height="34">OGK</a>
-  {% if nguoi.role == 'parent' %}{% include "_menu.html" %}{% endif %}
+  {% if MENU[nguoi.role] %}{% include "_menu.html" %}{% endif %}
   <form class="thoat" method="post" action="/dang-xuat">
     <span>{{ nguoi.name }}</span><button class="nut-chu">{{ bt('ra') }} Đăng xuất</button>
   </form>
 </header>
 {% endif %}
 <p id="bao-loi" class="bao-loi" role="alert" hidden></p>
-<main id="noi-dung">{% block noi_dung %}{% endblock %}</main>
+<main id="noi-dung">
+{% if bao %}<p class="bao {{ 'loi' if bao.loi }}" role="{{ 'alert' if bao.loi else 'status' }}">{{ bao.chu }}</p>{% endif %}
+{% block noi_dung %}{% endblock %}</main>
 </body>
 </html>

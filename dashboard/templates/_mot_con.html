@@ -36,7 +36,7 @@
   </div>
   <div class="con-nut">
     {% macro nut(lenh, chu, hinh, lop='', tat=False) %}
-    <form method="post" action="/con/{{ id }}/{{ lenh }}" hx-post="/con/{{ id }}/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <form method="post" action="/con/{{ id }}/lenh/{{ lenh }}" hx-post="/con/{{ id }}/lenh/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
       <button class="nut {{ lop }}" {{ 'disabled' if tat }} aria-label="{{ '+' if lenh == 'cong-gio' }}{{ chu }} cho {{ t.con.name }}">{{ bt(hinh) }}{{ chu }}</button>
     </form>
     {% endmacro %}

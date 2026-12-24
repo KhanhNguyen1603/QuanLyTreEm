@@ -33,7 +33,7 @@ def test_mo_ngay_nao_cung_con_dung_so_phut_va_dung_trong_lich(ngay):
 
 def test_mot_me_hai_be_ba_may():
     d = tao()
-    assert [a["role"] for a in d["accounts"]].count("parent") == 1
+    assert {c["parent_id"] for c in d["children"]} == {1}
     assert (len(d["children"]), len(d["devices"])) == (2, 3)
     assert len({e["ts"][:10] for e in d["events"]}) == 7
 
