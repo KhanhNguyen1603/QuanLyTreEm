@@ -427,7 +427,7 @@ def tao_docx(nguon, dich):
             p.paragraph_format.space_before = Pt(60)
         if dong.startswith("# "):
             p.paragraph_format.space_before = Pt(110)
-            for v in p._p.xpath("./w:pPr/w:pBdr"):
+            for v in tl.styles["Title"].element.xpath("./w:pPr/w:pBdr"):  # bỏ vạch kẻ có sẵn trong kiểu Title
                 v.getparent().remove(v)
     tl.add_page_break()
     p = tl.add_paragraph()

@@ -203,15 +203,15 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 
 **Sinh viên thử:** bấm "Khóa ngay" và bấm giờ; ngắt mạng 3 phút rồi nối lại; mở lại link tự đăng nhập đã dùng.
 ## Phiên 6: Kiểm thử và đo M1-M6
-- [ ] Tối thiểu 15 unit test và 5 kịch bản tích hợp, có ảnh kết quả
+- [~] Tối thiểu 15 unit test và 5 kịch bản tích hợp, có ảnh kết quả (415 đạt trên Linux, 418 trên Windows)
 - [~] Bộ tên miền thử là bảng có cột "kết quả mong đợi": 50 tên miền phải chặn (thêm miền mô phỏng cho đủ) và 20 trang giáo dục phải cho qua. Tỉ lệ chặn = chặn đúng / 50, từ 95%; chặn nhầm trang giáo dục = 0
 - [ ] Sai số đếm giờ tối đa 30 giây mỗi giờ, so với đồng hồ bấm tay
-- [ ] M1 sơ đồ gói tin và ảnh Wireshark
-- [ ] M2 bảng so sánh 4 phương án theo 5 tiêu chí
-- [ ] M3 thử thật tối thiểu 7 đường vòng
+- [~] M1 sơ đồ gói tin (còn thiếu ảnh Wireshark, sinh viên chụp từ `docs/so-lieu/goi_dns.pcap`)
+- [~] M2 bảng so sánh 4 phương án theo 5 tiêu chí
+- [~] M3 thử thật tối thiểu 7 đường vòng (đã thử 10; chưa thử VPN, Safe Mode, USB, tài khoản Windows khác)
 - [~] M4 CPU, RAM, độ trễ DNS p50/p95, độ trễ chính sách, mỗi phép đo từ 30 mẫu; tắt Claude Code khi đo
 - [~] M5 ba kịch bản lỗi và thời gian phục hồi
-- [ ] M6 chống chỉnh đồng hồ
+- [~] M6 chống chỉnh đồng hồ
 
 **Số liệu lấy từ lần chạy thật. Chưa đo thì để "CHƯA ĐO".**
 
@@ -220,10 +220,11 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [ ] Thử cài theo README trên snapshot "máy sạch" trong 15 phút
 - [~] `PRIVACY.md` và bản cho trẻ đọc (có mục email của trẻ)
 - [~] `THREATMODEL.md`: từ 8 mối đe dọa, có "trẻ là người tấn công" và "bị lạm dụng để theo dõi người lớn"; checklist ASVS; phạm vi sử dụng hợp pháp
-- [ ] `BaoCao.docx` 20-30 trang, phân công và phần trăm đóng góp ghi đúng thực tế
-- [ ] `BaoCaoKyThuatMang.pdf` gồm M1-M6
-- [ ] `AI_USAGE.md` rà lại; `docs/ai-chat/` đủ các phiên và mục lục
-- [ ] `demo/video.mp4` 5-7 phút, có phụ đề hoặc thuyết minh
+- [~] `BaoCao.docx` 20-30 trang, dựng từ `docs/nguon/BaoCao.md` bằng `tools/tao_bao_cao.py`
+- [ ] Sinh viên điền bìa, phân công và phần trăm đóng góp đúng thực tế; cập nhật mục lục trong Word
+- [~] `BaoCaoKyThuatMang.pdf` gồm M1-M6
+- [~] `AI_USAGE.md` rà lại; `docs/ai-chat/` đã xuất ba phiên và mục lục, chưa commit, chờ sinh viên đọc. Xuất lại ngay trước khi nộp
+- [ ] `demo/video.mp4` 5-7 phút, có phụ đề hoặc thuyết minh. Kịch bản: `docs/KICH_BAN_VIDEO.md`
 
 ## Cảnh trong video, cũng là thứ tự ưu tiên
 1. Giới thiệu và kiến trúc

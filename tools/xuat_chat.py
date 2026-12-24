@@ -27,6 +27,7 @@ BI_MAT = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"eyJ[\w-]{10,}\.[\w-]+\.[\w-]+"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.S),
+    re.compile(r"\b(?:[A-Z0-9]{4} ){3}[A-Z0-9]{4}\b"),  # mã khôi phục của phụ huynh
 ]
 GAN = re.compile(
     r"""(?i)((?:password|passwd|mat_khau|secret|token|api_key)\w*\\?["']?\s*[:=]\s*\\?["'])([^"'\\\n]{6,})""")
@@ -35,7 +36,20 @@ THE_DAN = re.compile(r"[ \t]*</?pasted_content[^>]*>[ \t]*\n?")  # thẻ Claude 
 HE_THONG = re.compile(r"<(local-command|command-|task-notification|bash-)")
 
 
+def bi_mat_env():
+    """Mọi giá trị trong .env của dự án, để che cả khi chúng nằm giữa câu."""
+    tep = DU_AN / ".env"
+    dong = tep.read_text(encoding="utf-8-sig").splitlines() if tep.exists() else []
+    gia_tri = [d.partition("=")[2].strip().strip('"') for d in dong if not d.lstrip().startswith("#")]
+    return [v for v in gia_tri if len(v) >= 8]
+
+
+ENV = bi_mat_env()
+
+
 def che(s):
+    for v in ENV:
+        s = s.replace(v, "[ĐÃ CHE]")
     for m in BI_MAT:
         s = m.sub("[ĐÃ CHE]", s)
     return GAN.sub(r"\1[ĐÃ CHE]", s)
