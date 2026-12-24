@@ -3,9 +3,11 @@
 Chỉ thay hai thứ: named pipe (đổi thành một lần qua JSON, đúng như pipe làm) và Windows (MayGia). Cần có màn hình.
 """
 
+import gc
 import json
 import sys
 import time
+import weakref
 from datetime import timedelta
 
 import pytest
@@ -309,3 +311,16 @@ def test_yeu_cau_hom_qua_khong_chan_be_xin_hom_nay(nha):
     assert w.ket_qua == "luu"
     nha.nhip()
     assert nha.nguon.dang_xin()[0] == 15 and "hôm qua" not in nha.nguon.dang_xin()[1]  # cái hôm nay thì vẫn chỉ được một
+
+
+def test_cua_so_da_dong_thi_tra_lai_bo_nho(nha):
+    """Gặp lúc đo M4: 50 trang bị chặn làm khay giữ thêm gần 100 MB, vì CustomTkinter còn nhớ cửa sổ đã đóng."""
+    cu, so_hinh = [], lambda: len(nha.ud.goc.tk.call("image", "names"))
+    dau = so_hinh()
+    for ten in ("con_gio", "ghi_nhan", "con_gio", "ghi_nhan"):
+        nha.ud.mo(ten)
+        cu.append(weakref.ref(nha.ud.dang_mo.pop(ten)))
+        cu[-1]().destroy()
+    assert so_hinh() <= dau + 4  # hình trả ngay, chỉ còn hình nhỏ trên thanh tiêu đề
+    gc.collect()
+    assert [r() for r in cu] == [None] * 4

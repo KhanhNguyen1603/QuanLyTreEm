@@ -59,6 +59,11 @@ class CuaSo(ctk.CTkToplevel):
             for cho in (1, 20, 60, 150, 400):  # mili giây
                 self.after(cho, tra_lai)
 
+    def destroy(self):
+        super().destroy()
+        # CustomTkinter 6.0.0 quên xóa cửa sổ đã đóng khỏi bảng này, nên mỗi lần báo chặn khay giữ thêm hơn 2 MB
+        ctk.ScalingTracker.window_dpi_scaling_dict.pop(self, None)
+
     def bat_dau(self):
         """Đặt các biến riêng của cửa sổ, chạy một lần trước khi vẽ."""
 

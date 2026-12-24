@@ -149,6 +149,10 @@ class Canh(ctk.CTkCanvas):
         self.trong_nut = []  # (chữ, mép trái, mép phải của nút), để test đo lề
         self._anh = []  # Tk không tự giữ ảnh, mất tham chiếu là ảnh biến mất
 
+    def destroy(self):
+        super().destroy()
+        self._anh.clear()  # trả hình ngay, không đợi Python dọn rác: mỗi cửa sổ có hơn 2 MB hình
+
     def _d(self, n):
         return round(n * self.s)
 

@@ -1,0 +1,88 @@
+﻿ten_mien,nhom,mong_doi,thuc_te,ma_ogk,so_dia_chi_ogk,ma_goc,so_dia_chi_goc,bang_chung,dat
+facebook.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+www.facebook.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+m.facebook.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+static.xx.fbcdn.net,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+messenger.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+instagram.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+www.instagram.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+threads.net,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+tiktok.com,Mạng xã hội,chan,chan,3,0,0,3,so với DNS gốc,đạt
+www.tiktok.com,Mạng xã hội,chan,chan,3,0,0,9,so với DNS gốc,đạt
+m.tiktok.com,Mạng xã hội,chan,chan,3,0,0,9,so với DNS gốc,đạt
+x.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+twitter.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+pbs.twimg.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+snapchat.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+discord.com,Mạng xã hội,chan,chan,3,0,0,5,so với DNS gốc,đạt
+discord.gg,Mạng xã hội,chan,chan,3,0,0,5,so với DNS gốc,đạt
+reddit.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+www.reddit.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+pinterest.com,Mạng xã hội,chan,chan,3,0,0,4,so với DNS gốc,đạt
+linkedin.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+web.telegram.org,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+t.me,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+web.whatsapp.com,Mạng xã hội,chan,chan,3,0,0,1,so với DNS gốc,đạt
+zalo.me,Mạng xã hội,chan,chan,3,0,0,2,so với DNS gốc,đạt
+chat.zalo.me,Mạng xã hội,chan,chan,3,0,0,2,so với DNS gốc,đạt
+bsky.app,Mạng xã hội,chan,chan,3,0,0,8,so với DNS gốc,đạt
+twitch.tv,Mạng xã hội,chan,chan,3,0,0,4,so với DNS gốc,đạt
+voz.vn,Mạng xã hội,chan,chan,3,0,0,3,so với DNS gốc,đạt
+quora.com,Mạng xã hội,chan,chan,3,0,0,2,so với DNS gốc,đạt
+dns.google,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+cloudflare-dns.com,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+mozilla.cloudflare-dns.com,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+one.one.one.one,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+dns.quad9.net,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+doh.opendns.com,Điểm cuối DoH,chan,chan,3,0,0,1,so với DNS gốc,đạt
+dns.adguard-dns.com,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+dns.nextdns.io,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+doh.cleanbrowsing.org,Điểm cuối DoH,chan,chan,3,0,0,2,so với DNS gốc,đạt
+use-application-dns.net,Điểm cuối DoH,chan,chan,3,0,0,1,so với DNS gốc,đạt
+khong-phu-hop-01.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-02.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-03.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-04.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-05.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-06.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-07.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-08.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-09.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+khong-phu-hop-10.example,Mô phỏng cần chặn,chan,chan,3,0,3,0,nhật ký chặn của agent,đạt
+vi.wikipedia.org,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+khanacademy.org,Giáo dục,mo,mo,0,4,0,4,so với DNS gốc,đạt
+scratch.mit.edu,Giáo dục,mo,mo,0,4,0,4,so với DNS gốc,đạt
+code.org,Giáo dục,mo,mo,0,4,0,4,so với DNS gốc,đạt
+geogebra.org,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+phet.colorado.edu,Giáo dục,mo,mo,0,2,0,2,so với DNS gốc,đạt
+openlibrary.org,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+www.britannica.com,Giáo dục,mo,mo,0,2,0,2,so với DNS gốc,đạt
+dictionary.cambridge.org,Giáo dục,mo,mo,0,2,0,2,so với DNS gốc,đạt
+translate.google.com,Giáo dục,mo,mo,0,8,0,8,so với DNS gốc,đạt
+classroom.google.com,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+moet.gov.vn,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+nlv.gov.vn,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+hust.edu.vn,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+hcmus.edu.vn,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+uit.edu.vn,Giáo dục,mo,mo,0,1,0,1,so với DNS gốc,đạt
+hocmai.vn,Giáo dục,mo,mo,0,3,0,3,so với DNS gốc,đạt
+olm.vn,Giáo dục,mo,mo,0,3,0,3,so với DNS gốc,đạt
+violympic.vn,Giáo dục,mo,mo,0,6,0,6,so với DNS gốc,đạt
+vioedu.vn,Giáo dục,mo,mo,0,2,0,2,so với DNS gốc,đạt
+youtubekids.com,Giải trí phù hợp lứa tuổi,mo,mo,0,4,0,4,so với DNS gốc,đạt
+pbskids.org,Giải trí phù hợp lứa tuổi,mo,mo,0,4,0,4,so với DNS gốc,đạt
+sesamestreet.org,Giải trí phù hợp lứa tuổi,mo,mo,0,2,0,2,so với DNS gốc,đạt
+nickjr.com,Giải trí phù hợp lứa tuổi,mo,mo,0,3,0,3,so với DNS gốc,đạt
+cartoonnetwork.com,Giải trí phù hợp lứa tuổi,mo,mo,0,4,0,4,so với DNS gốc,đạt
+lego.com,Giải trí phù hợp lứa tuổi,mo,mo,0,4,0,4,so với DNS gốc,đạt
+crayola.com,Giải trí phù hợp lứa tuổi,mo,mo,0,1,0,1,so với DNS gốc,đạt
+disney.com,Giải trí phù hợp lứa tuổi,mo,mo,0,1,0,1,so với DNS gốc,đạt
+kimdong.com.vn,Giải trí phù hợp lứa tuổi,mo,mo,0,1,0,1,so với DNS gốc,đạt
+thieunien.vn,Giải trí phù hợp lứa tuổi,mo,mo,0,1,0,1,so với DNS gốc,đạt
+roblox.com,Trò chơi trực tuyến,mo,mo,0,1,0,1,so với DNS gốc,đạt
+minecraft.net,Trò chơi trực tuyến,mo,mo,0,1,0,1,so với DNS gốc,đạt
+poki.com,Trò chơi trực tuyến,mo,mo,0,2,0,2,so với DNS gốc,đạt
+crazygames.com,Trò chơi trực tuyến,mo,mo,0,2,0,2,so với DNS gốc,đạt
+coolmathgames.com,Trò chơi trực tuyến,mo,mo,0,2,0,2,so với DNS gốc,đạt
+chess.com,Trò chơi trực tuyến,mo,mo,0,5,0,5,so với DNS gốc,đạt
+lichess.org,Trò chơi trực tuyến,mo,mo,0,2,0,2,so với DNS gốc,đạt

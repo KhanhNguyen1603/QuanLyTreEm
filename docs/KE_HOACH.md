@@ -204,7 +204,7 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 **Sinh viên thử:** bấm "Khóa ngay" và bấm giờ; ngắt mạng 3 phút rồi nối lại; mở lại link tự đăng nhập đã dùng.
 ## Phiên 6: Kiểm thử và đo M1-M6
 - [ ] Tối thiểu 15 unit test và 5 kịch bản tích hợp, có ảnh kết quả
-- [ ] Bộ tên miền thử là bảng có cột "kết quả mong đợi": 50 tên miền phải chặn (thêm miền mô phỏng cho đủ) và 20 trang giáo dục phải cho qua. Tỉ lệ chặn = chặn đúng / 50, từ 95%; chặn nhầm trang giáo dục = 0
+- [~] Bộ tên miền thử là bảng có cột "kết quả mong đợi": 50 tên miền phải chặn (thêm miền mô phỏng cho đủ) và 20 trang giáo dục phải cho qua. Tỉ lệ chặn = chặn đúng / 50, từ 95%; chặn nhầm trang giáo dục = 0
 - [ ] Sai số đếm giờ tối đa 30 giây mỗi giờ, so với đồng hồ bấm tay
 - [ ] M1 sơ đồ gói tin và ảnh Wireshark
 - [ ] M2 bảng so sánh 4 phương án theo 5 tiêu chí
