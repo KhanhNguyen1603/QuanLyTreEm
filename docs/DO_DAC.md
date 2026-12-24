@@ -24,6 +24,20 @@ Tệp `docs/so-lieu/goi_dns.pcap`, mở bằng Wireshark. Lệnh: `python -m too
 - Trang được phép (`vi.wikipedia.org`): hỏi 127.0.0.1:53, OGK hỏi tiếp 192.168.122.1:53, nhận trả lời rồi chuyển lại.
 - Ảnh chụp Wireshark: CHƯA CÓ.
 
+## SafeSearch và DoH trong Edge thật (F2)
+Edge 159 chạy bằng tài khoản Be, ở chế độ không hiện cửa sổ (headless) vì màn hình đang khóa.
+
+| Thử | Kết quả | Ảnh trong `anh/` |
+| :-- | :-- | :-- |
+| Google | Báo đang lọc và không đổi được. DNS của `www.google.com` trùng `forcesafesearch.google.com` | `safesearch-google.png` |
+| Bing | Báo bắt buộc lọc. Trang ghi lý do là "quốc gia hoặc khu vực", chưa so với lúc tắt OGK nên không chắc là nhờ OGK. DNS trùng `strict.bing.com` | `safesearch-bing.png` |
+| YouTube | "DNS restrictions are on, Moderate" cho cả 5 tên miền | `safesearch-youtube.png` |
+| DoH tự động (Cloudflare) | Edge quay về DNS của máy: TikTok bị chặn, Wikipedia mở được | `doh-tu-dong-*.png` |
+| DoH bắt buộc (Cloudflare) | Không trang nào mở được, kể cả Wikipedia. Bé không lách được, muốn vào mạng lại thì tắt DoH | `doh-bat-buoc-khong-trang-nao-mo.png` |
+
+- Trang kiểm tra của YouTube bản **tiếng Việt** luôn ghi "đang tắt", kể cả khi đang bật. Phải mở trình duyệt bằng tiếng Anh mới thấy đúng.
+- DoH được bật bằng cách ghi vào tệp cấu hình của Edge, không bấm tay trong trang cài đặt.
+
 ## M3: Các cách lách, chạy bằng quyền của Be
 | Cách lách | Kết quả thử thật |
 | :-- | :-- |
@@ -78,7 +92,14 @@ Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do
 ## M6: Chỉnh đồng hồ
 - Bằng quyền quản trị, chỉnh đồng hồ sang ngày hôm sau rồi khởi động lại dịch vụ: số phút đã dùng của hôm nay không bị xóa, có dòng `clock` trong nhật ký kiểm toán ở cả hai lần chỉnh.
 - Lùi đồng hồ lại một ngày làm các cửa sổ của khay đứng im, vì thư viện Tk hẹn giờ theo đồng hồ máy. Dịch vụ phát hiện và mở khay mới sau 32 giây.
+- **Lùi đúng 3 giờ** (22:00 thành 19:00, 24/12, có mạng): số phút đã dùng giữ 102, còn lại giữ 48, cả sau khi khởi động lại dịch vụ. Web ghi `22:00 24/12 -> 19:00 24/12`. Lúc thử, màn hình của Be đang khóa nên đồng hồ đếm không chạy. Ảnh: `anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png`.
 - Chưa thử chỉnh đồng hồ trong lúc mất mạng.
 
+## Kết quả test tự động, 24/12
+- Linux: 415 đạt, 3 bỏ qua. Bảng ở `so-lieu/ket_qua_test_linux.txt`, ảnh `anh/ket-qua-test-linux.png` dựng từ tệp đó.
+- Windows 11: 418 đạt (319 phần chung, 99 phần cửa sổ chạy trong phiên của Be).
+
 ## Còn CHƯA ĐO
+Giới hạn giờ theo nhóm với một trò chơi thật trên Windows: CHƯA THỬ TRÊN WINDOWS.
+
 Sai số đếm giờ so với đồng hồ bấm tay (tối đa 30 giây mỗi giờ), các dòng CHƯA THỬ ở M3, ảnh Wireshark của M1.
