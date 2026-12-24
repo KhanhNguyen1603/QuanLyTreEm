@@ -75,3 +75,20 @@ def test_dang_xuat_huy_phien_o_server(me):
     me.post("/dang-xuat")
     me.cookies.set("ogk_phien", cu)
     assert me.get("/tong-quan", follow_redirects=False).status_code == 303
+
+
+def test_go_sai_dia_chi_thi_thay_trang_tieng_viet(app, me):
+    from fastapi.testclient import TestClient
+    for khach in (me, TestClient(app, base_url="https://127.0.0.1:8443")):
+        r = khach.get("/khong-co-trang")
+        assert r.status_code == 404 and "Không có trang này." in r.text and "<html" in r.text
+    assert me.get("/con/1/lenh/khoa").status_code == 404  # tải lại một địa chỉ chỉ dành để gửi
+    assert me.get("/api/khong-co").json() and me.get("/static/khong-co.css").status_code == 404
+
+
+def test_trang_cua_me_tu_cap_nhat(me):
+    """Con xin giờ mà mẹ đang mở sẵn trang thì phải tự hiện. Nút bấm bên trong không được thừa hưởng cách lấy số mới."""
+    for duong, khung in (("/tong-quan", "cac-con"), ("/yeu-cau", "ds-yeu-cau")):
+        the = re.search(f'<div [^>]*id="{khung}"[^>]*>', me.get(duong).text).group()
+        for can in (f'hx-get="{duong}', f'hx-select="#{khung}"', "every 15s", 'hx-disinherit="*"', 'hx-select-oob="#so-cho"'):
+            assert can in the, (duong, can)

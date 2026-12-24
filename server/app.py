@@ -15,11 +15,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
 
 from server import api_may, mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
 from server.chung import DuLieuSai, KhongCo
@@ -211,6 +213,13 @@ def tao_app(kho, tep_ca=None):
     @app.exception_handler(RequestValidationError)  # gõ tay địa chỉ sai, ví dụ ?con=abc
     def _(request, exc):
         return ve(request, "loi.html", nguoi_dung(request), 404, loi="Không tìm thấy mục này.")
+
+    @app.exception_handler(HTTPException)
+    async def _(request, exc):
+        """Gõ sai địa chỉ thì hiện trang tiếng Việt. Đường của máy bé, tệp tĩnh và lỗi khác thì trả như thường."""
+        if exc.status_code not in (404, 405) or request.url.path.startswith(("/api/", "/static/")):
+            return await http_exception_handler(request, exc)
+        return await run_in_threadpool(ve, request, "loi.html", nguoi_dung(request), 404, loi="Không có trang này.")
 
     @app.exception_handler(DuLieuSai)
     def _(request, exc):

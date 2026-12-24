@@ -131,7 +131,7 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [x] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
 - [x] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
 - [x] Cửa sổ của agent: thông báo khởi động, lý do bị chặn và ai đặt luật, cảnh báo 10, 5, 1 phút, đếm ngược ân hạn
-- [ ] Dùng được trên điện thoại
+- [~] Dùng được trên điện thoại (AI xem 12 trang ở khổ 390 x 844 bằng trình duyệt, chưa thử trên điện thoại thật)
 
 **Sinh viên thử:** bấm hết mọi nút; mở hai trình duyệt hai vai trò; thu cửa sổ bằng cỡ điện thoại; nhờ một người chưa biết đồ án nhìn xem có hiểu không. Chỉnh giao diện xong ở phiên này, sau đỡ phải sửa.
 

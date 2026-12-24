@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from agent import goi_dns as g
+from agent import dns_proxy, goi_dns as g
 from agent.dns_may import DnsMay, lenh_dat
 from agent.dns_proxy import KIEM, TTL_TOI_DA, DnsProxy, hoi_may_chu
 
@@ -130,6 +130,29 @@ def test_mat_mang_thi_bao_loi_may_chu(tren):
     finally:
         p.tat()
     assert not p.con_song()
+
+
+def test_rot_mot_goi_thi_hoi_lai(proxy, tren, monkeypatch):
+    """Gặp ở máy ảo: DNS của mạng chậm một lần là bé thấy trang lỗi."""
+    goc, lan = dns_proxy.hoi_may_chu, []
+
+    def rot_goi_dau(*a):
+        lan.append(a)
+        if len(lan) == 1:
+            raise TimeoutError
+        return goc(*a)
+    monkeypatch.setattr(dns_proxy, "hoi_may_chu", rot_goi_dau)
+    assert hoi(proxy, "binh-thuong.example")[:2] == (g.OK, ["192.0.2.7"]) and len(lan) == 2
+
+
+def test_mat_mang_han_thi_khong_hoi_mai(proxy, monkeypatch):
+    lan = []
+
+    def im(*a):
+        lan.append(a)
+        raise TimeoutError
+    monkeypatch.setattr(dns_proxy, "hoi_may_chu", im)
+    assert hoi(proxy, "binh-thuong.example")[0] == g.LOI_MAY_CHU and len(lan) == 2
 
 
 def test_cong_dang_bi_chiem_thi_bao_loi(tren):

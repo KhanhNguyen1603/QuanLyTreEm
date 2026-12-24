@@ -62,6 +62,12 @@ def test_khoa_ngay_khong_doi_so_phut_con_lai(luat):
     assert {**mo, "trang_thai": ""} == {**khoa, "trang_thai": ""}
 
 
+def test_gio_khoa_khong_bi_hut_mot_phut_vi_phan_le_cua_giay(luat):
+    """Gặp lúc thử tay: lịch tới 20:30 mà web ghi khóa lúc 20:29."""
+    t = tom_tat(luat, luc("19:46:10") + timedelta(milliseconds=700), 82 * 60 + .4, [(luc("18:34"), 30), (luc("19:06"), 15)])
+    assert f"{t['moc_lich']:%H:%M}" == "20:30" and t["con_lai"] == 53
+
+
 # ---------- +15 phút (Q13, tạm chọn) ----------
 def test_cong_gio_khi_het_han_muc(luat):
     cong = [(luc("19:00"), 15)]

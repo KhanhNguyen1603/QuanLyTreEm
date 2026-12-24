@@ -99,11 +99,19 @@ class DnsProxy:
         return tra or g.tao_tra(hoi, g.LOI_MAY_CHU)
 
     def _hoi_tren(self, goi):
-        for may_chu in self.tren():
-            try:
-                return g.ep_ttl(hoi_may_chu(goi, may_chu, self.cong_tren), TTL_TOI_DA)
-            except (OSError, g.GoiHong, struct.error):
-                continue
+        """Hỏi lần lượt các DNS của mạng. Cái nào quá giờ thì được hỏi thêm một lượt: UDP rớt một gói là chuyện thường,
+        mà báo lỗi ngay thì trình duyệt không tự hỏi lại."""
+        con = list(self.tren())
+        for _ in range(2):
+            qua_gio = []
+            for may_chu in con:
+                try:
+                    return g.ep_ttl(hoi_may_chu(goi, may_chu, self.cong_tren), TTL_TOI_DA)
+                except TimeoutError:
+                    qua_gio.append(may_chu)
+                except (OSError, g.GoiHong, struct.error):
+                    pass
+            con = qua_gio
         return None
 
     def _tim_kiem_an_toan(self, hoi, dich):

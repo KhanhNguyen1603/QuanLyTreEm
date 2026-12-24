@@ -1,5 +1,6 @@
 """Lúc này máy được dùng không, còn bao lâu, và khi nào phải cảnh báo hay khóa."""
 
+import math
 from datetime import timedelta
 
 from server import tinh
@@ -47,7 +48,7 @@ def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
     if chac_chan and giay_toi(chac_chan) > con_lai:
         con_lai, vi = giay_toi(chac_chan), "han_muc" if tinh.duoc_dung_theo_lich(luat, chac_chan) else "lich"
     if con_lai > 0:
-        return {"trang_thai": "mo", "con_lai": int(con_lai), "vi": vi}
+        return {"trang_thai": "mo", "con_lai": math.ceil(con_lai), "vi": vi}  # cắt phần lẻ thì giờ khóa 20:30 hiện thành 20:29
     return {"trang_thai": "het_gio" if toi_nghi > 0 else "ngoai_lich", "con_lai": 0, "vi": "han_muc" if toi_nghi > 0 else "lich"}
 
 

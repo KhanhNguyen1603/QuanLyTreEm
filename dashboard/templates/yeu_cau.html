@@ -2,6 +2,7 @@
 {% block ten %}Yêu cầu{% endblock %}
 {% block noi_dung %}
 <div class="chao"><h1>Yêu cầu của con</h1></div>
+<div id="ds-yeu-cau" hx-get="/yeu-cau?trang={{ da_xong.trang }}" hx-select="#ds-yeu-cau" hx-select-oob="#so-cho" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">
 {% if dang_cho %}<div class="luoi">{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% else %}<div class="the trong"><img src="/static/hinh/gau.svg" alt="" width="110" height="106"><p>Không có yêu cầu nào đang chờ.</p></div>{% endif %}
 {% if da_xong %}
@@ -9,4 +10,5 @@
 <div class="the ds-xong">{% for y in da_xong %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% with ds_trang = da_xong, duong = '/yeu-cau?', neo = '#da-xong' %}{% include "_trang.html" %}{% endwith %}
 {% endif %}
+</div>
 {% endblock %}
