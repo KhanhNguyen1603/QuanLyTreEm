@@ -65,6 +65,7 @@ Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QU
 | Q18 | Khóa 15 phút theo email: bé cố ý gõ sai để khóa mẹ thì sao? | 3 |
 | Q19 | Mã hóa những trường nào | 3 |
 | Q20 | Nhật ký kiểm toán có tự xóa sau 90 ngày không | 3 |
+| Q21 | 5 phút không chạm chuột phím đầu tiên có tính giờ không | 4 |
 
 Phát sinh thêm thì đánh số tiếp.
 
@@ -90,6 +91,9 @@ Phát sinh thêm thì đánh số tiếp.
 - Đếm giờ bằng đồng hồ đơn điệu, nhưng máy ngủ dậy có thể tạo một khoảng nhảy lớn: không được tính vào thời gian dùng. Khởi động lại máy thì đồng hồ này về đầu, nên phải lưu số phút đã dùng.
 - "Hôm nay" tính theo giờ server đã đối chiếu, không theo đồng hồ máy trẻ. Khởi động lại khi mất mạng thì lấy mốc muộn hơn giữa giờ tin cậy đã lưu lần cuối và đồng hồ máy, không bao giờ lùi.
 - Chứng chỉ tự tạo: ngày bắt đầu lùi lại một ngày, để thử lùi đồng hồ không làm hỏng kết nối. Chứng chỉ phải ghi đủ các địa chỉ sẽ dùng (127.0.0.1, IP mạng LAN). Trình duyệt máy trẻ và điện thoại cần cài CA của phòng lab.
+- Nối agent với server (phiên 5): web đang tính "+15 phút" chỉ cộng vào hạn mức, còn agent cho mở cả khi ngoài lịch (Q13). Web phải dùng chung `agent/tinh_toan/luat_gio.py`, nếu không hai bên nói khác nhau.
+- `ly_do_chan` trên server chưa biết bảng phân loại, nên trang bị chặn theo nhóm sẽ không hiện ở mục "Báo chặn nhầm" của bé. Ngoài ra sự kiện chỉ ghi tên cấp hai, nên mẹ chặn `game.truong.edu.vn` thì bé báo `truong.edu.vn`: bấm Bỏ chặn phải gỡ đúng luật đang chặn.
+- Bảng ứng dụng trên server chưa có cột tên tệp (`exe`), agent cần cột này để nhận ra ứng dụng vừa tự cập nhật.
 - Máy ảo dùng mạng NAT: điện thoại không vào thẳng được server trong máy ảo. Khi thử điện thoại, chạy server trên máy Linux.
 
 ## Chuẩn bị (sinh viên)
@@ -153,6 +157,14 @@ Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ng
 
 ## Phiên 4: Hoàn thiện agent
 Chưa nối server: chính sách, giờ server và yêu cầu của trẻ lấy từ một nguồn giả, phiên 5 thay bằng thật.
+
+**Đã có phần tính toán** trong `agent/tinh_toan/` (24/12/2026), chưa gọi Windows, xem thử bằng `python -m agent.tinh_toan`. Các mục dưới vẫn để `[ ]` vì chưa có tác dụng trên máy:
+- [~] Tính hạn mức, lịch, "+15 phút", mốc cảnh báo và ân hạn (`luat_gio.py`)
+- [~] Đếm giờ, bỏ lúc khóa màn hình, rảnh quá 5 phút, máy ngủ; giờ tin cậy khi đồng hồ bị chỉnh (`thoi_gian.py`)
+- [~] Lọc tên miền, SafeSearch, luôn mở, DoH; bảng phân loại 224 mục (`ten_mien.py`, `phan_loai.csv`)
+- [~] Nhận diện ứng dụng bằng SHA-256 rồi tới tên tệp (`ung_dung.py`)
+
+Còn lại trên Windows:
 - [ ] Hạn mức ngày, lịch 7×48, khóa trong 5 giây khi ngoài giờ
 - [ ] Không đếm khi máy khóa hoặc không thao tác quá 5 phút
 - [ ] Cảnh báo 10, 5, 1 phút; ân hạn 60 giây

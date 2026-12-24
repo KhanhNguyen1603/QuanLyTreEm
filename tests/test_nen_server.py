@@ -151,6 +151,7 @@ def test_moi_cho_doc_ghi_tep_deu_ghi_ro_utf8():
         for n in ast.walk(ast.parse(tep.read_text(encoding="utf-8"))):
             ten = n.func.attr if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) else getattr(getattr(n, "func", None), "id", "")
             la_mo = ten in ("read_text", "write_text") or (ten == "open" and isinstance(n.func, ast.Name))
-            if la_mo and not any(k.arg == "encoding" for k in n.keywords):
+            nhi_phan = any(isinstance(x, ast.Constant) and isinstance(x.value, str) and "b" in x.value for x in n.args[1:2]) if la_mo else False
+            if la_mo and not nhi_phan and not any(k.arg == "encoding" for k in n.keywords):
                 sai.append(f"{tep.name}:{n.lineno}")
     assert not sai

@@ -109,3 +109,32 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Lý do:** đề ghi thời hạn lưu trữ là 90 ngày, không nói ngoại lệ.
 - **Nhược điểm:** sau 90 ngày không tra được ai đã đổi luật.
 - **Đổi ở đâu:** hàm `don_cu` trong `server/kho.py`.
+
+## Phiên 4, phần tính toán, ngày 24/12/2026
+Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
+
+### Q10. Ân hạn 60 giây nằm ở đâu
+- **Tạm chọn:** là 60 giây cuối trước mốc, trùng với cảnh báo 1 phút, nên chỉ hiện một cửa sổ đếm ngược. "Khóa ngay" không có ân hạn.
+- **Bị loại:** thêm 60 giây sau mốc, vì sẽ trái yêu cầu khóa trong 5 giây.
+- **Đổi ở đâu:** `AN_HAN` và `BaoGio` trong `agent/tinh_toan/luat_gio.py`.
+
+### Q11. Tên miền chưa phân loại
+- **Tạm chọn:** cho qua, vẫn ghi tên cấp hai để ba mẹ thấy trong báo cáo. Trên web vẫn ghi "Chờ chốt Q11".
+- **Bị loại:** chặn hết, vì phần lớn trang bình thường không nằm trong 224 mục, bé sẽ không dùng được mạng.
+- **Rủi ro:** trang xấu chưa có trong bảng thì vẫn mở được.
+
+### Q13. "+15 phút" và "Mở khóa" thắng luật nào
+- **Tạm chọn:** từ lúc mẹ bấm, bé chắc chắn được đủ số phút đó, dù hết hạn mức hay ngoài lịch. Bấm khi còn không quá 15 phút tới giờ nghỉ thì giờ nghỉ lùi 15 phút; bấm từ sớm thì giờ nghỉ giữ nguyên. "Khóa ngay" thắng "+15 phút". "Mở khóa" chỉ gỡ "Khóa ngay".
+- **Lý do:** bé xin lúc 20:25, giờ nghỉ 20:30, thì mẹ hiểu "+15" là tới 20:45. Còn mẹ cộng lúc 18:00 thì không có ý cho thức khuya hơn.
+- **Đổi ở đâu:** `phan_cong` trong `agent/tinh_toan/luat_gio.py`.
+
+### Q14. Ứng dụng lạ
+- **Tạm chọn:** cho chạy và báo ba mẹ. Ứng dụng đổi mã băm nhưng còn trùng tên tệp thì theo luật cũ.
+- **Bị loại:** chặn hết, vì mỗi lần Windows hay ứng dụng cập nhật là bé bị chặn nhầm.
+- **Rủi ro:** bé vừa sửa tệp vừa đổi tên thì chạy được cho tới khi ba mẹ chặn. Phải nêu ở M3.
+
+### Q21. Năm phút không chạm chuột phím đầu tiên
+- **Tạm chọn:** vẫn tính giờ, từ phút thứ sáu mới ngừng đếm.
+- **Lý do:** bé có thể đang xem phim. Trừ ngược 5 phút thì đồng hồ của bé tự nhảy lùi, khó hiểu.
+- **Rủi ro:** bé bỏ đi mà không khóa màn hình thì mất 5 phút.
+- **Đổi ở đâu:** `DemGio.nhip` trong `agent/tinh_toan/thoi_gian.py`.
