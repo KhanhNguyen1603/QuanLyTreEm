@@ -1,0 +1,23 @@
+{# Các mảnh vẽ dùng lại nhiều nơi #}
+{% macro bt(ten) %}<svg class="bt" aria-hidden="true"><use href="/static/hinh/bieu-tuong.svg#{{ ten }}"/></svg>{% endmacro %}
+
+{% macro thu(con, lop='') %}<img class="thu {{ lop }}" src="/static/hinh/{{ con.avatar }}.svg" alt="" width="56" height="54">{% endmacro %}
+
+{# Vòng giờ: cam là đã dùng, xanh lá là còn lại. Có id để HTMX đổi số thì vòng chạy mượt sang vị trí mới. #}
+{% macro vong(t) %}
+{% set phan = (100 * t.da_dung / t.tong) if t.tong else 100 %}
+<div class="vong {{ 'nghi' if t.trang_thai != 'mo' }}">
+  <svg viewBox="0 0 200 200" role="img" aria-label="Còn {{ t.con_lai | phut }}">
+    <circle class="vong-con" cx="100" cy="100" r="86" pathLength="100"/>
+    <circle class="vong-dung" id="vong-{{ t.con.id }}" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="{{ [phan, 100] | min | round(1) }} 200" transform="rotate(-90 100 100)"/>
+  </svg>
+  <div class="vong-chu" aria-hidden="true">
+    {% if t.trang_thai == 'khoa' %}{{ bt('khoa') }}<span>Đang khóa</span>
+    {% elif t.trang_thai == 'ngoai_lich' %}{{ bt('dong-ho') }}<span>Ngoài giờ</span>
+    {% elif t.trang_thai == 'het_gio' %}{{ bt('dong-ho') }}<span>Hết giờ</span>
+    {% else %}<span>Còn</span>
+      {% if t.con_lai >= 60 %}<b class="hai">{{ t.con_lai // 60 }}<small>giờ</small>{{ '%02d' % (t.con_lai % 60) }}</b>{% else %}<b>{{ t.con_lai }}</b>{% endif %}
+      <span>phút</span>{% endif %}
+  </div>
+</div>
+{% endmacro %}

@@ -92,8 +92,8 @@ class KhoGia:
 
     # --- yêu cầu ---
     def yeu_cau(self, parent_id, dang_cho=None):
-        ten = {c["id"]: c["name"] for c in self.con_cua(parent_id)}
-        ds = [{**y, "child_name": ten[y["child_id"]]} for y in self.d["requests"] if y["child_id"] in ten
+        con = {c["id"]: c for c in self.con_cua(parent_id)}
+        ds = [{**y, "child": con[y["child_id"]]} for y in self.d["requests"] if y["child_id"] in con
               and (dang_cho is None or (y["status"] == "pending") == dang_cho)]
         return sorted(ds, key=lambda y: y["answered_at"] or y["created_at"], reverse=True)
 

@@ -1,9 +1,12 @@
 {% extends "nen.html" %}
 {% block ten %}Đăng ký{% endblock %}
 {% block noi_dung %}
-<div class="hep">
-  <h1>Đăng ký cho ba mẹ</h1>
-  <p class="mo">Tài khoản của con do ba mẹ tạo sau khi đăng nhập.</p>
+<div class="canh">
+  <img class="canh-thu" src="/static/hinh/canh-dang-nhap.svg" alt="" width="480" height="200">
+  <div class="the canh-the">
+  <img class="canh-tay" src="/static/hinh/canh-tay.svg" alt="" width="480" height="56">
+  <h1>Tài khoản cho ba mẹ</h1>
+  <p class="mo giua">Tài khoản của con do ba mẹ tạo sau khi đăng nhập.</p>
   {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
   <form method="post" action="/dang-ky">
     <label for="ten">Con gọi bạn là gì</label>
@@ -16,9 +19,10 @@
     <p class="goi-y">Ít nhất 10 ký tự.{% if du_lieu_gia %} Bản xem thử không lưu mật khẩu, nhưng đừng gõ mật khẩu thật.{% endif %}</p>
     <label for="nhap_lai">Gõ lại mật khẩu</label>
     <input id="nhap_lai" name="nhap_lai" type="password" autocomplete="new-password" required>
-    <button class="nut chinh rong">Tạo tài khoản</button>
+    <button class="nut vang rong">Tạo tài khoản</button>
   </form>
-  <p>OGK chỉ dùng cho máy của con mình. Con luôn thấy OGK đang chạy và xem được mọi thứ OGK ghi lại.</p>
-  <p>Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+  <p class="ghi-chu">OGK chỉ dùng cho máy của con mình. Con luôn thấy OGK đang chạy và xem được mọi thứ OGK ghi lại.</p>
+  <p class="giua">Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+</div>
 </div>
 {% endblock %}

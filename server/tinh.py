@@ -45,6 +45,9 @@ def chu_phut(phut):
     return f"{gio} giờ {le} phút" if le else f"{gio} giờ"
 
 
+THU = ["thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật"]
+
+
 def chu_ngay(luc, nay):
     """19:21 | hôm qua, 19:40 | thứ Hai 21/12, 17:25"""
     luc = datetime.fromisoformat(luc) if isinstance(luc, str) else luc
@@ -56,5 +59,4 @@ def chu_ngay(luc, nay):
         return f"hôm qua, {gio}"
     if lech == -1:
         return f"{gio} ngày mai"
-    thu = ["thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật"][luc.weekday()]
-    return f"{thu} {luc.strftime('%d/%m')}, {gio}"
+    return f"{THU[luc.weekday()]} {luc.strftime('%d/%m')}, {gio}"

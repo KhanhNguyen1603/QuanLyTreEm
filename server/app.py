@@ -16,9 +16,9 @@ from server.kho_gia import KhongCo, KhoGia
 
 GIAO_DIEN = Path(__file__).resolve().parent.parent / "dashboard"
 COOKIE = "ogk_phien"
-MUC_KHAC = [  # (địa chỉ, tên, phần sẽ vẽ)
-    ("/gio-dung", "Giờ dùng"), ("/ung-dung", "Ứng dụng và trang web"),
-    ("/con-va-may", "Con và máy"), ("/lich-su", "Lịch sử thay đổi"),
+MUC_KHAC = [  # (địa chỉ, tên, biểu tượng)
+    ("/gio-dung", "Giờ dùng", "dong-ho"), ("/ung-dung", "Ứng dụng và web", "khien"),
+    ("/con-va-may", "Con và máy", "may"), ("/lich-su", "Lịch sử thay đổi", "lich-su"),
 ]
 NHA = {"parent": "/tong-quan", "child-view": "/be"}
 
@@ -159,7 +159,8 @@ def tao_app(kho=None):
     # ---------- phụ huynh ----------
     @app.get("/tong-quan", response_class=HTMLResponse)
     def tong_quan(request: Request, nguoi=phu_huynh):
-        return ve(request, "tong_quan.html", nguoi,
+        thu = tinh.THU[kho.nay.weekday()]
+        return ve(request, "tong_quan.html", nguoi, hom_nay=f"{thu[0].upper()}{thu[1:]}, {kho.nay:%d/%m}",
                   ds=[kho.tinh_hinh(nguoi["id"], c["id"]) for c in kho.con_cua(nguoi["id"])])
 
     @app.post("/con/{child_id}/{lenh}")

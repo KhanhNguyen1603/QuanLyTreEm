@@ -1,8 +1,18 @@
 {% extends "nen.html" %}
 {% block ten %}Tổng quan{% endblock %}
 {% block noi_dung %}
-<h1>Hôm nay</h1>
-{% for t in ds %}{% include "_mot_con.html" %}{% else %}
-<p>Chưa có con nào trong tài khoản này. Thêm con ở mục <a href="/con-va-may">Con và máy</a>, rồi ghép máy của con.</p>
-{% endfor %}
+<div class="chao">
+  <h1>Chào {{ nguoi.name }}!</h1>
+  <p>{{ hom_nay }}</p>
+</div>
+<svg width="0" height="0" class="an-chu" aria-hidden="true"><defs>
+  <linearGradient id="mau-dung" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb21f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+  <linearGradient id="mau-con" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bdc6a"/><stop offset="1" stop-color="#12c17a"/></linearGradient>
+</defs></svg>
+{% if ds %}
+<div class="luoi">{% for t in ds %}{% include "_mot_con.html" %}{% endfor %}</div>
+{% else %}
+<div class="the trong"><img src="/static/hinh/gau-tim.svg" alt="" width="130" height="134">
+  <p>Chưa có con nào trong tài khoản này.</p><a class="nut vang" href="/con-va-may">Thêm con</a></div>
+{% endif %}
 {% endblock %}

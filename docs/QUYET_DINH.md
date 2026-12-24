@@ -43,3 +43,11 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Bị loại:** React. Hợp hơn cho bảng lịch 7×48, nhưng cả đồ án chỉ có một màn hình như vậy.
 - **Nhược điểm chấp nhận:** bảng lịch phải tự viết JavaScript; phải cẩn thận để mảnh trang tự thay không xóa chữ đang gõ; server trả cả HTML (cho web) lẫn JSON (cho agent).
 - **Ai chốt:** sinh viên.
+
+### G7. Phong cách giao diện
+- **Chọn:** theo tinh thần ba ảnh mẫu sinh viên đưa: nền xanh trời pha mint, thẻ trắng bo tròn, vòng cam và xanh lá, nút viên thuốc, thú viền nâu, bong bóng thoại, mây và sao. Web tiết chế hơn khay vì phụ huynh cũng dùng.
+- **Lý do của sinh viên:** bản đầu thô, cứng và xấu; cửa sổ khay dành cho trẻ nên được nhiều hình và màu hơn.
+- **Cách làm:** hổ, gấu, mây, biểu tượng tự vẽ bằng `tools/ve_nhan_vat.py`, không cắt từ ảnh mẫu. Font Baloo 2 và Nunito (giấy phép OFL) để trong dự án.
+- **Màu có nghĩa cố định:** cam là đã dùng, xanh lá là còn lại hoặc đồng ý, vàng là cộng giờ, đỏ san hô là khóa.
+- **Không lấy từ ảnh mẫu, vì trái đề:** ô gửi ảnh chụp màn hình và ô dán đường dẫn đầy đủ (NT2). Không lấy nút "Cài đặt phụ huynh", vì phụ huynh chỉ dùng web.
+- **Ai chốt:** sinh viên chọn phong cách. Kết quả CHỜ SINH VIÊN XEM.

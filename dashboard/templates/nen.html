@@ -1,8 +1,10 @@
+{% from "_ve.html" import bt %}
 <!doctype html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#cfeaff">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
   <title>{% block ten %}OGK{% endblock %}{% if so_cho %} ({{ so_cho }}){% endif %}</title>
   <link rel="stylesheet" href="/static/ogk.css">
@@ -14,10 +16,10 @@
 {% if du_lieu_gia %}<p class="bang-gia"><strong>DỮ LIỆU GIẢ</strong> Không có máy nào bị khóa thật.</p>{% endif %}
 {% if nguoi %}
 <header class="dau">
-  <a class="ten-sp" href="/">OGK</a>
+  <a class="ten-sp" href="/"><img src="/static/ogk.svg" alt="" width="34" height="34">OGK</a>
   {% if nguoi.role == 'parent' %}{% include "_menu.html" %}{% endif %}
   <form class="thoat" method="post" action="/dang-xuat">
-    <span>{{ nguoi.name }}</span> <button class="nut-chu">Đăng xuất</button>
+    <span>{{ nguoi.name }}</span><button class="nut-chu">{{ bt('ra') }} Đăng xuất</button>
   </form>
 </header>
 {% endif %}

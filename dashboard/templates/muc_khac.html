@@ -1,6 +1,7 @@
 {% extends "nen.html" %}
+{% from "_ve.html" import bt %}
 {% block ten %}Mục khác{% endblock %}
 {% block noi_dung %}
-<h1>Mục khác</h1>
-<ul class="ds-muc">{% for dia_chi, ten in MUC_KHAC %}<li><a href="{{ dia_chi }}">{{ ten }}</a></li>{% endfor %}</ul>
+<div class="chao"><h1>Mục khác</h1></div>
+<ul class="the ds-muc">{% for dia_chi, ten, hinh in MUC_KHAC %}<li><a href="{{ dia_chi }}">{{ bt(hinh) }}{{ ten }}</a></li>{% endfor %}</ul>
 {% endblock %}

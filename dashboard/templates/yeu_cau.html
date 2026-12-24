@@ -1,10 +1,11 @@
 {% extends "nen.html" %}
 {% block ten %}Yêu cầu{% endblock %}
 {% block noi_dung %}
-<h1>Yêu cầu của con</h1>
-{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% else %}<p>Không có yêu cầu nào đang chờ.</p>{% endfor %}
+<div class="chao"><h1>Yêu cầu của con</h1></div>
+{% if dang_cho %}<div class="luoi">{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
+{% else %}<div class="the trong"><img src="/static/hinh/gau.svg" alt="" width="110" height="106"><p>Không có yêu cầu nào đang chờ.</p></div>{% endif %}
 {% if da_xong %}
 <h2 class="tach">Đã trả lời</h2>
-{% for y in da_xong %}{% include "_mot_yeu_cau.html" %}{% endfor %}
+<div class="the ds-xong">{% for y in da_xong %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% endif %}
 {% endblock %}

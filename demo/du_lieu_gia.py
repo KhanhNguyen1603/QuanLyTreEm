@@ -149,8 +149,8 @@ def tao(ngay=None):
             {"id": 3, "role": "child-view", "email": "be.binh@example.com", "name": "Bình", "child_id": 2},
         ],
         "children": [
-            {"id": 1, "parent_id": 1, "name": "An", "age": 8},
-            {"id": 2, "parent_id": 1, "name": "Bình", "age": 10},
+            {"id": 1, "parent_id": 1, "name": "An", "age": 8, "avatar": "ho"},
+            {"id": 2, "parent_id": 1, "name": "Bình", "age": 10, "avatar": "gau"},
         ],
         "devices": [
             {"id": 1, "child_id": 1, "name": "Máy tính của An", "windows_user": "Be",
