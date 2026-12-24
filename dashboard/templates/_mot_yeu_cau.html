@@ -1,0 +1,28 @@
+<article class="yc {{ 'yc-cho' if y.status == 'pending' }}" id="yc-{{ y.id }}">
+  <h3>{{ y.child_name }} {% if y.kind == 'more_time' %}xin thêm {{ y.minutes }} phút{% else %}báo chặn nhầm {{ y.subject }}{% endif %}</h3>
+  <p class="mo">{{ luc(y.created_at) }}</p>
+  <p>“{{ y.reason }}”</p>
+  {% if y.status == 'pending' %}
+  <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#yc-{{ y.id }}" hx-swap="outerHTML" hx-disabled-elt="find .nut">
+    {% if y.kind == 'more_time' %}
+    <fieldset class="chon">
+      <legend>Cho thêm bao nhiêu</legend>
+      {% for p in [15, 30, 45, 60] %}
+      <label><input type="radio" name="phut" value="{{ p }}" {{ 'checked' if p == y.minutes }}> {{ p }} phút</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <label for="nhan-{{ y.id }}">Lời nhắn cho {{ y.child_name }} (không bắt buộc)</label>
+    <textarea id="nhan-{{ y.id }}" name="loi_nhan" rows="2" maxlength="200" placeholder="Nếu từ chối, nói lý do để con hiểu"></textarea>
+    <div class="hang-nut">
+      <button class="nut chinh" name="quyet_dinh" value="dong_y">{{ 'Cho thêm giờ' if y.kind == 'more_time' else 'Bỏ chặn trang này' }}</button>
+      <button class="nut" name="quyet_dinh" value="tu_choi">{{ 'Không cho' if y.kind == 'more_time' else 'Vẫn chặn' }}</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="{{ 'tin' if vua_xong }}" {% if vua_xong %}role="status"{% endif %}>
+    <strong>{% if y.status == 'denied' %}{{ 'Không cho' if y.kind == 'more_time' else 'Vẫn chặn' }}{% elif y.kind == 'more_time' %}Đã cho {{ y.granted_minutes }} phút{% else %}Đã bỏ chặn{% endif %}</strong>
+    <span class="mo">{{ luc(y.answered_at) }}</span>{% if y.reply %}<br>Lời nhắn: “{{ y.reply }}”{% endif %}</p>
+  {% endif %}
+</article>
+{% if vua_xong %}{% with oob = True %}{% include "_so_cho.html" %}{% endwith %}{% endif %}

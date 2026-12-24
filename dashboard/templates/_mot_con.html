@@ -1,0 +1,48 @@
+{% set id = t.con.id %}
+<section class="con" id="con-{{ id }}" aria-labelledby="ten-{{ id }}">
+  <div class="con-so">
+    <h2 id="ten-{{ id }}">{{ t.con.name }}</h2>
+    <p class="lon {{ 'dang-khoa' if t.trang_thai != 'mo' }}">
+      {%- if t.trang_thai == 'khoa' %}Đang khóa{% elif t.trang_thai == 'ngoai_lich' %}Ngoài giờ cho phép
+      {%- elif t.trang_thai == 'het_gio' %}Hết giờ hôm nay{% else %}Còn {{ t.con_lai | phut }}{% endif -%}
+    </p>
+    <progress max="{{ t.tong }}" value="{{ [t.da_dung, t.tong] | min }}" aria-label="Phần đã dùng trong hạn mức hôm nay"></progress>
+    <p>Đã dùng {{ t.da_dung | phut }}, được dùng {{ t.tong | phut }}{% if t.cong_them %} (gồm {{ t.cong_them }} phút cộng thêm){% endif %}.
+      {% if t.trang_thai == 'khoa' %}Còn {{ t.con_lai | phut }}.{% endif %}</p>
+  </div>
+  <div class="con-nut">
+    {% macro nut(lenh, chu, lop='', tat=False) %}
+    <form method="post" action="/con/{{ id }}/{{ lenh }}" hx-post="/con/{{ id }}/{{ lenh }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <button class="nut {{ lop }}" {{ 'disabled' if tat }} aria-label="{{ chu }} cho {{ t.con.name }}">{{ chu }}</button>
+    </form>
+    {% endmacro %}
+    {{ nut('cong-gio', '+15 phút', 'chinh', not t.may) }}
+    {{ nut('mo-khoa', 'Mở khóa', '', t.trang_thai != 'khoa') }}
+    {{ nut('khoa', 'Khóa ngay', 'canh', t.trang_thai == 'khoa' or not t.may) }}
+    {% if t.may | length > 1 %}<p class="mo">Áp dụng cho cả {{ t.may | length }} máy.</p>{% endif %}
+    <p class="tin" role="status">{{ tin or '' }}</p>
+  </div>
+  {% for y in t.yeu_cau %}
+  <div class="cho">
+    <p><strong>{% if y.kind == 'more_time' %}Xin thêm {{ y.minutes }} phút{% else %}Báo chặn nhầm {{ y.subject }}{% endif %}</strong>
+      <span class="mo">{{ luc(y.created_at) }}</span><br>“{{ y.reason }}”</p>
+    <div class="hang-nut">
+      {% if y.kind == 'more_time' %}
+      <form method="post" action="/yeu-cau/{{ y.id }}" hx-post="/yeu-cau/{{ y.id }}" hx-target="#con-{{ id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <input type="hidden" name="tu" value="tong-quan"><input type="hidden" name="phut" value="{{ y.minutes }}">
+        <button class="nut" name="quyet_dinh" value="dong_y">Cho {{ y.minutes }} phút</button>
+      </form>
+      {% endif %}
+      <a class="nut" href="/yeu-cau#yc-{{ y.id }}">{{ 'Trả lời khác' if y.kind == 'more_time' else 'Xem và trả lời' }}</a>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="con-phu">
+    {% if t.moc_lich %}<p class="mo">Theo lịch, máy {{ 'mở lại' if t.trang_thai == 'ngoai_lich' else 'khóa' }} lúc {{ luc(t.moc_lich) }}.</p>{% endif %}
+    <ul class="may">
+      {% for m in t.may %}<li class="{{ 'bat' if m.online }}">{{ m.name }}: {% if m.online %}đang bật{% else %}tắt hoặc mất mạng từ {{ luc(m.last_seen) }}{% endif %}</li>
+      {% else %}<li>Chưa ghép máy nào.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% if tin %}{% with oob = True %}{% include "_so_cho.html" %}{% endwith %}{% endif %}

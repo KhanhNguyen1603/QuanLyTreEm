@@ -1,0 +1,24 @@
+{% extends "nen.html" %}
+{% block ten %}Đăng ký{% endblock %}
+{% block noi_dung %}
+<div class="hep">
+  <h1>Đăng ký cho ba mẹ</h1>
+  <p class="mo">Tài khoản của con do ba mẹ tạo sau khi đăng nhập.</p>
+  {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
+  <form method="post" action="/dang-ky">
+    <label for="ten">Con gọi bạn là gì</label>
+    <input id="ten" name="ten" required maxlength="60" placeholder="Mẹ Lan" value="{{ ten or '' }}">
+    <p class="goi-y">Con sẽ thấy tên này khi xem ai đặt luật.</p>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required value="{{ email or '' }}">
+    <label for="mat_khau">Mật khẩu</label>
+    <input id="mat_khau" name="mat_khau" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="goi-y">Ít nhất 10 ký tự.{% if du_lieu_gia %} Bản xem thử không lưu mật khẩu, nhưng đừng gõ mật khẩu thật.{% endif %}</p>
+    <label for="nhap_lai">Gõ lại mật khẩu</label>
+    <input id="nhap_lai" name="nhap_lai" type="password" autocomplete="new-password" required>
+    <button class="nut chinh rong">Tạo tài khoản</button>
+  </form>
+  <p>OGK chỉ dùng cho máy của con mình. Con luôn thấy OGK đang chạy và xem được mọi thứ OGK ghi lại.</p>
+  <p>Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+</div>
+{% endblock %}

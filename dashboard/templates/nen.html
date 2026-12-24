@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
+  <title>{% block ten %}OGK{% endblock %}{% if so_cho %} ({{ so_cho }}){% endif %}</title>
+  <link rel="stylesheet" href="/static/ogk.css">
+  <link rel="icon" href="/static/ogk.svg" type="image/svg+xml">
+  <script src="/static/vendor/htmx-2.0.4.min.js" defer></script>
+  <script src="/static/ogk.js" defer></script>
+</head>
+<body class="{{ 'co-menu' if nguoi and nguoi.role == 'parent' else '' }}">
+{% if du_lieu_gia %}<p class="bang-gia"><strong>DỮ LIỆU GIẢ</strong> Không có máy nào bị khóa thật.</p>{% endif %}
+{% if nguoi %}
+<header class="dau">
+  <a class="ten-sp" href="/">OGK</a>
+  {% if nguoi.role == 'parent' %}{% include "_menu.html" %}{% endif %}
+  <form class="thoat" method="post" action="/dang-xuat">
+    <span>{{ nguoi.name }}</span> <button class="nut-chu">Đăng xuất</button>
+  </form>
+</header>
+{% endif %}
+<p id="bao-loi" class="bao-loi" role="alert" hidden></p>
+<main id="noi-dung">{% block noi_dung %}{% endblock %}</main>
+</body>
+</html>

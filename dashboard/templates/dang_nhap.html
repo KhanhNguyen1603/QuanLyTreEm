@@ -1,0 +1,28 @@
+{% extends "nen.html" %}
+{% block ten %}Đăng nhập{% endblock %}
+{% block noi_dung %}
+<div class="hep">
+  <h1>Đăng nhập OGK</h1>
+  <p class="mo">Ba mẹ và con dùng chung trang này.</p>
+  {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
+  <form method="post" action="/dang-nhap">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required value="{{ email or '' }}">
+    <label for="mat_khau">Mật khẩu</label>
+    <input id="mat_khau" name="mat_khau" type="password" autocomplete="current-password" required>
+    <button class="nut chinh rong">Đăng nhập</button>
+  </form>
+  <details>
+    <summary>Quên mật khẩu?</summary>
+    <p><strong>Con</strong> quên thì nhờ ba mẹ đặt lại, ở mục Con và máy.</p>
+    <p><strong>Ba mẹ</strong> quên: chưa chốt cách làm (Q16).</p>
+  </details>
+  <p>Ba mẹ chưa có tài khoản? <a href="/dang-ky">Đăng ký</a></p>
+  {% if du_lieu_gia %}
+  <div class="thu">
+    <p><strong>Để xem thử</strong>, dùng một email dưới đây, mật khẩu gõ gì cũng được. Đừng gõ mật khẩu thật.</p>
+    <p>me.lan@example.com (mẹ)<br>be.an@example.com<br>be.binh@example.com</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "nen.html" %}
+{% block ten %}Tổng quan{% endblock %}
+{% block noi_dung %}
+<h1>Hôm nay</h1>
+{% for t in ds %}{% include "_mot_con.html" %}{% else %}
+<p>Chưa có con nào trong tài khoản này. Thêm con ở mục <a href="/con-va-may">Con và máy</a>, rồi ghép máy của con.</p>
+{% endfor %}
+{% endblock %}

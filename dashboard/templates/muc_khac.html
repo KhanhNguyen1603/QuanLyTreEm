@@ -1,0 +1,6 @@
+{% extends "nen.html" %}
+{% block ten %}Mục khác{% endblock %}
+{% block noi_dung %}
+<h1>Mục khác</h1>
+<ul class="ds-muc">{% for dia_chi, ten in MUC_KHAC %}<li><a href="{{ dia_chi }}">{{ ten }}</a></li>{% endfor %}</ul>
+{% endblock %}

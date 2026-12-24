@@ -1,0 +1,12 @@
+{% macro muc(dia_chi, ten, lop='') -%}
+<li class="{{ lop }}"><a href="{{ dia_chi }}" {% if duong_dan == dia_chi %}aria-current="page"{% endif %}>{{ ten }}{{ caller() if caller }}</a></li>
+{%- endmacro %}
+<nav class="menu" aria-label="Các trang">
+  <ul>
+    {{ muc('/tong-quan', 'Tổng quan') }}
+    {% call muc('/yeu-cau', 'Yêu cầu') %} {% include "_so_cho.html" %}{% endcall %}
+    {{ muc('/bao-cao', 'Báo cáo') }}
+    {% for dia_chi, ten in MUC_KHAC %}{{ muc(dia_chi, ten, 'chi-may-tinh') }}{% endfor %}
+    <li class="chi-dien-thoai"><a href="/muc-khac" {% if duong_dan == '/muc-khac' or duong_dan in (MUC_KHAC | map(attribute=0) | list) %}aria-current="page"{% endif %}>Mục khác</a></li>
+  </ul>
+</nav>

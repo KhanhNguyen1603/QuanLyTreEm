@@ -35,3 +35,11 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Chọn:** email chỉ là tên đăng nhập, hệ thống không gửi thư tới đó. Bé quên mật khẩu thì phụ huynh đặt lại.
 - **Lý do:** trẻ 6-11 tuổi thường chưa có email.
 - **Ai chốt:** sinh viên đồng ý với đề xuất của AI.
+
+### Q4. Web làm bằng Jinja2 + HTMX hay React
+- **Chọn:** Jinja2 + HTMX.
+- **Lý do của sinh viên:** dự án dùng Python là chính, làm web bằng Python thì đơn giản hơn và hợp hơn.
+- **Đã chỉnh lại khi bàn:** React chỉ cần Node.js lúc build, không cần lúc chạy; FastAPI dùng được với cả hai. Khác nhau thật sự là ai dựng HTML (server hay trình duyệt) và số công cụ phải cài, phải hiểu.
+- **Bị loại:** React. Hợp hơn cho bảng lịch 7×48, nhưng cả đồ án chỉ có một màn hình như vậy.
+- **Nhược điểm chấp nhận:** bảng lịch phải tự viết JavaScript; phải cẩn thận để mảnh trang tự thay không xóa chữ đang gõ; server trả cả HTML (cho web) lẫn JSON (cho agent).
+- **Ai chốt:** sinh viên.

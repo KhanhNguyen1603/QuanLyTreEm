@@ -1,0 +1,10 @@
+{% extends "nen.html" %}
+{% block ten %}Yêu cầu{% endblock %}
+{% block noi_dung %}
+<h1>Yêu cầu của con</h1>
+{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% else %}<p>Không có yêu cầu nào đang chờ.</p>{% endfor %}
+{% if da_xong %}
+<h2 class="tach">Đã trả lời</h2>
+{% for y in da_xong %}{% include "_mot_yeu_cau.html" %}{% endfor %}
+{% endif %}
+{% endblock %}

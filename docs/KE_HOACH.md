@@ -84,10 +84,10 @@ Phát sinh thêm thì đánh số tiếp từ Q17.
 
 ## Phiên 1: Toàn bộ giao diện, chạy bằng dữ liệu giả
 Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuyển trang được, nhìn như thật.
-- [ ] Tạo `QUYET_DINH.md` và `AI_USAGE.md`. Dòng đầu `AI_USAGE.md` ghi: kế hoạch, `AGENTS.md`, hướng dẫn phiên, mẫu tin nhắn và script xuất chat được soạn cùng Claude ở một phiên chuẩn bị riêng
-- [ ] Tóm tắt hệ thống cho sinh viên; danh sách màn hình: tên, ai xem, có gì trên đó
-- [ ] Một tệp dữ liệu giả dùng chung, có đúng hình dạng dữ liệu mà server sẽ trả về sau này
-- [ ] Web chung: trang đăng ký phụ huynh, trang đăng nhập (email + mật khẩu), đăng nhập giả vào vai phụ huynh hoặc trẻ
+- [~] Tạo `QUYET_DINH.md` và `AI_USAGE.md`. Dòng đầu `AI_USAGE.md` ghi: kế hoạch, `AGENTS.md`, hướng dẫn phiên, mẫu tin nhắn và script xuất chat được soạn cùng Claude ở một phiên chuẩn bị riêng
+- [x] Tóm tắt hệ thống cho sinh viên; danh sách màn hình: tên, ai xem, có gì trên đó
+- [~] Một tệp dữ liệu giả dùng chung, có đúng hình dạng dữ liệu mà server sẽ trả về sau này
+- [~] Web chung: trang đăng ký phụ huynh, trang đăng nhập (email + mật khẩu), đăng nhập giả vào vai phụ huynh hoặc trẻ
 - [ ] Web phụ huynh: tổng quan và biểu đồ ngày, tuần; top 10 ứng dụng, top 10 tên miền, số lần chặn
 - [ ] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
 - [ ] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu
