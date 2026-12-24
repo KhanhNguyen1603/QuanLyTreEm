@@ -53,7 +53,8 @@ def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
 
 def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False):
     """Những con số mà cửa sổ trên máy bé cần, tính bằng phút. Dùng chung một cách tính với lúc khóa máy."""
-    t = tinh_trang(luat, nay, da_dung_giay, cong, khoa)
+    # Đang Khóa ngay thì số phút vẫn là số bé có sau khi mẹ bấm Mở khóa
+    t, trang_thai = tinh_trang(luat, nay, da_dung_giay, cong), tinh_trang(luat, nay, da_dung_giay, cong, khoa)["trang_thai"]
     them = sum(p for _, p in cong)
     tong, dung = tinh.han_muc(luat, nay.date()) + them, da_dung_giay // 60
     con, moc = max(0, tong - dung), tinh.moc_doi_lich(luat, nay)
@@ -70,7 +71,7 @@ def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False):
         elif o == "0" and dau is not None:
             khung.append((dau * 30, i * 30))
             dau = None
-    return {"trang_thai": t["trang_thai"], "da_dung": dung, "tong": tong, "cong_them": them, "con_lai": con, "moc_lich": moc, "khung": khung}
+    return {"trang_thai": trang_thai, "da_dung": dung, "tong": tong, "cong_them": them, "con_lai": con, "moc_lich": moc, "khung": khung}
 
 
 class BaoGio:

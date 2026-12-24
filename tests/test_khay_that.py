@@ -283,6 +283,17 @@ def test_may_ngu_day_thi_khong_tuong_cua_so_bi_treo(nha):
     assert nha.may.da_lam.count("mo_khay") == 1
 
 
+def test_ba_me_bo_chan_thi_cua_so_ly_do_tu_dong(nha, monkeypatch):
+    monkeypatch.setattr("agent.khay.cua_so.LAM_MOI", 200)  # bình thường là 5 giây
+    trang_bi_chan(nha)
+    nha.nhip(4, cua_so=.4)
+    assert "bi_chan" in nha.dang_mo()  # còn bị chặn thì không tự đóng
+    nha.kho.dat("luat", {**LUAT_THU, "domains": []})
+    nha.dp.nap()
+    nha.nhip(4, cua_so=.4)
+    assert not nha.nguon.bi_chan() and "bi_chan" not in nha.dang_mo()
+
+
 # ---------- xin giờ từ hôm trước ----------
 def test_yeu_cau_hom_qua_khong_chan_be_xin_hom_nay(nha):
     from agent.khay import noi_dung as nd

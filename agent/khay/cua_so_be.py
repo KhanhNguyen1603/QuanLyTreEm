@@ -144,7 +144,14 @@ class BiChan(CuaSo):
 
     def bat_dau(self, ten="", con=0):
         """`con`: ứng dụng đang mở mà vừa bị chặn thì còn chừng này giây để lưu bài."""
-        self.ten, self.con = ten, con
+        self.ten, self.con, self.dang_chan = ten, con, False
+
+    def _cap_nhat(self):
+        """Ba mẹ vừa bỏ chặn thứ này thì tự đóng, không để lời báo cũ nằm đó."""
+        truoc, self.dang_chan = self.dang_chan, any(b["ten"] == self.ten for b in self.nguon.bi_chan())
+        if truoc and not self.dang_chan:
+            return self.destroy()
+        super()._cap_nhat()
 
     def theo(self, t):
         return t["ten_ph"]

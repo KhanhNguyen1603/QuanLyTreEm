@@ -23,9 +23,9 @@ def gan(app, c):
     @app.get("/be", response_class=HTMLResponse)
     def hom_nay(request: Request, nguoi=be):
         ph, id_, ten_ph = ho_so(nguoi)
-        yeu_cau = kho.yeu_cau_cua_be(id_)
+        yeu_cau = sorted(kho.yeu_cau_cua_be(id_), key=lambda y: (y["created_at"], y["id"]))  # cái chờ từ hôm trước không che cái hôm nay
         return ve(request, "be_hom_nay.html", nguoi, t=kho.tinh_hinh(ph, id_), b=kho.bao_cao(ph, id_, kho.nay.date()),
-                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[:1])
+                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[-1:])
 
     @app.get("/be/tuan", response_class=HTMLResponse)
     def tuan(request: Request, ngay: date | None = None, nguoi=be):

@@ -184,3 +184,12 @@ def test_yeu_cau_hom_qua_chua_tra_loi_van_xin_duoc_hom_nay(app, an, dong_ho):
     assert an.post("/be/yeu-cau", data=XIN).status_code == 400  # nhưng mỗi ngày vẫn chỉ một cái đang chờ
     cho = [y for y in cac_dong(app.state.kho, "requests", child_id=1, kind="more_time") if y["status"] == "pending"]
     assert [y["created_at"][:10] for y in cho] == ["2026-12-24", "2026-12-25"]  # cái cũ vẫn còn cho mẹ trả lời
+
+
+def test_yeu_cau_moi_nhat_la_cai_gui_sau_cung(app, an, dong_ho):
+    """Cái 15 phút từ hôm trước còn chờ, không được che cái 30 phút hôm nay."""
+    dong_ho.them(days=1)
+    an = vao(app, "be.an@example.com")
+    assert an.post("/be/yeu-cau", data={**XIN, "phut": 30}).status_code == 200
+    o = an.get("/be").text.split("Yêu cầu mới nhất")[1].split("</section>")[0]
+    assert "Xin thêm 30 phút" in o and "Xin thêm 15 phút" not in o

@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from agent.tinh_toan import ten_mien, ung_dung
-from agent.tinh_toan.luat_gio import BaoGio, tinh_trang
+from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
 from agent.tinh_toan.ten_mien import BoLoc, bang_phan_loai, cap_hai, nhom_cua
 from agent.tinh_toan.thoi_gian import DemGio, DongHoTin
 from demo.du_lieu_gia import TEN_MIEN
@@ -52,6 +52,14 @@ def test_lich_mo_ca_tuan_va_khoa_ca_tuan(luat):
 
 def test_khoa_ngay_thang_tat_ca_ke_ca_cong_gio(luat):
     assert tt(luat, "18:00", khoa=True, cong=[(luc("18:00"), 15)]) == ("khoa", 0, None)
+
+
+def test_khoa_ngay_khong_doi_so_phut_con_lai(luat):
+    """Gặp lúc thử tay: đang khóa thì web ghi còn 8 phút, mở khóa ra lại ghi 15 phút."""
+    kem = dict(luat=luat, nay=luc("19:06"), da_dung_giay=97 * 60, cong=[(luc("19:06"), 15)])
+    mo, khoa = tom_tat(**kem), tom_tat(**kem, khoa=True)
+    assert (mo["trang_thai"], khoa["trang_thai"], mo["con_lai"]) == ("mo", "khoa", 15)
+    assert {**mo, "trang_thai": ""} == {**khoa, "trang_thai": ""}
 
 
 # ---------- +15 phút (Q13, tạm chọn) ----------

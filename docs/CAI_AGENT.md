@@ -38,7 +38,7 @@ cd "C:\Program Files\OGKAgent"
 ```
 
 ## Ghép với web
-Lệnh ghép đã chạy trên Windows 11. Cửa sổ nhập mã (bước 4) CHƯA THỬ TRÊN WINDOWS; không mở được thì thêm `--ma MÃ --tai-khoan Be --dong-y` vào lệnh.
+Lệnh ghép và cửa sổ nhập mã (bước 4) đã chạy trên Windows 11. Cửa sổ không mở được thì thêm `--ma MÃ --tai-khoan Be --dong-y` vào lệnh.
 
 Máy của bé không tới được server thì thường do tường lửa ở máy chạy server. Linux dùng `ufw`: `sudo ufw allow in on virbr0 to any port 8443 proto tcp` (cho riêng máy ảo).
 

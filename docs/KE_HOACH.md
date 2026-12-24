@@ -32,7 +32,7 @@ Sinh viên chưa mở được máy ảo Windows trong ngày, nên làm trước
 2. **Phiên 3: server thật**, làm trên Linux.
 3. **Phần tính toán của phiên 4**, chưa gọi Windows.
 4. **Phiên 2: agent trên Windows**, đã cài và thử trong máy ảo Windows 11 ngày 24/12.
-5. **Phiên 5: nối agent với server**, đã ghép thật với máy ảo Windows 11 ngày 24/12. Riêng cửa sổ ghép CHƯA THỬ TRÊN WINDOWS, mới thử lệnh.
+5. **Phiên 5: nối agent với server**, đã ghép thật với máy ảo Windows 11 ngày 24/12. Cửa sổ ghép AI đã thử đủ 4 bước trên Windows, chờ sinh viên kiểm.
 6. Phần còn lại của phiên 4 (chặn ứng dụng, tường lửa), xong ngày 24/12, chờ kiểm. Tiếp theo là phiên 6, 7.
 
 Máy của thầy chạy server bằng **Windows**, nên server phải chạy được trên Windows trước hết: chỉ dùng thư viện có bản cài sẵn cho Windows, không cần bash hay openssl, đọc ghi file ghi rõ UTF-8. Phần nào mới chạy trên Linux thì ghi "CHƯA THỬ TRÊN WINDOWS".
@@ -125,7 +125,7 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [x] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
 - [~] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu (sinh viên chưa báo đã thử: thêm con, mã ghép máy, gỡ máy, xóa dữ liệu, mã khôi phục)
 - [x] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
-- [x] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ (sinh viên đã xem trên Linux; bấm trái CHƯA THỬ TRÊN WINDOWS)
+- [x] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ (sinh viên đã xem trên Linux; bấm trái AI đã thử trên Windows ngày 24/12)
   - [x] Biểu tượng, menu, cửa sổ "Còn bao nhiêu giờ" làm mẫu phong cách: sinh viên đã xem
   - [x] Xin thêm giờ, Báo chặn nhầm, Ứng dụng này ghi nhận gì về em
 - [x] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
