@@ -1,10 +1,16 @@
 """Luật mặc định cho trẻ 6-11 tuổi và danh sách luôn mở (NT6)."""
 
-# TẠM: chỉ tongdai111.vn là tên thật. Hai tên .example giữ chỗ, chờ sinh viên chốt danh sách thật (Q17).
+# Sinh viên duyệt danh sách này (Q17). Tính cả tên miền con, ví dụ trang của trường nằm dưới hcm.edu.vn.
 LUON_MO = [
-    {"name": "Cổng thông tin của trường", "domain": "truong-cua-con.example"},
     {"name": "Tổng đài bảo vệ trẻ em 111", "domain": "tongdai111.vn"},
-    {"name": "Dịch vụ khẩn cấp 113, 114, 115", "domain": "khan-cap.example"},
+    {"name": "Bộ Công an (113)", "domain": "bocongan.gov.vn"},
+    {"name": "Cảnh sát chữa cháy và cứu nạn (114)", "domain": "canhsatpccc.gov.vn"},
+    {"name": "Cấp cứu 115 TP.HCM", "domain": "115.org.vn"},
+    {"name": "Cấp cứu 115 TP.HCM, trang của Sở Y tế", "domain": "ttcapcuu115.medinet.gov.vn"},
+    {"name": "Bộ Giáo dục và Đào tạo", "domain": "moet.gov.vn"},
+    {"name": "Sở Giáo dục và Đào tạo Hà Nội", "domain": "hanoi.edu.vn"},
+    {"name": "Ngành Giáo dục TP.HCM", "domain": "hcm.edu.vn"},
+    {"name": "Mạng giáo dục vnEdu", "domain": "vnedu.vn"},
 ]
 
 NHOM = {"giao_duc": "allow", "giai_tri": "allow", "tro_choi": "allow", "mang_xa_hoi": "block",

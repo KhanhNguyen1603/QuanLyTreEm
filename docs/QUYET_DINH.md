@@ -89,7 +89,11 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Ai chốt:** sinh viên.
 
 ### Q17. Tên miền thật trong danh sách luôn mở (NT6)
-- **AI tạm chọn, chờ sinh viên chốt:** `tongdai111.vn` là tên thật. Cổng trường và dịch vụ khẩn cấp đang là tên giữ chỗ `.example`, vì AI không tự bịa tên miền.
+- **Chọn:** `tongdai111.vn`, `bocongan.gov.vn` (113), `canhsatpccc.gov.vn` (114), `115.org.vn` và `ttcapcuu115.medinet.gov.vn` (115 TP.HCM), `moet.gov.vn`, `hanoi.edu.vn`, `hcm.edu.vn`, `vnedu.vn`. Tính cả tên miền con.
+- **Lý do:** tên nào cũng chỉ ra được là của cơ quan nào. Ngày 24/12/2026 AI mở thử từng trang chủ, đúng tên cơ quan. Riêng `tongdai111.vn` máy của AI không vào được, chỉ thấy báo cáo năm 2025 của tổng đài ở tên miền này: CHỜ SINH VIÊN MỞ THỬ.
+- **Bị loại:** mở mọi trang đuôi `.edu.vn`, vì mẹ sẽ không chặn được trang `.edu.vn` nào, kể cả trang bán khóa học. Cấp cứu 115 Hà Nội, vì trang tìm được chỉ là trang đăng nhập nội bộ.
+- **Rủi ro:** trường ở tỉnh khác không có trong danh sách. Trang đó bình thường vẫn mở, nhưng mẹ chặn nhầm thì bị chặn thật.
+- **Ai chốt:** sinh viên duyệt đề xuất của AI.
 - **Đổi ở đâu:** `LUON_MO` trong `server/mac_dinh.py`.
 
 ### Q18. Khóa 15 phút tính theo cái gì

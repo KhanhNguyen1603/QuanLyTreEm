@@ -141,7 +141,7 @@ def test_ten_mien_chi_giu_ten_trang():
 
 
 def test_khong_chan_duoc_trang_luon_mo(app, me):
-    for ten in ("tongdai111.vn", "www.tongdai111.vn", "truong-cua-con.example", "a.truong-cua-con.example"):
+    for ten in ("tongdai111.vn", "www.tongdai111.vn", "hcm.edu.vn", "truong-cua-con.hcm.edu.vn"):
         assert "luôn được mở" in me.post("/con/1/web", data={"muc": ten, "cho": "false"}).text
     assert not any("111" in d["domain"] for d in app.state.kho.luat(1)["domains"])
 
