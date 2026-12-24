@@ -29,7 +29,7 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 ### G5. Phiên của mẹ còn mở trên máy bé
 - **Chọn:** mở web từ khay thì không dùng phiên của mẹ trên trình duyệt đó; xóa dữ liệu, gỡ máy, đổi mật khẩu của con phải nhập lại mật khẩu.
 - **Rủi ro còn lại:** trình duyệt đã lưu mật khẩu của mẹ thì bé vẫn đăng nhập được. Bé cố ý dùng phiên của mẹ thì chỉ cần không bấm khay.
-- **Ai chốt:** sinh viên đồng ý với đề xuất của AI. Cách tránh mất phần mẹ đang sửa: AI đã đề xuất trang hỏi trước, CHỜ SINH VIÊN XEM ở phần 3.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI. Cách tránh mất phần mẹ đang sửa: AI đã làm trang hỏi trước ở phần 3, CHỜ SINH VIÊN XEM. Khác đề xuất ban đầu: bỏ nút "Quay lại", vì nút đó đưa bé thẳng vào trang của mẹ; thay bằng lời dặn đóng thẻ.
 
 ### G6. Email của bé
 - **Chọn:** email chỉ là tên đăng nhập, hệ thống không gửi thư tới đó. Bé quên mật khẩu thì phụ huynh đặt lại.

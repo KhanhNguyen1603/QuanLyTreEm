@@ -1,0 +1,51 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import bt, hinh_nhom %}
+{% block ten %}Luật của ba mẹ{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Luật của ba mẹ</h1></div>
+<p class="loi-dan">{{ ten_ph }} đặt các luật này. Em xem được, muốn đổi thì nói với {{ ten_ph }} nhé.</p>
+<section class="the khung">
+  <h2>Mỗi ngày em được dùng</h2>
+  <dl class="be-han">
+    <div {% if thu_nay < 5 %}class="nay"{% endif %}><dt>Thứ Hai tới thứ Sáu</dt><dd>{{ luat.quota_weekday | phut }}</dd></div>
+    <div {% if thu_nay >= 5 %}class="nay"{% endif %}><dt>Thứ Bảy, Chủ nhật</dt><dd>{{ luat.quota_weekend | phut }}</dd></div>
+  </dl>
+  <h2 class="muc-nho">Giờ mở máy</h2>
+  <p class="mo">Phần xanh là lúc em dùng được máy.</p>
+  <div class="lich xem">
+    <div class="lich-thuoc" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+    {% for chuoi in luat.schedule %}<div class="lich-hang {{ 'nay' if loop.index0 == thu_nay }}">
+      <b>{{ THU[loop.index0] | replace('thứ', 'Thứ') }}{% if loop.index0 == thu_nay %}<span class="an-chu"> (hôm nay)</span>{% endif %}</b>
+      <span class="lich-chu">{% for k in (chuoi | lich).split(', ') %}<span>{{ k }}{{ ',' if not loop.last }}</span> {% endfor %}</span>
+      <div class="lich-o" aria-hidden="true">{% for o in chuoi %}<i{% if o == '1' %} class="mo"{% endif %}></i>{% endfor %}</div></div>{% endfor %}
+  </div>
+</section>
+<div class="luoi">
+  <div class="chong">
+    <section class="the khung">
+      <h2>Từng nhóm</h2>
+      <ul class="muc-ds">{% for ma, ten in TEN_NHOM.items() %}{% set gt = luat.categories[ma] %}
+        <li>{{ hinh_nhom(ma) }}<span class="chinh">{{ ten }}</span><span class="nhan {{ 'xanh' if gt == 'allow' else 'do' if gt }}">{{ 'Được dùng' if gt == 'allow' else 'Đang chặn' if gt else 'Chờ chốt Q11' }}</span></li>{% endfor %}</ul>
+    </section>
+    <section class="the khung">
+      <h2>Luôn mở cho em</h2>
+      <p class="mo">Khi cần giúp, em gọi 111. Không ai chặn được các trang này.</p>
+      <ul class="muc-ds">{% for m in luon_mo %}<li><span>{{ m.name }} <small>{{ m.domain }}</small></span><span class="nhan xanh">Luôn mở</span></li>{% endfor %}</ul>
+    </section>
+  </div>
+  <section class="the khung">
+    <h2>Chặn riêng</h2>
+    <ul class="muc-ds">
+      {% for a in luat.apps | selectattr('action', 'equalto', 'block') | sort(attribute='name') %}<li><span>{{ a.name }} <small>Ứng dụng</small></span><span class="nhan do">Đang chặn</span></li>{% endfor %}
+      {% for d in luat.domains | sort(attribute='domain') %}<li><span class="ten-mien">{{ d.domain }} <small>Trang web</small></span><span class="nhan {{ 'do' if d.action == 'block' else 'xanh' }}">{{ 'Đang chặn' if d.action == 'block' else 'Được dùng' }}</span></li>{% endfor %}
+    </ul>
+    <p class="chu-thich">Em thấy chặn nhầm? <a href="/be/yeu-cau#bao-chan">Báo cho {{ ten_ph }}</a></p>
+  </section>
+</div>
+<h2 class="tach">Ba mẹ đã đổi gì</h2>
+{% if nhat_ky %}<ol class="the nhat-ky khong-hinh">{% for n in nhat_ky %}<li>
+  <div><h3>{{ n.muc | replace('của con', 'của em') }}</h3>
+    <p class="doi">{% if n.cu %}<del>{{ n.cu }}</del><span aria-label="đổi thành">→</span>{% endif %}<ins>{{ n.moi }}</ins></p></div>
+  <p class="mo ai"><span>{{ n.actor }}</span> <span>{{ luc(n.ts) }}</span> <span>từ {{ n.ip }}</span></p></li>{% endfor %}</ol>
+{% else %}<div class="the trong"><p>Chưa có thay đổi nào.</p></div>{% endif %}
+{% endblock %}

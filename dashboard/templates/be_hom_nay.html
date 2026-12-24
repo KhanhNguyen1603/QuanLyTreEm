@@ -1,0 +1,50 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import bt, thu, vong, mau_vong, o_phut, hinh_nhom %}
+{% block ten %}Hôm nay{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Chào {{ nguoi.name }}!</h1></div>
+{{ mau_vong() }}
+{# Tự lấy số mới mỗi 15 giây. Trong khối này không có ô nhập, nên thay cả khối không làm mất chữ bé đang gõ. #}
+<div class="be-luoi" id="hom-nay" hx-get="/be" hx-select="#hom-nay" hx-swap="outerHTML" hx-trigger="every 15s">
+  <section class="the be-gio" aria-label="Giờ của em">
+    <div class="be-noi">{{ thu(t.con) }}
+      <p class="thoai">
+        {%- if not t.may %}Máy của em chưa được ghép với OGK.
+        {%- elif t.trang_thai == 'khoa' %}<strong>{{ ten_ph }} đang khóa máy.</strong> Em hỏi {{ ten_ph }} khi nào mở lại nhé.
+        {%- elif t.trang_thai == 'ngoai_lich' %}<strong>Bây giờ là giờ nghỉ máy.</strong>{% if t.moc_lich %} Máy mở lại lúc {{ luc(t.moc_lich) }}.{% endif %}
+        {%- elif t.trang_thai == 'het_gio' %}<strong>Em đã dùng hết giờ hôm nay.</strong> Mai mình dùng tiếp nhé!
+        {%- else %}<strong>Em còn {{ t.con_lai | phut }}.</strong>{% if t.moc_lich %} Máy nghỉ lúc {{ luc(t.moc_lich) }}.{% endif %}
+        {%- endif %}</p></div>
+    {{ vong(t) }}
+    <dl class="be-tong"><div><dt><span class="cham-dung"></span>Đã dùng</dt><dd>{{ t.da_dung | phut }}</dd></div><div><dt>Được dùng</dt><dd>{{ t.tong | phut }}</dd></div></dl>
+    {% if t.cong_them %}<p class="mo giua">{{ ten_ph }} đã cho thêm {{ t.cong_them }} phút hôm nay.</p>{% endif %}
+    {% if t.may %}<a class="nut vang rong" href="/be/yeu-cau">{{ bt('cong') }}Xin thêm giờ</a>{% endif %}
+  </section>
+  <div class="chong">
+    {% for y in yeu_cau %}<section class="the khung"><h2>Yêu cầu mới nhất</h2>{% include "_yeu_cau_be.html" %}
+      <p class="giua"><a href="/be/yeu-cau">Xem tất cả yêu cầu</a></p></section>{% endfor %}
+    <section class="the khung">
+      <h2>Hôm nay em đã dùng gì</h2>
+      {% if b.ung_dung %}
+      <p class="be-cau">Em dùng máy <b>{{ b.tong | phut }}</b>. Nhiều nhất là <b>{{ b.ung_dung[0][0] }}</b>.</p>
+      <ul class="be-app">
+        {% for ten, phut, nhom in b.ung_dung %}<li>{{ hinh_nhom(nhom) }}<div><p><b>{{ ten }}</b><span>{{ phut | phut }}</span></p>{{ o_phut(phut) }}</div></li>{% endfor %}
+      </ul>
+      <p class="chu-thich"><span class="o-phut"><i></i></span>Mỗi ô là 5 phút.</p>
+      {% else %}<p class="mo">Hôm nay em chưa dùng máy.</p>{% endif %}
+    </section>
+    {% if b.ten_mien %}<section class="the khung">
+      <h2>Trang web em đã mở</h2>
+      <ul class="be-trang">{% for ten, luot in b.ten_mien %}<li><b class="ten-mien">{{ ten }}</b> {{ luot }} lượt</li>{% endfor %}</ul>
+    </section>{% endif %}
+    {% if chan %}<section class="the khung">
+      <h2>Bị chặn hôm nay</h2>
+      <ul class="muc-ds be-chan">
+        {% for x in chan %}<li><span><span class="ten-mien">{{ x.ten }}</span>
+          <small>{% if x.ly_do %}Vì {{ x.ly_do }}. {{ ten_ph }} đặt luật này.{% else %}Bây giờ đã mở được rồi.{% endif %}</small></span>
+          {% if x.da_bao %}<span class="nhan">Đã báo</span>{% elif x.ly_do %}<a class="nut nho trang" href="/be/yeu-cau?bao={{ x.ten | urlencode }}#bao-chan">Báo chặn nhầm</a>{% endif %}</li>{% endfor %}
+      </ul>
+    </section>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -142,6 +142,17 @@ TEN_MUC = {
 }
 
 
+def ly_do_chan(luat, ten):
+    """Vì sao một ứng dụng hay tên miền đang bị chặn (NT4). Không còn bị chặn thì trả None."""
+    app = next((a for a in luat["apps"] if a["name"] == ten), None)
+    if app and app["action"] == "block":
+        nhom = app["category"]
+        return f"thuộc nhóm {TEN_NHOM[nhom]}" if luat["categories"][nhom] == "block" else "ba mẹ chặn riêng ứng dụng này"
+    if any(ten == d["domain"] or ten.endswith("." + d["domain"]) for d in luat["domains"] if d["action"] == "block"):
+        return "ba mẹ chặn riêng trang này"
+    return None
+
+
 def chu_nhat_ky(dong):
     """Trả (tên mục, giá trị cũ, giá trị mới) bằng chữ dễ đọc."""
     doi = (lambda v: chu_phut(v) if v else "") if dong["field"].startswith("quota_") else (lambda v: v)

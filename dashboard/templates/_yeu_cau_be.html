@@ -1,0 +1,10 @@
+{# Một yêu cầu nhìn từ phía bé: lời em gửi, rồi lời ba mẹ trả lời. Cần: y, ten_ph #}
+{% set gio = y.kind == 'more_time' %}
+<article class="yc-be">
+  <p class="yc-dau"><b>{% if gio %}Xin thêm {{ y.minutes }} phút{% else %}Báo chặn nhầm <span class="ten-mien">{{ y.subject }}</span>{% endif %}</b>
+    <span class="nhan {{ 'xanh' if y.status == 'approved' else 'cho' if y.status == 'pending' }}">
+      {%- if y.status == 'pending' %}Đang đợi{% elif y.status == 'denied' %}{{ 'Lần này chưa được' if gio else 'Vẫn chặn' }}{% elif gio %}Được thêm {{ y.granted_minutes }} phút{% else %}Đã mở{% endif -%}</span></p>
+  <div class="thoai dap"><p>“{{ y.reason }}”<br><span class="mo">Em gửi {{ luc(y.created_at) }}</span></p></div>
+  {% if y.status == 'pending' %}<p class="mo">{{ ten_ph }} chưa trả lời.</p>
+  {% else %}<div class="thoai"><p>{% if y.reply %}“{{ y.reply }}”{% else %}{{ 'Đồng ý' if y.status == 'approved' else 'Chưa đồng ý' }}, không kèm lời nhắn.{% endif %}<br><span class="mo">{{ ten_ph }} trả lời {{ luc(y.answered_at) }}</span></p></div>{% endif %}
+</article>

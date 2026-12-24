@@ -1,0 +1,12 @@
+{% extends "nen.html" %}
+{% from "_ve.html" import bt %}
+{% block ten %}Mở trang của {{ moi.name }}{% endblock %}
+{% block noi_dung %}
+<section class="the hep giua">
+  <img src="/static/hinh/gau-tim.svg" alt="" width="120" height="124">
+  <h1>{{ dang.name }} đang đăng nhập ở đây</h1>
+  <p>Muốn mở trang của {{ moi.name }} thì phải thoát tài khoản {{ dang.name }} trước.</p>
+  <form method="post" action="/doi-tai-khoan"><button class="nut vang rong">Thoát {{ dang.name }}, mở trang của {{ moi.name }}</button></form>
+  <p class="ghi-chu"><strong>{{ dang.name }} đang sửa dở?</strong> Phần chưa lưu sẽ mất. Đóng thẻ này, lưu xong rồi bấm lại biểu tượng OGK.</p>
+</section>
+{% endblock %}

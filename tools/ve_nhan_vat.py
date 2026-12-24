@@ -32,6 +32,7 @@ BIEU_TUONG = {
     "xoa": "M4 7h16M9 7V4.500h6V7M6 7l1 12a1.500 1.500 0 0 0 1.500 1.500h7A1.500 1.500 0 0 0 17 19l1-12",
     "chia-khoa": "M8 11a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM11 12l8-8M16 7l3 3",
     "di": "M9 5l7 7-7 7",
+    "gui": "M4 12L20 4l-5 16-3.500-6.500zM11.500 13.500L20 4",
 }
 
 
@@ -122,6 +123,25 @@ def kinh_lup():
             '<circle cx="72" cy="109" r="16" fill="#3b1c0f"/><circle cx="78" cy="102" r="6" fill="#fff"/><path d="M50 98q5-12 16-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>')
 
 
+def hinh_nhom():
+    """Hình minh họa cho sáu nhóm nội dung, khung 100x100."""
+    n = f'stroke="{VIEN}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'
+    nen = lambda mau: f'<rect width="100" height="100" rx="26" fill="{mau}"/>'
+    return {
+        "giao_duc": nen("#d8efff") + f'<path d="M50 32C40 23 27 22 17 25V72C28 69 40 70 50 78C60 70 72 69 83 72V25C73 22 60 23 50 32Z" fill="#fff" {n}/>'
+        f'<path d="M50 32V78" {n}/><path d="M27 39q8-1 14 3M27 51q8-1 14 3M73 39q-8-1-14 3M73 51q-8-1-14 3" fill="none" stroke="#2f9fd0" stroke-width="5" stroke-linecap="round"/>',
+        "giai_tri": nen("#ffe6ef") + f'<path d="M50 20C29 20 15 34 15 52C15 70 30 81 46 81C55 81 55 74 52 69C49 63 53 58 60 58H71C80 58 85 53 85 46C85 30 69 20 50 20Z" fill="#fff1d6" {n}/>'
+        '<circle cx="33" cy="45" r="7" fill="#ff6b5e"/><circle cx="50" cy="34" r="7" fill="#ffc21f"/><circle cx="68" cy="41" r="7" fill="#37c98a"/><circle cx="33" cy="63" r="7" fill="#4aa8ea"/>',
+        "tro_choi": nen("#e4f8dd") + f'<path d="M33 33H67C81 33 87 47 88 62C89 76 76 79 69 68L65 63H35L31 68C24 79 11 76 12 62C13 47 19 33 33 33Z" fill="#8f7bf0" {n}/>'
+        '<path d="M34 41V55M27 48H41" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="63" cy="52" r="5" fill="#ffcd35"/><circle cx="73" cy="44" r="5" fill="#ff7d6b"/>',
+        "mang_xa_hoi": nen("#fff0cf") + f'<path d="M26 20H62A12 12 0 0 1 74 32V44A12 12 0 0 1 62 56H42L28 67V56H26A12 12 0 0 1 14 44V32A12 12 0 0 1 26 20Z" fill="#59c4e8" {n}/>'
+        f'<path d="M80 43A9 9 0 0 1 87 52V63A10 10 0 0 1 78 73V82L66 73H52A10 10 0 0 1 43 65" fill="#fff" {n}/>'
+        '<path d="M31 38h.1M44 38h.1M57 38h.1" stroke="#fff" stroke-width="8" stroke-linecap="round"/>',
+        "khong_phu_hop": nen("#ffe4dc") + f'<path d="M50 16L80 27V49C80 67 67 79 50 85C33 79 20 67 20 49V27Z" fill="#ff8d78" {n}/><path d="M36 50H64" stroke="#fff" stroke-width="10" stroke-linecap="round"/>',
+        "chua_phan_loai": nen("#e9eef4") + f'<circle cx="50" cy="50" r="32" fill="#fff" {n}/><path d="M40 42Q41 32 51 32Q61 33 60 42Q59 49 50 53V57" fill="none" {n}/><circle cx="50" cy="68" r="4" fill="{VIEN}"/>',
+    }
+
+
 def ghi(ten, khung, noi_dung):
     (RA / f"{ten}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{khung}">{noi_dung}</svg>\n', encoding="utf-8")
 
@@ -136,6 +156,8 @@ def ve():
     ghi("gau", "8 12 184 178", dau_gau())
     ghi("gau-truc", "8 12 184 178", dau_gau_truc())
     ghi("tho", "2 -14 196 208", dau_tho())
+    for ten, noi_dung in hinh_nhom().items():
+        ghi(f"nhom-{ten}", "0 0 100 100", noi_dung)
     ghi("gau-tim", "8 12 184 190", dau_gau() + kinh_lup())
     # Cảnh trên đầu thẻ đăng nhập: hai bạn ló lên sau mép thẻ, mép thẻ nằm ở y = 190.
     canh = (may(8, 34, .62) + may(392, 22, .8) + may(330, 92, .42, mo=.8) + may(96, 8, .34, mo=.8)

@@ -92,8 +92,3 @@ def gan(app, c):
                 return c.mo_phien(request, nguoi, "/ma-khoi-phuc", ma_moi=kho.cap_ma_khoi_phuc(nguoi["id"], c.ip(request)))
             loi = "Email hoặc mã khôi phục chưa đúng."
         return ve(request, "quen_mat_khau.html", ma=400, email=email, loi=loi)
-
-    # ---------- bé ----------
-    @app.get("/be", response_class=HTMLResponse)
-    def trang_be(request: Request, nguoi=c.can_vai("child-view")):
-        return ve(request, "chua_ve.html", nguoi, phan=3)

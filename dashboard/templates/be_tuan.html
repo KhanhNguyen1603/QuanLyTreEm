@@ -1,0 +1,7 @@
+{% extends "nen.html" %}
+{% block ten %}Tuần này{% endblock %}
+{% block noi_dung %}
+<div class="chao"><h1>Tuần này của em</h1></div>
+<p class="loi-dan">Ba mẹ cũng thấy đúng những số này.</p>
+{% with duong = '/be/tuan?', ten = 'Em', goi = 'em' %}{% include "_bao_cao.html" %}{% endwith %}
+{% endblock %}

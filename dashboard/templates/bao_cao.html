@@ -1,50 +1,10 @@
 {% extends "nen.html" %}
-{% from "_ve.html" import chon_con, chua_co_con, cot %}
+{% from "_ve.html" import chon_con, chua_co_con %}
 {% block ten %}Báo cáo{% endblock %}
 {% block noi_dung %}
 <div class="chao"><h1>Báo cáo</h1></div>
 {% if not x %}{{ chua_co_con() }}{% else %}
 {{ chon_con(ds, x, '/bao-cao') }}
-<nav class="vien-ngay" aria-label="Chọn thời gian">
-  <a href="/bao-cao?con={{ x.id }}" {% if not ngay %}aria-current="true"{% endif %}>7 ngày qua</a>
-  {% for t in b.tuan | reverse %}<a href="/bao-cao?con={{ x.id }}&amp;ngay={{ t.ngay }}" {% if ngay == t.ngay %}aria-current="true"{% endif %}>
-    {{- 'Hôm nay' if t.ngay == hom_nay else 'CN' if t.ngay.weekday() == 6 else 'T%d' % (t.ngay.weekday() + 2) }} <small>{{ t.ngay.strftime('%d/%m') }}</small></a>{% endfor %}
-</nav>
-<dl class="the so-lieu">
-  <div><dt>{{ 'Đã dùng' if ngay else 'Tổng 7 ngày' }}</dt><dd>{{ b.tong | phut }}</dd></div>
-  {% if not ngay %}<div><dt>Trung bình một ngày</dt><dd>{{ b.trung_binh | phut }}</dd></div>{% endif %}
-  <div><dt>Bị chặn</dt><dd>{{ b.so_lan_chan }} lần</dd></div>
-  <div><dt>Yêu cầu của con</dt><dd>{{ b.so_yeu_cau }}</dd></div>
-</dl>
-<section class="the khung">
-  {% if ngay %}
-  <h2>{{ x.name }} dùng máy vào giờ nào</h2>
-  {% if b.tong %}<ol class="cot-ds">
-    {% for gio, phut in b.gio %}<li><span class="cot-o">{{ cot(phut, 60, an_0=True) }}<span class="an-chu">{{ phut }} phút, từ</span><b>{{ gio }}h</b></span></li>{% endfor %}
-  </ol>{% else %}<p>Ngày này {{ x.name }} không dùng máy.</p>{% endif %}
-  {% else %}
-  {% set cao_nhat = [b.tuan | map(attribute='phut') | max, b.tuan | map(attribute='han') | max, 1] | max %}
-  <h2>{{ x.name }} dùng máy mỗi ngày</h2>
-  <ol class="cot-ds">
-    {% for t in b.tuan %}<li><a class="cot-o" href="/bao-cao?con={{ x.id }}&amp;ngay={{ t.ngay }}" title="Xem {{ THU[t.ngay.weekday()] }} {{ t.ngay.strftime('%d/%m') }}: {{ t.phut | phut }}, hạn mức {{ t.han | phut }}">
-      {{ cot(t.phut, cao_nhat, t.han) }}<b>{{ 'CN' if t.ngay.weekday() == 6 else 'T%d' % (t.ngay.weekday() + 2) }}</b><small>{{ t.ngay.strftime('%d/%m') }}</small><span class="an-chu">{{ t.phut | phut }}</span></a></li>{% endfor %}
-  </ol>
-  <p class="chu-thich"><svg width="30" height="10" aria-hidden="true"><line class="cot-han" x1="0" x2="30" y1="5" y2="5"/></svg>Hạn mức đang đặt, chưa tính phút cộng thêm. Bấm vào một cột để xem ngày đó.</p>
-  {% endif %}
-</section>
-{% macro bang(ten, ds, don_vi, trong, ghi_chu='') %}
-<section class="the khung">
-  <h2>{{ ten }}</h2>
-  {% if ds %}{% set lon = [ds[0][1], 1] | max %}<ol class="xep">
-    {% for d in ds %}<li><span class="ten-mien">{{ d[0] }}{% if d[2] %} <small>{{ TEN_NHOM[d[2]] }}</small>{% endif %}</span>
-      <b>{{ d[1] | phut if don_vi == 'phut' else '%d lượt' % d[1] }}</b><progress max="{{ lon }}" value="{{ d[1] }}" aria-hidden="true"></progress></li>{% endfor %}
-  </ol>{% if ghi_chu %}<p class="chu-thich">{{ ghi_chu }}</p>{% endif %}{% else %}<p class="mo">{{ trong }}</p>{% endif %}
-</section>
-{% endmacro %}
-<div class="luoi">
-  <div class="chong">{{ bang('Ứng dụng dùng nhiều nhất', b.ung_dung, 'phut', 'Chưa có ứng dụng nào.') }}
-  {{ bang('Bị chặn', b.bi_chan, 'luot', 'Không có gì bị chặn.') }}</div>
-  {{ bang('Trang web mở nhiều nhất', b.ten_mien, 'luot', 'Chưa có trang nào.', 'Đếm theo số lần máy hỏi địa chỉ của trang, không phải số phút. OGK chỉ biết tên trang, không biết con xem gì trong đó.') }}
-</div>
+{% with duong = '/bao-cao?con=%d&' % x.id, ten = x.name, goi = 'con' %}{% include "_bao_cao.html" %}{% endwith %}
 {% endif %}
 {% endblock %}

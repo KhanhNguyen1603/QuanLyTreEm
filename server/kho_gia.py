@@ -47,6 +47,7 @@ class KhoGia:
     def __init__(self, ngay=None):
         self.d = du_lieu_gia.tao(ngay)
         self.nay = datetime.fromisoformat(self.d["now"])
+        self.ve_khay = {}  # vé vào web từ khay: bản băm -> (tài khoản, hết hạn). Bản thật chốt ở Q5
 
     # --- tài khoản ---
     def tai_khoan_theo_email(self, email):
@@ -303,6 +304,66 @@ class KhoGia:
             m["locked_by_parent"] = khoa
         self._ghi(parent_id, child_id, "command", "", "khóa ngay" if khoa else "mở khóa", ip)
 
+    # --- của bé: chỉ nhận id con lấy từ phiên đăng nhập ---
+    def con_cua_be(self, nguoi):
+        return next(c for c in self.d["children"] if c["id"] == nguoi["child_id"])
+
+    def yeu_cau_cua_be(self, child_id):
+        """Đang chờ đứng trước, rồi tới cái mới nhất."""
+        ds = sorted((y for y in self.d["requests"] if y["child_id"] == child_id), key=lambda y: y["created_at"], reverse=True)
+        return sorted(ds, key=lambda y: y["status"] != "pending")
+
+    def bi_chan_cua_be(self, child_id, so_ngay):
+        """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở."""
+        nay, luat = self.nay.date(), self.luat(child_id)
+        da_bao = {y["subject"] for y in self.d["requests"] if y["child_id"] == child_id and y["status"] == "pending"}
+        return [{"ten": ten, "luot": luot, "ly_do": tinh.ly_do_chan(luat, ten), "da_bao": ten in da_bao}
+                for ten, luot in tinh.dem(self.d["events"], child_id, nay - timedelta(days=so_ngay - 1), nay,
+                                          {"blocked_app", "blocked_domain"}, toi_da=20)]
+
+    def gui_yeu_cau(self, child_id, loai, phut, ten, ly_do):
+        may = self.may_cua_con(child_id)
+        cho = [y for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"]
+        if loai == "more_time":
+            ten = ""
+            if phut not in (15, 30, 45, 60) or not may:
+                raise DuLieuSai("Chưa gửi được. Em tải lại trang rồi thử lại nhé.")
+            if any(y["kind"] == loai for y in cho):
+                raise DuLieuSai("Em đã xin rồi. Đợi ba mẹ trả lời nhé.")
+        elif loai == "wrong_block":
+            phut = None
+            b = next((b for b in self.bi_chan_cua_be(child_id, 7) if b["ten"] == ten and b["ly_do"]), None)
+            if not b:
+                raise DuLieuSai("Em chọn một thứ bị chặn nhé.")
+            if b["da_bao"]:
+                raise DuLieuSai("Em đã báo rồi. Đợi ba mẹ trả lời nhé.")
+        else:
+            raise KhongCo
+        if not ly_do:
+            raise DuLieuSai("Em nói lý do để ba mẹ hiểu nhé.")
+        may_id = may[0]["id"] if may else None
+        self.d["requests"].append({
+            "id": max((y["id"] for y in self.d["requests"]), default=0) + 1, "child_id": child_id, "device_id": may_id, "kind": loai,
+            "minutes": phut, "subject": ten, "reason": ly_do[:200], "created_at": self.nay.isoformat(), "status": "pending",
+            "granted_minutes": None, "reply": "", "answered_at": None, "answered_by": None})
+        if may:
+            self.d["events"].append({"ts": self.nay.isoformat(), "device_id": may_id, "child_id": child_id, "type": "unlock_request",
+                                     "subject": ten, "duration_sec": 0, "policy_id": self.luat(child_id)["id"]})
+
+    def tao_ve_khay(self, child_id):
+        a = next((a for a in self.d["accounts"] if a["child_id"] == child_id and child_id), None)
+        if not a:
+            raise KhongCo
+        ve = secrets.token_urlsafe(32)
+        self.ve_khay[hashlib.sha256(ve.encode()).hexdigest()] = (a["id"], datetime.now() + timedelta(seconds=60))
+        return ve
+
+    def dung_ve_khay(self, ve):
+        """Vé dùng một lần, sống 60 giây. Sai, cũ hay đã dùng đều trả None."""
+        id_, han = self.ve_khay.pop(hashlib.sha256(ve.encode()).hexdigest(), (None, datetime.min))
+        a = self.tai_khoan(id_)
+        return a if a and a["status"] == "active" and datetime.now() < han else None
+
     # --- yêu cầu ---
     def yeu_cau(self, parent_id, dang_cho=None):
         con = {c["id"]: c for c in self.con_cua(parent_id)}
@@ -321,7 +382,11 @@ class KhoGia:
             self.cong_gio(parent_id, y["child_id"], phut, ip)
             y["granted_minutes"] = phut
         elif dong_y:
-            self.dat_ten_mien(parent_id, y["child_id"], y["subject"], True, ip)
+            app = next((a for a in self.luat(y["child_id"])["apps"] if a["name"] == y["subject"]), None)
+            if app:
+                self.dat_ung_dung(parent_id, y["child_id"], app["sha256"], True, ip)
+            else:
+                self.dat_ten_mien(parent_id, y["child_id"], y["subject"], True, ip)
         y.update(status="approved" if dong_y else "denied", reply=loi_nhan.strip()[:200],
                  answered_at=self.nay.isoformat(), answered_by=parent_id)
         return True

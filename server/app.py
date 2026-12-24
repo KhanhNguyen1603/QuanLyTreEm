@@ -14,19 +14,20 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from server import tinh, trang_admin, trang_phu_huynh, trang_tai_khoan
+from server import tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
 from server.kho_gia import KhongCo, KhoGia
 
 GIAO_DIEN = Path(__file__).resolve().parent.parent / "dashboard"
 COOKIE = "ogk_phien"
-MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại chỉ ba mục đầu nằm ở thanh dưới.
+MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại, quá bốn mục thì chỉ ba mục đầu nằm ở thanh dưới.
     "parent": [
         ("/tong-quan", "Tổng quan", "nha"), ("/yeu-cau", "Yêu cầu", "thu"), ("/bao-cao", "Báo cáo", "bieu-do"),
         ("/gio-dung", "Giờ dùng", "dong-ho"), ("/ung-dung", "Ứng dụng và web", "khien"),
         ("/con-va-may", "Con và máy", "may"), ("/lich-su", "Lịch sử thay đổi", "lich-su"),
     ],
     "admin": [("/quan-tri", "Tài khoản phụ huynh", "nguoi"), ("/quan-tri/nhat-ky", "Nhật ký quản trị", "lich-su")],
-    "child-view": [],
+    "child-view": [("/be", "Hôm nay", "nha"), ("/be/tuan", "Tuần này", "bieu-do"), ("/be/yeu-cau", "Yêu cầu", "thu"),
+                   ("/be/luat", "Luật", "khien")],
 }
 NHA = {"parent": "/tong-quan", "child-view": "/be", "admin": "/quan-tri"}
 
@@ -127,6 +128,6 @@ def tao_app(kho=None):
 
     chung = SimpleNamespace(kho=kho, ve=ve, can_vai=can_vai, nguoi_dung=nguoi_dung, phien_cua=phien_cua, la_htmx=la_htmx,
                             ip=ip, ve_trang=ve_trang, mo_phien=mo_phien, huy_phien=huy_phien, phien=phien, NHA=NHA, COOKIE=COOKIE)
-    for trang in (trang_tai_khoan, trang_phu_huynh, trang_admin):
+    for trang in (trang_tai_khoan, trang_phu_huynh, trang_be, trang_admin):
         trang.gan(app, chung)
     return app

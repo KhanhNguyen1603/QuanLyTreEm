@@ -3,9 +3,9 @@
 <nav class="menu" aria-label="Các trang">
   <ul>
     {% for dia_chi, ten, hinh in ds %}
-    <li class="{{ 'chi-may-tinh' if loop.index > 3 }}"><a href="{{ dia_chi }}" {% if duong_dan == dia_chi %}aria-current="page"{% endif %}>{{ bt(hinh) }}<span>{{ ten }}</span>
+    <li class="{{ 'chi-may-tinh' if loop.index > 3 and ds | length > 4 }}"><a href="{{ dia_chi }}" {% if duong_dan == dia_chi %}aria-current="page"{% endif %}>{{ bt(hinh) }}<span>{{ ten }}</span>
       {%- if dia_chi == '/yeu-cau' %}{% include "_so_cho.html" %}{% endif %}</a></li>
     {% endfor %}
-    {% if ds | length > 3 %}<li class="chi-dien-thoai"><a href="/muc-khac" {% if duong_dan == '/muc-khac' or duong_dan in (ds[3:] | map(attribute=0) | list) %}aria-current="page"{% endif %}>{{ bt('them') }}<span>Mục khác</span></a></li>{% endif %}
+    {% if ds | length > 4 %}<li class="chi-dien-thoai"><a href="/muc-khac" {% if duong_dan == '/muc-khac' or duong_dan in (ds[3:] | map(attribute=0) | list) %}aria-current="page"{% endif %}>{{ bt('them') }}<span>Mục khác</span></a></li>{% endif %}
   </ul>
 </nav>

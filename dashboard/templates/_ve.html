@@ -42,3 +42,14 @@
   <text x="24" y="{{ y - 7 }}" text-anchor="middle">{{ phut | gon if phut else '' if an_0 else '0' }}</text>
 </svg>
 {% endmacro %}
+
+{# Màu chuyển của vòng giờ, đặt một lần trong trang #}
+{% macro mau_vong() %}<svg width="0" height="0" class="an-chu" aria-hidden="true"><defs>
+  <linearGradient id="mau-dung" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb21f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+  <linearGradient id="mau-con" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bdc6a"/><stop offset="1" stop-color="#12c17a"/></linearGradient>
+</defs></svg>{% endmacro %}
+
+{# Số phút bằng hình: mỗi ô là 5 phút, ô nhạt là chưa đủ 5 phút #}
+{% macro o_phut(phut) %}<span class="o-phut" aria-hidden="true">{% for _ in range(phut // 5) %}<i></i>{% endfor %}{% if phut % 5 %}<i class="le"></i>{% endif %}</span>{% endmacro %}
+
+{% macro hinh_nhom(ma) %}<img class="hinh-nhom" src="/static/hinh/nhom-{{ ma }}.svg" alt="" width="52" height="52">{% endmacro %}

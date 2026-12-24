@@ -89,13 +89,13 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [x] Một tệp dữ liệu giả dùng chung, có đúng hình dạng dữ liệu mà server sẽ trả về sau này
 - [x] Phong cách giao diện theo ảnh mẫu của sinh viên (xem G7 trong `QUYET_DINH.md`)
 - [x] Web chung: trang đăng ký phụ huynh, trang đăng nhập (email + mật khẩu), đăng nhập giả vào vai phụ huynh hoặc trẻ
-- [~] Web phụ huynh: tổng quan và biểu đồ ngày, tuần; top 10 ứng dụng, top 10 tên miền, số lần chặn
-- [~] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
-- [~] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu
-- [ ] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
+- [x] Web phụ huynh: tổng quan và biểu đồ ngày, tuần; top 10 ứng dụng, top 10 tên miền, số lần chặn
+- [x] Web phụ huynh: hạn mức ngày thường và cuối tuần, lịch 7×48, danh sách ứng dụng và tên miền
+- [~] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu (sinh viên chưa báo đã thử: thêm con, mã ghép máy, gỡ máy, xóa dữ liệu, mã khôi phục)
+- [~] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
 - [ ] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ
 - [ ] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
-- [~] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
+- [x] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
 - [ ] Cửa sổ của agent: thông báo khởi động, lý do bị chặn và ai đặt luật, cảnh báo 10, 5, 1 phút, đếm ngược ân hạn
 - [ ] Dùng được trên điện thoại
 
