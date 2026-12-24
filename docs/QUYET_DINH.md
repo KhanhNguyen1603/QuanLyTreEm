@@ -1,0 +1,37 @@
+# Quyết định đã chốt
+
+Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q theo bảng trong `KE_HOACH.md`.
+"Đồng ý với đề xuất của AI" nghĩa là sinh viên duyệt nhưng không nêu lý do riêng.
+
+## Phiên 1, ngày 24/12/2026
+
+### G1. Danh sách màn hình và cách chia việc
+- **Chọn:** danh sách màn hình AI đưa ra, làm theo 4 phần: (1) khung web, Tổng quan, Yêu cầu; (2) phần còn lại của web phụ huynh; (3) web của bé; (4) khay và cửa sổ.
+- **Ai chốt:** sinh viên duyệt đề xuất của AI. Sinh viên phát hiện thiếu hai chỗ và yêu cầu thêm: màn hình ghép đôi trên máy bé, màn hình của admin.
+
+### G2. Xin thêm giờ từ web của bé và từ cửa sổ cảnh báo
+- **Chọn:** ngoài menu khay, bé xin thêm giờ được ở web của bé, ở cảnh báo 10, 5, 1 phút và ở cửa sổ đếm ngược 60 giây.
+- **Lý do:** máy khóa rồi thì bé không bấm được khay, đúng lúc cần xin nhất.
+- **Bị loại:** chỉ xin được từ menu khay.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI.
+
+### G3. Bấm trái vào khay lúc mất mạng
+- **Chọn:** mở cửa sổ "Còn bao nhiêu giờ" kèm dòng "Đang mất mạng".
+- **Lý do:** mở web lúc này chỉ hiện lỗi trình duyệt, bé tưởng máy hỏng.
+- **Bị loại:** vẫn mở trình duyệt.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI.
+
+### G4. Gửi yêu cầu lúc mất mạng
+- **Chọn:** cửa sổ ghi "Đã lưu, sẽ gửi khi có mạng", không ghi "Đã gửi".
+- **Lý do:** ba mẹ chưa nhận được, nói "Đã gửi" là nói sai với bé.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI.
+
+### G5. Phiên của mẹ còn mở trên máy bé
+- **Chọn:** mở web từ khay thì không dùng phiên của mẹ trên trình duyệt đó; xóa dữ liệu, gỡ máy, đổi mật khẩu của con phải nhập lại mật khẩu.
+- **Rủi ro còn lại:** trình duyệt đã lưu mật khẩu của mẹ thì bé vẫn đăng nhập được. Bé cố ý dùng phiên của mẹ thì chỉ cần không bấm khay.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI. Cách tránh mất phần mẹ đang sửa: AI đã đề xuất trang hỏi trước, CHỜ SINH VIÊN XEM ở phần 3.
+
+### G6. Email của bé
+- **Chọn:** email chỉ là tên đăng nhập, hệ thống không gửi thư tới đó. Bé quên mật khẩu thì phụ huynh đặt lại.
+- **Lý do:** trẻ 6-11 tuổi thường chưa có email.
+- **Ai chốt:** sinh viên đồng ý với đề xuất của AI.

@@ -22,7 +22,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` AI làm xong, chờ sinh viên kiểm, `[x]`
 - Các mục còn lại là cửa sổ nhỏ vẽ bằng Python, dùng được khi mất mạng: Còn bao nhiêu giờ; Xin thêm giờ; Báo chặn nhầm; Ứng dụng này ghi nhận gì về em. Gợi ý thư viện: pystray + CustomTkinter, hỏi sinh viên khi bắt đầu phiên 1.
 - "Hôm nay em đã dùng gì" và "Luật của ba mẹ, lịch sử thay đổi" là trang bên trong web của trẻ.
 - Trẻ đăng nhập từ điện thoại hay máy khác bằng email và mật khẩu do phụ huynh tạo.
-- Phụ huynh chỉ dùng web, bằng email và mật khẩu. Ngoại lệ: gỡ cài đặt trên máy trẻ cần mật khẩu phụ huynh (F4).
+- Phụ huynh chỉ dùng web, bằng email và mật khẩu. Ngoại lệ trên máy trẻ: gỡ cài đặt cần mật khẩu phụ huynh (F4); ghép đôi chỉ cần mã 8 ký tự, không nhập mật khẩu web.
 - Phiên của trẻ không bao giờ có quyền phụ huynh.
 
 ## Các quyết định cần sinh viên chốt
@@ -44,8 +44,9 @@ Ký hiệu: `[ ]` chưa làm, `[~]` AI làm xong, chờ sinh viên kiểm, `[x]`
 | Q6 | Chống sửa chính sách: HMAC hay chữ ký số? | 5 |
 | Q7 | Mất kết nối N ngày: mở khóa hay khóa luôn, N bằng mấy? | 5 |
 | Q12 | Hạn mức tính chung cho trẻ hay riêng từng máy? Gợi ý: chung cho trẻ, server cộng dồn | 5 |
+| Q16 | Phụ huynh quên mật khẩu: admin đặt lại, hay mã khôi phục đưa lúc đăng ký? (admin đặt lại được thì có thể vào xem dữ liệu của trẻ) | 1 |
 
-Phát sinh thêm thì đánh số tiếp từ Q16.
+Phát sinh thêm thì đánh số tiếp từ Q17.
 
 ## Những chỗ dễ sai, đọc trước khi code
 
@@ -92,6 +93,8 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [ ] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu
 - [ ] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
 - [ ] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ
+- [ ] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
+- [ ] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
 - [ ] Cửa sổ của agent: thông báo khởi động, lý do bị chặn và ai đặt luật, cảnh báo 10, 5, 1 phút, đếm ngược ân hạn
 - [ ] Dùng được trên điện thoại
 
