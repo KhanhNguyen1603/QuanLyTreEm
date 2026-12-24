@@ -1,0 +1,29 @@
+# Tài liệu ghi chú học tập cục bộ (không đẩy lên Git nộp bài)
+TaiLieuThamKhao/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv-linux/
+.venv-win/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Bí mật & cấu hình máy cục bộ
+.env
+*.pem
+*.key
+
+# SQLite tạm & logs
+*.db-wal
+*.db-shm
+*.log
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
