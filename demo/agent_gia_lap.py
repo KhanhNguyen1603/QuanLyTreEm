@@ -8,6 +8,7 @@ KHÔNG khóa máy, không đổi DNS. Lấy mã trên web, mục Con và máy, b
 Gõ lệnh trong lúc chạy:
     mo TEN          bé mở một trang web, ví dụ: mo example.com
     app TEN         bé chuyển sang ứng dụng khác
+    chay TEP        bé mở một chương trình, ví dụ: chay game.exe
     xin 15          bé xin thêm 15 phút
     bao TEN         bé báo chặn nhầm một trang
     web             in đường dẫn tự đăng nhập, như khi bấm vào khay
@@ -36,7 +37,7 @@ class GiaLap:
     """Ghép khay giả vào bộ điều phối thật. `bao(chữ)` nhận từng việc xảy ra."""
 
     def __init__(self, kho, bao=print):
-        self.bao, self.lech, self.ngat = bao, timedelta(), False
+        self.bao, self.lech, self.ngat, self.pid = bao, timedelta(), False, 1
         self.may = MayGia(gio=lambda: datetime.now(GIO_VN) + self.lech, mono=time.monotonic)
         self.dp = DieuPhoi(self.may, kho)
         self.noi = self.dp.noi = KetNoi(self.dp)
@@ -50,9 +51,14 @@ class GiaLap:
 
     def nhip(self):
         self.dp.nhip()
+        cu = len(self.may.da_lam)
+        self.dp.soat_ung_dung()
+        for x in self.may.da_lam[cu:]:
+            if x[0] == "tat":
+                self.bao(f"đã tắt {x[1]}")
         if not self.may.khay:
             return
-        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": 1})
+        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": self.pid})
         for v in tra["viec"]:
             if v[0] == "khoa":
                 self.may.khoa = True
@@ -71,6 +77,8 @@ class GiaLap:
             self.bao("không lọc" if not q else "mở được" if q["cho"] else f"bị chặn: {q['ly_do']}")
         elif ten == "app":
             self.may.app = so or "Notepad"
+        elif ten == "chay":
+            self.pid = self.may.chay(f"C:\\Users\\Be\\{so or 'game.exe'}")[0]
         elif ten == "xin":
             self.bao(self.dp.khay_goi({"viec": "yeu_cau", "loai": "more_time", "phut": int(so or 15), "ly_do": "Em chưa xong bài"}))
         elif ten == "bao":
@@ -87,7 +95,7 @@ class GiaLap:
         elif ten == "tat-khay":
             self.may.khay = False
         elif ten:
-            self.bao("Không có lệnh này. Các lệnh: mo app xin bao web ngat noi dong-ho tat-khay thoat")
+            self.bao("Không có lệnh này. Các lệnh: mo app chay xin bao web ngat noi dong-ho tat-khay thoat")
 
 
 def main():

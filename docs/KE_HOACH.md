@@ -32,8 +32,8 @@ Sinh viên chưa mở được máy ảo Windows trong ngày, nên làm trước
 2. **Phiên 3: server thật**, làm trên Linux.
 3. **Phần tính toán của phiên 4**, chưa gọi Windows.
 4. **Phiên 2: agent trên Windows**, đã cài và thử trong máy ảo Windows 11 ngày 24/12.
-5. **Phiên 5: nối agent với server**, đã thử bằng agent giả lập ngày 24/12. Phần ghép trên Windows CHƯA THỬ TRÊN WINDOWS.
-6. Phần còn lại của phiên 4 (chặn ứng dụng, tường lửa), rồi phiên 6, 7.
+5. **Phiên 5: nối agent với server**, đã ghép thật với máy ảo Windows 11 ngày 24/12. Riêng cửa sổ ghép CHƯA THỬ TRÊN WINDOWS, mới thử lệnh.
+6. Phần còn lại của phiên 4 (chặn ứng dụng, tường lửa), xong ngày 24/12, chờ kiểm. Tiếp theo là phiên 6, 7.
 
 Máy của thầy chạy server bằng **Windows**, nên server phải chạy được trên Windows trước hết: chỉ dùng thư viện có bản cài sẵn cho Windows, không cần bash hay openssl, đọc ghi file ghi rõ UTF-8. Phần nào mới chạy trên Linux thì ghi "CHƯA THỬ TRÊN WINDOWS".
 
@@ -70,6 +70,9 @@ Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QU
 | Q22 | Trang bị chặn thì trả lời DNS thế nào, bao lâu hiện lại cửa sổ lý do | 2 |
 | Q23 | Dữ liệu của server trên Windows để ở đâu | 3 |
 | Q24 | Lần đầu ghép máy, làm sao biết đúng là server của mình | 5 |
+| Q25 | Tắt ứng dụng bị chặn ngay hay cho lưu bài | 4 |
+| Q26 | Luật tường lửa áp cho bé hay cả máy | 4 |
+| Q27 | Chặn nhóm thì ứng dụng trong nhóm ra sao | 4 |
 
 Phát sinh thêm thì đánh số tiếp.
 
@@ -162,24 +165,24 @@ Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ng
 ## Phiên 4: Hoàn thiện agent
 Chưa nối server: chính sách, giờ server và yêu cầu của trẻ lấy từ một nguồn giả, phiên 5 thay bằng thật.
 
-**Đã có phần tính toán** trong `agent/tinh_toan/` (24/12/2026), chưa gọi Windows, xem thử bằng `python -m agent.tinh_toan`. Các mục dưới vẫn để `[ ]` vì chưa có tác dụng trên máy:
+**Đã có phần tính toán** trong `agent/tinh_toan/` (24/12/2026), chưa gọi Windows, xem thử bằng `python -m agent.tinh_toan`:
 - [~] Tính hạn mức, lịch, "+15 phút", mốc cảnh báo và ân hạn (`luat_gio.py`)
 - [~] Đếm giờ, bỏ lúc khóa màn hình, rảnh quá 5 phút, máy ngủ; giờ tin cậy khi đồng hồ bị chỉnh (`thoi_gian.py`)
 - [~] Lọc tên miền, SafeSearch, luôn mở, DoH; bảng phân loại 224 mục (`ten_mien.py`, `phan_loai.csv`)
 - [~] Nhận diện ứng dụng bằng SHA-256 rồi tới tên tệp (`ung_dung.py`)
 
-Còn lại trên Windows:
-- [ ] Hạn mức ngày, lịch 7×48, khóa trong 5 giây khi ngoài giờ
-- [ ] Không đếm khi máy khóa hoặc không thao tác quá 5 phút
-- [ ] Cảnh báo 10, 5, 1 phút; ân hạn 60 giây
-- [ ] Chống lùi đồng hồ (M6)
-- [ ] Chặn ứng dụng theo tên và SHA-256; đổi tên file vẫn nhận ra; có cửa sổ giải thích
-- [ ] Bảng phân loại từ 200 mục, 6 nhóm, chính sách mặc định cho trẻ 6-11 tuổi
-- [ ] SafeSearch bằng DNS; danh sách miễn chặn vĩnh viễn (NT6)
-- [ ] Đối phó DoH: chặn điểm cuối phổ biến, NXDOMAIN cho tên miền canary; đối phó đổi DNS thủ công (NÊN CÓ, cần cho M3)
+Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đếm ngược và các cửa sổ thì chờ sinh viên nhìn tận mắt:
+- [~] Hạn mức ngày, lịch 7×48, khóa trong 5 giây khi ngoài giờ
+- [~] Không đếm khi máy khóa hoặc không thao tác quá 5 phút
+- [~] Cảnh báo 10, 5, 1 phút; ân hạn 60 giây
+- [~] Chống lùi đồng hồ (M6)
+- [~] Chặn ứng dụng theo tên và SHA-256; đổi tên file vẫn nhận ra; có cửa sổ giải thích
+- [~] Bảng phân loại từ 200 mục, 6 nhóm, chính sách mặc định cho trẻ 6-11 tuổi
+- [~] SafeSearch bằng DNS; danh sách miễn chặn vĩnh viễn (NT6)
+- [~] Đối phó DoH: chặn điểm cuối phổ biến, NXDOMAIN cho tên miền canary; đối phó đổi DNS thủ công (NÊN CÓ, cần cho M3)
 - [ ] Ngân sách riêng theo nhóm ứng dụng, ví dụ trò chơi 45 phút (NÊN CÓ)
-- [ ] Các cửa sổ nhỏ của khay hiện số liệu thật của agent
-- [ ] Thư mục dữ liệu chỉ SYSTEM và Administrators được ghi; bí mật bảo vệ bằng DPAPI
+- [~] Các cửa sổ nhỏ của khay hiện số liệu thật của agent
+- [~] Thư mục dữ liệu chỉ SYSTEM và Administrators được ghi; bí mật bảo vệ bằng DPAPI
 
 **Sinh viên thử:** hạn mức 3 phút; đổi tên một ứng dụng bị chặn; lùi đồng hồ 3 giờ; đổi DNS sang 8.8.8.8.
 

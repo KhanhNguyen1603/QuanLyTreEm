@@ -61,7 +61,7 @@ class KhoMay:
 
     # ---------- hàng chờ gửi lên server ----------
     def xep_hang(self, loai, luc, nd):
-        """`loai`: su_kien | nhat_ky | yeu_cau."""
+        """`loai`: su_kien | nhat_ky | yeu_cau | ung_dung."""
         with self.ghi() as c:
             c.execute("INSERT INTO hang (loai, luc, nd) VALUES (?, ?, ?)", (loai, luc, json.dumps(nd, ensure_ascii=False)))
 
@@ -102,7 +102,7 @@ class KhoMay:
                 moi = min(cu - timedelta(seconds=lech) if cu >= tu else cu, nay)
                 if moi != cu:
                     chu, nd = moi.isoformat(timespec="seconds"), json.loads(nd)
-                    nd["luc" if "luc" in nd else "ts"] = chu
+                    nd.update({ten: chu for ten in ("luc", "ts") if ten in nd})
                     c.execute("UPDATE hang SET luc = ?, nd = ? WHERE id = ?", (chu, json.dumps(nd, ensure_ascii=False), id_))
 
     def xoa_het(self):

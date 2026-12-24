@@ -26,6 +26,9 @@ UNG_DUNG = {  # tên: (nhóm, mức hay dùng)
     "Microsoft PowerPoint": ("giao_duc", 2), "GCompris": ("giao_duc", 2), "Tux Paint": ("giai_tri", 2),
     "Solitaire": ("tro_choi", 1), "Máy tính": ("giao_duc", 1), "Notepad": ("giao_duc", 1),
 }
+TEP = {"Google Chrome": "chrome.exe", "Minecraft": "Minecraft.exe", "Scratch": "Scratch.exe", "Microsoft Word": "WINWORD.EXE",
+       "Paint": "mspaint.exe", "VLC": "vlc.exe", "Microsoft PowerPoint": "POWERPNT.EXE", "GCompris": "gcompris.exe", "Tux Paint": "tuxpaint.exe",
+       "Solitaire": "Solitaire.exe", "Máy tính": "CalculatorApp.exe", "Notepad": "notepad.exe", "Roblox": "RobloxPlayerBeta.exe", "Discord": "Discord.exe"}
 TEN_MIEN = {
     "wikipedia.org": 5, "youtube.com": 6, "google.com": 7, "mit.edu": 4, "khanacademy.org": 3,
     "duolingo.com": 3, "vnexpress.net": 1, "tuoitre.vn": 1, "violympic.vn": 3, "hocmai.vn": 2,
@@ -45,13 +48,13 @@ def _gio_dau(ngay):
 
 def _luat(id_, child_id, version, thuong, cuoi_tuan):
     bam = lambda ten: hashlib.sha256(("du-lieu-gia:" + ten).encode()).hexdigest()
+    app = lambda t, nhom, viec: {"name": t, "sha256": bam(t), "category": nhom, "action": viec, "exe": TEP[t], "added_at": None}
     return {
         "id": id_, "child_id": child_id, "version": version, "timezone": mac_dinh.MUI_GIO,
         "quota_weekday": thuong, "quota_weekend": cuoi_tuan,
         "schedule": list(mac_dinh.LICH),
-        "apps": [{"name": t, "sha256": bam(t), "category": n, "action": "allow"} for t, (n, _) in UNG_DUNG.items()]
-        + [{"name": t, "sha256": bam(t), "category": "tro_choi" if t == "Roblox" else "mang_xa_hoi",
-            "action": "block"} for t in APP_CHAN],
+        "apps": [app(t, n, "allow") for t, (n, _) in UNG_DUNG.items()]
+        + [app(t, "tro_choi" if t == "Roblox" else "mang_xa_hoi", "block") for t in APP_CHAN],
         "domains": [{"domain": t, "action": "block"} for t in TEN_MIEN_CHAN],
         "categories": dict(mac_dinh.NHOM),
     }

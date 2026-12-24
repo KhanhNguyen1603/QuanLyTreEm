@@ -184,7 +184,7 @@ class KetNoi:
         self.dp.chot_doan()
         while lo := self.kho.lay_lo():
             khoa, den, dong = lo
-            y = {"khoa": khoa, **{loai: [nd for l, nd in dong if l == loai] for loai in ("su_kien", "nhat_ky", "yeu_cau")}}
+            y = {"khoa": khoa, **{loai: [nd for l, nd in dong if l == loai] for loai in ("su_kien", "nhat_ky", "yeu_cau", "ung_dung")}}
             try:
                 self._goi("POST", "/events", y, het_gio)
             except TuChoi as loi:

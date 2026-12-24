@@ -207,3 +207,23 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Bị loại:** chép tệp CA sang máy bé bằng tay (chắc hơn nhưng khó làm); tin kho chứng chỉ của Windows (chứng chỉ phòng lab không có trong đó).
 - **Rủi ro:** người cài không so thì kẻ ở giữa mạng có thể giả làm server.
 - **Đổi ở đâu:** `lay_ca` trong `agent/ket_noi.py`.
+
+## Phiên 4, phần chạy trên Windows, ngày 24/12/2026
+**AI tạm chọn, chờ sinh viên chốt.**
+
+### Q25. Tắt ứng dụng bị chặn thế nào
+- **Tạm chọn:** bé mở thì tắt ngay và hiện lý do. Ứng dụng đang mở mà ba mẹ vừa chặn thì bé có 30 giây lưu bài rồi mới tắt.
+- **Bị loại:** tắt ngay trong mọi trường hợp (mất bài đang làm); chặn từ trước khi chạy bằng AppLocker (không có trên Windows Home, khó hiện lý do).
+- **Nhược điểm:** dịch vụ xem mỗi giây một lần nên ứng dụng có thể hiện lên trong tối đa khoảng một giây. Bé có thêm 30 giây với ứng dụng vừa bị chặn.
+- **Đổi ở đâu:** `LUU_BAI`, `soat_ung_dung` trong `agent/dieu_phoi.py`.
+
+### Q26. Luật tường lửa áp cho ai
+- **Tạm chọn:** chỉ tài khoản của bé. Chặn cổng 53 và 853 ra ngoài, chặn HTTPS tới 26 địa chỉ DNS công cộng. Dừng dịch vụ là gỡ luật.
+- **Bị loại:** cả máy, vì chặn luôn ba mẹ và chặn chính dịch vụ OGK đi hỏi DNS.
+- **Nhược điểm:** không chặn được VPN, hay máy chủ DoH không có trong danh sách. Phải nêu ở M3.
+- **Đổi ở đâu:** `agent/tuong_lua.py`.
+
+### Q27. Chặn một nhóm thì ứng dụng trong nhóm ra sao
+- **Tạm chọn:** đổi theo cả nhóm, sau đó vẫn mở riêng từng cái được. Ứng dụng mới thuộc nhóm đang chặn thì bị chặn luôn.
+- **Nhược điểm:** bật tắt nhóm sẽ ghi đè lựa chọn riêng của từng ứng dụng trong nhóm. Nhóm do AI xếp theo tên tệp, tên lạ thì là "chưa phân loại" và được chạy (Q14).
+- **Đổi ở đâu:** `dat_nhom` trong `server/kho.py`, `NHOM_APP` trong `server/mac_dinh.py`.

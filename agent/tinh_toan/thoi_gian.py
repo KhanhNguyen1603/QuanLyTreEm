@@ -54,17 +54,23 @@ class DongHoTin:
     """Giờ tin cậy = giờ server lần cuối + đồng hồ đơn điệu. Đồng hồ Windows chỉ dùng lúc chưa có gì hơn."""
 
     def __init__(self, gio_may, mono, luu=None):
-        """`luu` là giờ tin cậy đã ghi lần cuối. Khởi động lúc mất mạng thì lấy mốc muộn hơn, không bao giờ lùi."""
-        cu = datetime.fromisoformat(luu) if luu else None
-        self._goc, self._mono = max(gio_may, cu) if cu else gio_may, mono
+        """`luu` là [giờ tin cậy, giờ Windows] đã ghi lần cuối. Khởi động lúc mất mạng thì lấy mốc muộn hơn, không bao giờ lùi.
+
+        Đồng hồ Windows có thể sai sẵn mà không ai chỉnh, nên trừ đi phần lệch đã biết, và chỉ báo khi chính nó bị lùi.
+        """
+        if isinstance(luu, str):  # bản cũ chỉ ghi giờ tin cậy
+            luu = [luu, luu]
+        cu, may_cu = map(datetime.fromisoformat, luu) if luu else (gio_may, gio_may)
+        self._goc, self._mono = max(gio_may - (may_cu - cu), cu), mono
         self._lech = gio_may - self._goc
-        self.lui_khi_tat = (cu, gio_may) if cu and cu - gio_may > timedelta(seconds=NGUONG_CHINH) else None
+        self.lui_khi_tat = (may_cu, gio_may) if may_cu - gio_may > timedelta(seconds=NGUONG_CHINH) else None
 
     def bay_gio(self, mono):
         return self._goc + timedelta(seconds=mono - self._mono)
 
     def luu(self, mono):
-        return self.bay_gio(mono).isoformat(timespec="seconds")
+        tin = self.bay_gio(mono)
+        return [tin.isoformat(timespec="seconds"), (tin + self._lech).isoformat(timespec="seconds")]
 
     def theo_server(self, gio_server, mono):
         """Mỗi nhịp tim đối chiếu một lần. Trả số giây giờ tin cậy đã sai."""

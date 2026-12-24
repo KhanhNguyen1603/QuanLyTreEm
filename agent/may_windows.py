@@ -7,7 +7,9 @@ import base64
 import ctypes
 import hashlib
 import logging
+import os
 import subprocess
+import sys
 import time
 import uuid
 import winreg
@@ -15,8 +17,10 @@ from datetime import datetime
 from pathlib import Path
 
 import psutil
+import pythoncom
 import pywintypes
 import win32api
+import win32com.client.dynamic
 import win32con
 import win32crypt
 import win32event
@@ -28,11 +32,13 @@ import win32profile
 import win32security
 import win32ts
 
+from agent.tinh_toan.ung_dung import bam_tep
 from server.tinh import GIO_VN
 
 HE_THONG = Path(win32api.GetSystemDirectory())
 THONG_TIN_PHIEN = 25  # WTSSessionInfoEx
 KHOA_CUA_MAY = 4  # CRYPTPROTECT_LOCAL_MACHINE
+KHONG_SUA_DUOC = tuple(f"{os.environ.get(b, m)}\\".lower() for b, m in (("ProgramFiles", r"C:\Program Files"), ("ProgramFiles(x86)", r"C:\Program Files (x86)")))
 log = logging.getLogger("ogk")
 
 
@@ -143,7 +149,8 @@ class MayWindows:
     def __init__(self, lenh_khay, thu_muc):
         self.lenh_khay, self.thu_muc = lenh_khay, str(thu_muc)
         self._khay = None  # (handle, pid)
-        self._sid, self._ten_app = {}, {}
+        self._sid, self._ten_app, self._da_bam = {}, {}, {}
+        self._nha = str(Path(sys.prefix)).lower() + "\\"  # Python riêng của OGK: khay chạy từ đây
 
     cat_kin, mo_kin, van_tay = staticmethod(cat_kin), staticmethod(mo_kin), staticmethod(van_tay)
 
@@ -245,6 +252,54 @@ class MayWindows:
             self._ten_app[duong] = _ten_ung_dung(duong)
         return self._ten_app[duong]
 
+    ten_app = staticmethod(lambda duong: _ten_ung_dung(duong))
+
+    # ---------- chương trình của bé ----------
+    def tien_trinh(self, sid):
+        """{(PID, lúc mở): đường dẫn} các chương trình chạy bằng tài khoản có SID này. Bỏ qua khay của OGK."""
+        ds = {}
+        for _, pid, _, chu in win32ts.WTSEnumerateProcesses(win32ts.WTS_CURRENT_SERVER_HANDLE):
+            if not chu or win32security.ConvertSidToStringSid(chu) != sid:
+                continue
+            try:
+                p = psutil.Process(pid)
+                duong = p.exe()
+                if duong and not duong.lower().startswith(self._nha):
+                    ds[pid, p.create_time()] = duong
+            except (psutil.Error, OSError):
+                pass  # vừa tắt xong
+        return ds
+
+    def bam(self, duong):
+        """SHA-256 của tệp. Chỉ nhớ kết quả cho Program Files và System32, nơi bé không sửa được tệp; chỗ khác thì lần nào cũng băm lại."""
+        try:
+            khong_sua_duoc = duong.lower().startswith(KHONG_SUA_DUOC)
+            t = Path(duong).stat()
+            khoa = duong, t.st_size, t.st_mtime_ns
+            if not khong_sua_duoc or khoa not in self._da_bam:
+                ma = bam_tep(duong)
+                if not khong_sua_duoc:
+                    return ma
+                self._da_bam[khoa] = ma
+            return self._da_bam[khoa]
+        except OSError as loi:
+            log.warning("Không đọc được tệp chương trình: %s", loi)
+            return None
+
+    def tat_tien_trinh(self, khoa):
+        """Tắt đúng tiến trình đã xét. PID đã được Windows cấp cho chương trình khác thì thôi."""
+        try:
+            p = psutil.Process(khoa[0])
+            if p.create_time() != khoa[1]:
+                return False
+            p.kill()
+            return True
+        except psutil.NoSuchProcess:
+            return True
+        except psutil.Error as loi:
+            log.warning("Không tắt được PID %s: %s", khoa[0], loi)
+            return False
+
     def xoa_dem_dns(self):
         ctypes.WinDLL("dnsapi").DnsFlushResolverCache()
 
@@ -260,6 +315,40 @@ def _ten_ung_dung(duong):
     except pywintypes.error:
         pass
     return Path(duong).stem[:80]
+
+
+# ---------- tường lửa ----------
+def dat_tuong_lua(ds, sid):
+    """Đặt lại toàn bộ luật OGK-, chỉ áp cho tài khoản có SID này. `ds` rỗng là gỡ hết. Xem tuong_lua.py."""
+    pythoncom.CoInitialize()
+    try:
+        cac_luat = win32com.client.dynamic.Dispatch("HNetCfg.FwPolicy2").Rules
+        for ten in [r.Name for r in cac_luat if str(r.Name).startswith("OGK-")]:
+            cac_luat.Remove(ten)
+        for x in ds:
+            r = win32com.client.dynamic.Dispatch("HNetCfg.FWRule")
+            r.Name, r.Description, r.Grouping = x["ten"], x["mo_ta"], "OGK"
+            r.Protocol = x["giao_thuc"]  # phải đặt trước cổng
+            r.RemotePorts, r.RemoteAddresses = x["cong"], x["dia_chi"]
+            r.Direction, r.Action, r.Profiles = 2, 0, 0x7FFFFFFF  # chiều đi ra, chặn, mọi loại mạng
+            r.LocalUserAuthorizedList = f"D:(A;;CC;;;{sid})"
+            r.Enabled = True
+            cac_luat.Add(r)
+    except pythoncom.com_error as loi:
+        raise OSError(f"Tường lửa Windows từ chối: {loi}") from None
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def dem_tuong_lua():
+    """Số luật OGK- đang bật."""
+    pythoncom.CoInitialize()
+    try:
+        return sum(1 for r in win32com.client.dynamic.Dispatch("HNetCfg.FwPolicy2").Rules if str(r.Name).startswith("OGK-") and r.Enabled)
+    except pythoncom.com_error as loi:
+        raise OSError(f"Không đọc được tường lửa: {loi}") from None
+    finally:
+        pythoncom.CoUninitialize()
 
 
 # ---------- dùng trong khay, chạy bằng quyền của bé ----------

@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import ntpath
 from datetime import datetime, timedelta
 
 from server.tinh import GIO_VN
@@ -18,6 +19,7 @@ class MayGia:
         self.ngoi, self.khoa, self.co_explorer = True, False, True
         self.khay, self.khay_mo_duoc = None, True  # None: chưa mở; True: đang chạy; False: đã tắt
         self.app, self.da_lam = "Notepad", []
+        self.chuong_trinh, self.tep = {}, {}  # {(PID, lúc mở): đường dẫn} đang chạy, {đường dẫn: nội dung tệp}
 
     def troi(self, giay=1.0):
         self._luc += timedelta(seconds=giay)
@@ -55,6 +57,27 @@ class MayGia:
 
     def ung_dung(self, pid):
         return self.app
+
+    def chay(self, duong, noi_dung=None):
+        """Bé mở một chương trình. Trả khóa của tiến trình."""
+        self.tep.setdefault(duong, noi_dung or duong)
+        khoa = (max([100, *(p for p, _ in self.chuong_trinh)]) + 1, self.mono())
+        self.chuong_trinh[khoa] = duong
+        return khoa
+
+    def tien_trinh(self, sid):
+        return dict(self.chuong_trinh) if sid == SID_BE else {}
+
+    def bam(self, duong):
+        return hashlib.sha256(self.tep[duong].encode()).hexdigest()
+
+    @staticmethod
+    def ten_app(duong):
+        return ntpath.basename(duong).rsplit(".", 1)[0].capitalize()
+
+    def tat_tien_trinh(self, khoa):
+        self.da_lam.append(("tat", self.chuong_trinh[khoa]))
+        return bool(self.chuong_trinh.pop(khoa))
 
     @staticmethod
     def cat_kin(chu):

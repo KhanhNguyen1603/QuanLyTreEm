@@ -95,7 +95,7 @@ def gan(app, c):
     def ung_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
         ds, x = chon_con(nguoi, con)
         return ve(request, "ung_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None,
-                  luon_mo=kho.luon_mo())
+                  apps=kho.ds_ung_dung(x["id"]) if x else [], luon_mo=kho.luon_mo())
 
     @app.post("/con/{child_id}/{loai}")
     def bat_tat(request: Request, child_id: int, loai: str, muc: str = Form(...), cho: bool = Form(...), nguoi=phu_huynh):
@@ -108,7 +108,10 @@ def gan(app, c):
         except DuLieuSai as loi:
             return c.ve_trang(request, duong + "#web", str(loi), True)
         if c.la_htmx(request):
-            return ve(request, "_cong_tac.html", nguoi, x={"id": child_id}, loai=loai, muc=muc, cho=cho, doi_xong=True)
+            tra = ve(request, "_cong_tac.html", nguoi, x={"id": child_id}, loai=loai, muc=muc, cho=cho, doi_xong=True)
+            if loai == "nhom" and any(a["category"] == muc for a in kho.luat(child_id)["apps"]):
+                tra.headers["HX-Refresh"] = "true"  # ứng dụng trong nhóm đổi theo, nên vẽ lại cả trang
+            return tra
         if loai == "web":
             return c.ve_trang(request, duong + "#web", f"{'Đã cho phép' if cho else 'Đã chặn'} {ten} và mọi trang con của nó.")
         return RedirectResponse(duong, 303)

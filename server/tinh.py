@@ -152,8 +152,8 @@ TEN_MUC = {
 
 def ly_do_chan(luat, ten):
     """Vì sao một ứng dụng hay tên miền đang bị chặn (NT4). Không còn bị chặn thì trả None."""
-    app = next((a for a in luat["apps"] if a["name"] == ten), None)
-    if app and app["action"] == "block":
+    app = next((a for a in luat["apps"] if a["name"] == ten and a["action"] == "block"), None)
+    if app:
         nhom = app["category"]
         return f"thuộc nhóm {TEN_NHOM[nhom]}" if luat["categories"][nhom] == "block" else "ba mẹ chặn riêng ứng dụng này"
     if any(ten == d["domain"] or ten.endswith("." + d["domain"]) for d in luat["domains"] if d["action"] == "block"):

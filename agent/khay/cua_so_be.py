@@ -142,8 +142,9 @@ class GhiNhan(CuaSo):
 class BiChan(CuaSo):
     TIEU_DE = "OGK đã chặn"
 
-    def bat_dau(self, ten=""):
-        self.ten = ten
+    def bat_dau(self, ten="", con=0):
+        """`con`: ứng dụng đang mở mà vừa bị chặn thì còn chừng này giây để lưu bài."""
+        self.ten, self.con = ten, con
 
     def theo(self, t):
         return t["ten_ph"]
@@ -163,7 +164,9 @@ class BiChan(CuaSo):
                 self.ten = b["ten"]
                 k.hinh("nhom-" + b["nhom"], 76, 12)
                 k.tieu_de(b["ten"], 25, 4, giua=True)
-                k.chu("Trang này đang bị chặn." if b["la_web"] else "Ứng dụng này đang bị chặn.", 17, NHOM, giua=True)
+                k.chu("Trang này đang bị chặn." if b["la_web"] else "Ứng dụng này đang bị chặn.", 17, 4 if self.con else NHOM, giua=True)
+                if self.con:
+                    k.chu(f"Em lưu bài ngay nhé, {self.con} giây nữa nó sẽ đóng.", 17, NHOM, dam=True, mau=ve.DO_CHU, giua=True)
                 k.chu("Vì sao?", 15, 2, mau=ve.MO)
                 k.chu(b["ly_do"][0].upper() + b["ly_do"][1:], 17, 16, dam=True)
                 k.chu("Ai đặt luật này?", 15, 2, mau=ve.MO)

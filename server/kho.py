@@ -462,6 +462,8 @@ class Kho(KhoThietBi):
             moi = "allow" if cho else "block"
             if ds[nhom] != moi:
                 ten = tinh.TEN_NHOM[nhom]
+                t = b.policy_apps  # chặn hay mở cả nhóm thì ứng dụng trong nhóm cũng theo; sau đó vẫn chỉnh riêng từng cái được
+                c.execute(update(t).where(t.c.policy_id == self.luat(child_id)["id"], t.c.category == nhom).values(action=moi))
                 self._doi_luat(c, parent_id, child_id, "categories", f"{'chặn' if cho else 'cho phép'} {ten}",
                                f"{'cho phép' if cho else 'chặn'} {ten}", ip, categories={**ds, nhom: moi})
 
@@ -474,9 +476,19 @@ class Kho(KhoThietBi):
             moi = "allow" if cho else "block"
             if app["action"] != moi:
                 t = b.policy_apps
-                c.execute(update(t).where(t.c.policy_id == luat["id"], t.c.sha256 == bam).values(action=moi))
+                cung = and_(t.c.name == app["name"], t.c.exe == app["exe"])  # các bản cũ, mới của cùng một ứng dụng
+                c.execute(update(t).where(t.c.policy_id == luat["id"], or_(t.c.sha256 == bam, cung)).values(action=moi))
                 self._doi_luat(c, parent_id, child_id, "apps", f"{'chặn' if cho else 'cho phép'} {app['name']}",
                                f"{'cho phép' if cho else 'chặn'} {app['name']}", ip)
+
+    def ds_ung_dung(self, child_id):
+        """Danh sách cho trang Ứng dụng: mỗi ứng dụng một dòng, dù máy đã gặp nhiều bản. `moi`: máy vừa báo trong 3 ngày."""
+        moc, ds = _iso(self.nay - timedelta(days=3)), {}
+        apps = self.luat(child_id)["apps"]
+        for a in sorted(apps, key=lambda a: a["added_at"] or ""):
+            ds.setdefault((a["name"], a["exe"] or a["sha256"]), {**a, "moi": (a["added_at"] or "") >= moc})
+        ten = [n for n, _ in ds]
+        return [{**a, "nhan": f"{a['name']} ({a['exe']})" if ten.count(a["name"]) > 1 and a["exe"] else a["name"]} for a in ds.values()]
 
     def dat_ten_mien(self, parent_id, child_id, ten, cho, ip):
         with self.ghi() as c:
@@ -619,10 +631,10 @@ class Kho(KhoThietBi):
                 self.cong_gio(parent_id, y.child_id, phut, ip)
             elif dong_y:
                 luat = self.luat(y.child_id)
-                app = next((a for a in luat["apps"] if a["name"] == y.subject), None)
-                if app:
-                    self.dat_ung_dung(parent_id, y.child_id, app["sha256"], True, ip)
-                else:  # mở đúng những tên đang bị chặn, rồi mở cả tên chính nếu nhóm của nó bị chặn
+                app = [a for a in luat["apps"] if a["name"] == y.subject]
+                for a in app:
+                    self.dat_ung_dung(parent_id, y.child_id, a["sha256"], True, ip)
+                if not app:  # mở đúng những tên đang bị chặn, rồi mở cả tên chính nếu nhóm của nó bị chặn
                     for ten in self._luat_chan_rieng(luat, y.subject):
                         self.dat_ten_mien(parent_id, y.child_id, ten, True, ip)
                     if self._ly_do_chan(self.luat(y.child_id), y.subject) or not self._luat_chan_rieng(luat, y.subject):

@@ -7,6 +7,10 @@ Không gọi Windows trực tiếp. Mọi việc đụng tới máy đi qua `may
     mo_khay(so), khay_song(), tat_khay()
     ngat_phien(so)           đưa về màn hình đăng nhập, ứng dụng của bé vẫn còn nguyên
     ung_dung(pid)            tên ứng dụng đang ở trước mặt bé
+    tien_trinh(sid)          {(PID, lúc mở): đường dẫn} các chương trình của bé, trừ khay
+    bam(đường dẫn)           SHA-256 của tệp, None nếu không đọc được
+    ten_app(đường dẫn)       tên cho người đọc, ví dụ "Notepad"
+    tat_tien_trinh(khóa)     tắt đúng tiến trình đó, trả True nếu tắt được
     xoa_dem_dns()            quên các tên miền Windows đang nhớ
     cat_kin(chữ), mo_kin(chữ)  cất và mở bí mật, chỉ máy này mở được
 """
@@ -15,10 +19,12 @@ import hashlib
 import hmac
 import json
 import logging
+import ntpath
 import threading
 from datetime import date, datetime, timedelta
 
 from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
+from agent.tinh_toan import ung_dung
 from agent.tinh_toan.ten_mien import BoLoc
 from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DongHoTin
 from server import mac_dinh
@@ -33,6 +39,8 @@ LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
 DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
 GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nhất một lần
 BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
+BAO_APP_LAI = 10     # mở lại ứng dụng bị chặn thì gần như lần nào cũng phải giải thích
+LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
 GIU_NGAY = 90
 HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
 KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
@@ -100,6 +108,7 @@ class DieuPhoi:
         self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
         # ghi nhận
         self._app, self._app_giay, self._da_ghi, self._da_bao = None, 0.0, {}, {}
+        self._app_dang_chay, self._app_da_gui = {}, set()
         self.nap()
         if self.dong_ho.lui_khi_tat:
             self._ghi_dong_ho(*self.dong_ho.lui_khi_tat)
@@ -328,13 +337,14 @@ class DieuPhoi:
         return {"ket_qua": "luu"}
 
     def bi_chan(self):
-        """Trang bị chặn trong 7 ngày và tới giờ vẫn bị chặn."""
+        """Trang và ứng dụng bị chặn trong 7 ngày và tới giờ vẫn bị chặn."""
         da_bao = {y["ten"] for y in self.yeu_cau_cho() if y["loai"] == "wrong_block"}
         ds = []
         for ten, nd in self.kho.ds_chan((self.nay() - timedelta(days=7)).isoformat(timespec="seconds")):
-            q = self.loc.hoi(nd["day_du"])
+            la_web = "bam" not in nd
+            q = self.loc.hoi(nd["day_du"]) if la_web else ung_dung.xet(self.luat, nd["exe"], nd["bam"])
             if not q["cho"]:
-                ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": True, "da_bao": ten in da_bao})
+                ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": la_web, "da_bao": ten in da_bao})
         return ds[:20]
 
     # ---------- DNS proxy hỏi vào ----------
@@ -360,6 +370,56 @@ class DieuPhoi:
                 self._da_bao = {**{k: v for k, v in self._da_bao.items() if mono - v < BAO_CHAN_LAI}, ghi: mono}
                 self._gui("mo", "bi_chan", {"ten": ghi})
         return q
+
+    # ---------- chặn ứng dụng ----------
+    def soat_ung_dung(self):
+        """Gọi mỗi giây ở luồng riêng, vì băm một tệp lớn có thể mất hơn một giây. Chỉ xét chương trình của tài khoản bé."""
+        sid = self.cau_hinh.get("sid")
+        if not sid or self.nghi:
+            self._app_dang_chay = {}
+            return
+        dang, mono, luat = self.may.tien_trinh(sid), self.may.mono(), self.luat
+        self._app_dang_chay = {k: v for k, v in self._app_dang_chay.items() if k in dang}
+        for khoa, duong in dang.items():
+            a = self._app_dang_chay.setdefault(khoa, {"luat": None, "cho": None, "han": None})
+            if a["luat"] is None:
+                a["bam"] = self.may.bam(duong)
+            if a["luat"] is not luat:
+                k, truoc = ung_dung.xet(luat, duong, a["bam"]), a["cho"]
+                a.update(luat=luat, cho=k["cho"], k=k)
+                if k["cho"]:
+                    a["han"] = None
+                elif a["han"] is None:
+                    a["han"] = mono + (LUU_BAI if truoc else 0)
+                    if truoc:
+                        self._bao_chan_app(duong, a, LUU_BAI)
+            if a["k"]["moi_gap"] and a["bam"] and (khoa[0] == self._pid or not a["cho"]):
+                self._bao_app_moi(duong, a["bam"])
+            if a["han"] is not None and mono >= a["han"] and self.may.tat_tien_trinh(khoa):
+                self._bao_chan_app(duong, a)
+
+    def _bao_chan_app(self, duong, a, con=0):
+        """Ghi lại và hiện lý do (NT4). `con` là số giây còn lại để lưu bài, 0 là đã tắt."""
+        ten, mono = a["k"]["ten"], self.may.mono()
+        with self._khoa_luong:
+            self.kho.ghi_chan(ten, self.nay().isoformat(timespec="seconds"), {"bam": a["bam"], "exe": duong})
+            if not con and mono - self._da_ghi.get(("blocked_app", ten), -GHI_LAI) >= GHI_LAI:
+                self._da_ghi["blocked_app", ten] = mono
+                self.su_kien("blocked_app", ten)
+            if con or mono - self._da_bao.get(ten, -BAO_APP_LAI) >= BAO_APP_LAI:
+                self._da_bao[ten] = mono
+                self._gui("mo", "bi_chan", {"ten": ten, "con": con})
+        log.info("%s ứng dụng %s", "Sắp tắt" if con else "Đã tắt", ten)
+
+    def _bao_app_moi(self, duong, bam):
+        """Ứng dụng bé vừa dùng mà danh sách chưa có: gửi tên, tên tệp và mã băm để ba mẹ chọn. Không gửi đường dẫn."""
+        if bam in self._app_da_gui or not self.cau_hinh.get("server"):
+            return
+        self._app_da_gui.add(bam)
+        luc, exe = self.nay().isoformat(timespec="seconds"), ntpath.basename(duong)
+        self.kho.xep_hang("ung_dung", luc, {"name": self.may.ten_app(duong), "exe": exe, "sha256": bam})
+        if self.noi:
+            self.noi.goi_day()
 
     # ---------- ứng dụng đang dùng ----------
     def _dem_ung_dung(self, troi, mo_man):
@@ -440,6 +500,7 @@ class DieuPhoi:
             self.kho.don_wal()
             self.dem, self.bao, self.co_mang, self.noi = DemGio(), BaoGio(), False, None
             self._app, self._app_giay, self._da_ghi, self._da_bao, self._viec = None, 0.0, {}, {}, []
+            self._app_dang_chay, self._app_da_gui = {}, set()
             self._sai_tu = self._gui_khoa_luc = self._trang_thai = None
             self.nap()
 

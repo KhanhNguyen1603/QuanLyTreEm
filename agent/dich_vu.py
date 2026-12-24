@@ -30,7 +30,7 @@ import win32service
 import win32serviceutil
 
 from agent import may_windows as mw
-from agent import ong
+from agent import ong, tuong_lua
 from agent.dieu_phoi import DieuPhoi, doc_bi_mat, doc_luat
 from agent.dns_may import MINH, DnsMay
 from agent.dns_proxy import DnsProxy
@@ -43,6 +43,7 @@ TEN = "OGKAgent"
 NHA = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / TEN
 PHAT_TRIEN = ("anthropic.com", "claude.ai", "claude.com")  # chỉ dùng khi cài với --phat-trien, không có ở bản nộp
 DNS_MOI = 5         # giây giữa hai lần xem DNS của máy có bị đổi không
+KIEM_TUONG_LUA = 60  # giây giữa hai lần xem luật tường lửa còn đủ không
 THU_CONG_LAI = 30   # cổng 53 bị chiếm thì chừng này giây thử lại một lần
 log = logging.getLogger("ogk")
 
@@ -66,6 +67,7 @@ class DichVu:
 
     def __init__(self):
         self.kho = KhoMay(NHA / "agent.db")
+        self._nghi_ung_dung, self._luong_ung_dung = threading.Event(), None
         ten_ong = ong.ten_moi()
         lenh = subprocess.list2cmdline([str(Path(sys.executable).with_name("pythonw.exe")), "-I", "-m", "agent.khay", "--ong", ten_ong])
         self.may = mw.MayWindows(lenh, Path(sys.executable).parent)
@@ -82,6 +84,8 @@ class DichVu:
             return
         try:
             self.ong.bat()
+            self._luong_ung_dung = threading.Thread(target=self._vong_ung_dung, daemon=True, name="ung_dung")
+            self._luong_ung_dung.start()
             self.dp.don_cu()
             if self.dp.noi:
                 self.dp.noi.bat()
@@ -100,11 +104,37 @@ class DichVu:
     def dung(self):
         """Luôn trả DNS trước, rồi mới tắt proxy, để máy không có lúc nào mất mạng."""
         noi = self.dp.noi
-        for viec in (self.dns_may.tra, lambda: self.dns and self.dns.tat(), lambda: noi and noi.tat(), self.dp.ket_thuc, self.may.xoa_dem_dns):
+        for viec in (self.dns_may.tra, lambda: self.dns and self.dns.tat(), lambda: noi and noi.tat(), self._go_tuong_lua, self.dp.ket_thuc,
+                     self.may.tat_khay, self.may.xoa_dem_dns):
             try:
                 viec()
             except Exception:
                 log.exception("Lỗi lúc dừng")
+
+    # ---------- ứng dụng và tường lửa ----------
+    def _vong_ung_dung(self):
+        """Luồng riêng: băm tệp và sửa tường lửa có thể mất vài giây, không được làm chậm nhịp khóa máy."""
+        tuong_lua_luc = 0
+        while not self._nghi_ung_dung.wait(1):
+            try:
+                self.dp.soat_ung_dung()
+                if time.monotonic() >= tuong_lua_luc:
+                    tuong_lua_luc = time.monotonic() + KIEM_TUONG_LUA
+                    self._trong_tuong_lua()
+            except Exception:
+                log.exception("Lỗi khi soát ứng dụng")
+
+    def _trong_tuong_lua(self):
+        ds = [] if self.dp.nghi else tuong_lua.luat()
+        if mw.dem_tuong_lua() != len(ds):
+            mw.dat_tuong_lua(ds, self.dp.cau_hinh["sid"])
+            log.info("Tường lửa: %s luật OGK-", len(ds))
+
+    def _go_tuong_lua(self):
+        self._nghi_ung_dung.set()
+        if self._luong_ung_dung:
+            self._luong_ung_dung.join(10)
+        mw.dat_tuong_lua([], "")
 
     # ---------- DNS ----------
     def _trong_dns(self):
@@ -311,6 +341,7 @@ def trang_thai(_):
     print("Khóa ngay:     ", "có" if kho.doc("khoa") else "không")
     print("Trang chặn riêng:", ", ".join(d["domain"] for d in luat["domains"] if d["action"] == "block") or "không có")
     kho.dong()
+    print("Tường lửa:     ", mw.dem_tuong_lua(), "luật OGK- đang bật")
     for c in mw.doc_card():
         dang = ", ".join(c["tinh"]) or "tự động " + ", ".join(c["tu_dong"])
         print(f"DNS card {c['so']} {c['ho']}: {dang}" + ("  (đang đi qua OGK)" if c["tinh"] == [MINH[c["ho"]]] else ""))

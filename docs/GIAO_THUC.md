@@ -12,7 +12,7 @@ Mọi lời gọi là JSON qua HTTPS (TLS 1.2 trở lên), dưới địa chỉ 
 | `POST /api/token` | Có refresh token | `device_id`, `refresh` | `access` mới |
 | `POST /api/heartbeat` | Có access token | | Giờ server, phiên bản luật mới nhất, lệnh đang có |
 | `GET /api/policy` | Có access token | | `goi` (luật dạng chữ), `chu_ky` |
-| `POST /api/events` | Có access token | `khoa` chống trùng, `su_kien`, `nhat_ky`, `yeu_cau` | `nhan` hoặc `trung` |
+| `POST /api/events` | Có access token | `khoa` chống trùng, `su_kien`, `nhat_ky`, `yeu_cau`, `ung_dung` | `nhan` hoặc `trung` |
 | `POST /api/ticket` | Có access token | | Đường dẫn mở web của bé, dùng một lần |
 | `WS /api/ws` | Có access token | | Chữ `doi` mỗi khi có gì đó thay đổi |
 
@@ -61,6 +61,8 @@ Phụ huynh bấm Khóa ngay, cộng giờ, đổi luật hay trả lời yêu c
 
 ## 6. Chính sách
 `goi` là chuỗi JSON gồm `device_id`, `version`, hạn mức, lịch, nhóm, danh sách riêng và danh sách luôn mở. `chu_ky` = HMAC-SHA256(`khoa_luat`, `goi`), mỗi máy một khóa. Agent từ chối gói sai chữ ký, sai `device_id`, hoặc có `version` thấp hơn bản đang áp. Gói lưu trên máy cũng được kiểm lại mỗi lần dịch vụ khởi động.
+
+**Danh sách ứng dụng:** ba mẹ không tự biết mã SHA-256, nên máy gửi lên ứng dụng bé vừa dùng mà danh sách chưa có: tên, tên tệp và mã băm, không gửi đường dẫn. Phần này đi ở trường `ung_dung` của gói, không nhét vào 7 trường của sự kiện. Server xếp nhóm, thêm vào luật và tăng phiên bản.
 
 ## 7. Mất mạng
 - Agent áp luật đã lưu, tiếp tục đếm giờ, xếp sự kiện và yêu cầu vào hàng chờ trong SQLite.

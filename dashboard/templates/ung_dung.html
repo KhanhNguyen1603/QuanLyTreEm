@@ -42,8 +42,8 @@
     <h2>Ứng dụng trên máy của {{ x.name }}</h2>
     <p class="mo">Đổi tên tệp vẫn bị nhận ra.</p>
     <ul class="muc-ds">
-      {% for a in luat.apps | sort(attribute='name') %}
-      <li><span>{{ a.name }} <small>{{ TEN_NHOM[a.category] }}</small></span>{% with loai='app', muc=a.sha256, cho=(a.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}</li>
+      {% for a in apps | sort(attribute='nhan') %}
+      <li><span>{{ a.nhan }}{% if a.moi %} <span class="nhan cho">Mới</span>{% endif %} <small>{{ TEN_NHOM[a.category] }}</small></span>{% with loai='app', muc=a.sha256, cho=(a.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}</li>
       {% else %}<li class="mo">Chưa có ứng dụng nào. Ghép máy của {{ x.name }} thì danh sách tự hiện ra.</li>{% endfor %}
     </ul>
   </section>

@@ -74,6 +74,18 @@ def dung_dich_vu():
         raise Hong("Dịch vụ không chịu dừng. Khởi động lại máy rồi chạy lại script này.")
 
 
+def xoa_thu_muc(d):
+    """Khay của bé có thể mất vài giây mới thoát và nhả tệp, nên thử lại trong 30 giây."""
+    han = time.monotonic() + 30
+    while d.exists():
+        try:
+            shutil.rmtree(d)
+        except PermissionError:
+            if time.monotonic() > han:
+                raise
+            time.sleep(1)
+
+
 # ---------- chép Python và code ----------
 def kiem_python():
     goc = Path(sys.base_prefix)
@@ -106,7 +118,7 @@ def cai(a):
     # Gỡ bản cũ. Chỉ đụng đúng thư mục của OGK trong Program Files, dữ liệu ở ProgramData giữ nguyên.
     if app.exists():
         buoc(f"Bỏ bản cài cũ ở {app}")
-        shutil.rmtree(app)
+        xoa_thu_muc(app)
 
     buoc(f"Chép Python {sys.version.split()[0]} vào {app} (khoảng nửa phút)")
     py = app / "python" / "python.exe"
@@ -174,10 +186,12 @@ def go(a):
     if (du_lieu / "dns_cu.json").exists():
         buoc("DNS chưa trả lại hết, đưa mọi card về tự động")
         chay("powershell", "-NoProfile", "-Command", "Get-NetAdapter | Set-DnsClientServerAddress -ResetServerAddresses")
+    chay("powershell", "-NoProfile", "-Command", "Get-NetFirewallRule -DisplayName 'OGK-*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule",
+         bo_qua_loi=True)
     for d, giu in ((app, False), (du_lieu, a.giu_du_lieu)):
         if d.exists() and not giu:
             buoc(f"Xóa {d}")
-            shutil.rmtree(d)
+            xoa_thu_muc(d)
     chay("ipconfig", "/flushdns", bo_qua_loi=True)
     print("\nĐã gỡ OGK khỏi máy này." + (f" Dữ liệu còn ở {du_lieu}" if a.giu_du_lieu else " Dữ liệu trên máy này cũng đã xóa."))
 

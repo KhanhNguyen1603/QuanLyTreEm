@@ -38,7 +38,9 @@ cd "C:\Program Files\OGKAgent"
 ```
 
 ## Ghép với web
-CHƯA THỬ TRÊN WINDOWS, mới thử bằng agent giả lập.
+Lệnh ghép đã chạy trên Windows 11. Cửa sổ nhập mã (bước 4) CHƯA THỬ TRÊN WINDOWS; không mở được thì thêm `--ma MÃ --tai-khoan Be --dong-y` vào lệnh.
+
+Máy của bé không tới được server thì thường do tường lửa ở máy chạy server. Linux dùng `ufw`: `sudo ufw allow in on virbr0 to any port 8443 proto tcp` (cho riêng máy ảo).
 
 1. Máy chạy server: bật bằng `-m server --lan`, nhớ dòng **Dấu vân CA** và địa chỉ **Máy khác** nó in ra.
 2. Trên web của mẹ: **Con và máy**, **Ghép thêm máy**, được mã 8 ký tự, dùng trong 10 phút.
@@ -50,6 +52,10 @@ CHƯA THỬ TRÊN WINDOWS, mới thử bằng agent giả lập.
 4. So dấu vân CA hiện ra với bước 1, khác thì dừng. Giống thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
 
 Ghép xong thì luật lấy từ web, các lệnh thử ở trên không dùng được nữa. Đổi luật, khóa máy, cộng giờ đều làm trên web. Muốn dùng lại lệnh thử thì gỡ rồi cài lại agent.
+
+## Chặn ứng dụng và tường lửa
+- Ứng dụng bé đã dùng tự hiện trên web, mục **Ứng dụng và web**. Bấm **Chặn** thì máy tắt nó, đổi tên tệp vẫn bị nhận ra.
+- Khi dịch vụ chạy có 4 luật tường lửa tên `OGK-...`, chỉ áp cho tài khoản của bé. Dừng dịch vụ là luật được gỡ. Xem: `Get-NetFirewallRule -DisplayName "OGK-*"`.
 
 ## Khôi phục DNS
 Dừng dịch vụ là DNS tự về như cũ:

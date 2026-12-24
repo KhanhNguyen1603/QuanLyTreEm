@@ -59,11 +59,19 @@ class YeuCau(BaseModel):
     ly_do: Chu(200)
 
 
+class UngDung(BaseModel):
+    """Ứng dụng máy vừa gặp lần đầu. Đi đường riêng này, không nhét vào 7 trường của sự kiện."""
+    name: Chu(80)
+    exe: Annotated[str, Field(pattern=r"^[^\\/:*?\"<>|\x00-\x1f]{1,120}$")]
+    sha256: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+
+
 class Lo(BaseModel):
     khoa: Annotated[str, Field(pattern="^[0-9a-f]{32}$")]
     su_kien: Annotated[list[SuKien], Field(max_length=500)] = []
     nhat_ky: Annotated[list[NhatKy], Field(max_length=500)] = []
     yeu_cau: Annotated[list[YeuCau], Field(max_length=500)] = []
+    ung_dung: Annotated[list[UngDung], Field(max_length=500)] = []
 
 
 class Tram:
@@ -151,7 +159,7 @@ def tao_api(kho, cham_ma, tep_ca=None):
     @api.post("/events")
     def su_kien(y: Lo, may: May, request: Request):
         moi = kho.nhan_lo(may, y.khoa, [e.model_dump() for e in y.su_kien], [n.model_dump() for n in y.nhat_ky],
-                          [x.model_dump() for x in y.yeu_cau], ip(request))
+                          [x.model_dump() for x in y.yeu_cau], ip(request), [a.model_dump() for a in y.ung_dung])
         return {"ket_qua": "nhan" if moi else "trung"}
 
     @api.post("/ticket")

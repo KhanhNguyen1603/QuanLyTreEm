@@ -9,7 +9,7 @@ from server.tinh import TEN_NHOM
 HE_THONG = {"smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
             "fontdrvhost.exe", "dwm.exe", "explorer.exe", "sihost.exe", "ctfmon.exe", "taskhostw.exe", "runtimebroker.exe",
             "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe", "logonui.exe", "lockapp.exe",
-            "userinit.exe", "conhost.exe", "dllhost.exe", "taskmgr.exe", "utilman.exe", "osk.exe", "narrator.exe", "magnify.exe"}
+            "userinit.exe", "conhost.exe", "applicationframehost.exe", "shellhost.exe", "crossdeviceresume.exe", "dllhost.exe", "taskmgr.exe", "utilman.exe", "osk.exe", "narrator.exe", "magnify.exe"}
 # Không tin mọi thư mục con của c:/windows: tài khoản thường ghi được vào c:/windows/temp, bé chép game vào đó rồi đổi tên là lách được.
 THU_MUC_HE_THONG = {"c:\\windows", "c:\\windows\\system32", "c:\\windows\\syswow64"}
 
@@ -36,7 +36,8 @@ def xet(luat, duong_dan, bam):
         return tra(True)
     app = next((a for a in luat["apps"] if a["sha256"] == bam), None)
     # Ứng dụng tự cập nhật thì mã băm đổi: còn trùng tên tệp thì vẫn theo luật cũ, và báo ba mẹ có bản mới.
-    cung_ten = None if app else next((a for a in luat["apps"] if a.get("exe", "").lower() == ten_tep.lower()), None)
+    cung = [] if app else [a for a in luat["apps"] if (a.get("exe") or "").lower() == ten_tep.lower()]
+    cung_ten = next((a for a in cung if a["action"] == "block"), cung[0] if cung else None)
     a = app or cung_ten
     if not a:
         return tra(True, moi_gap=True)  # Q14, AI tạm chọn: cho chạy và báo ba mẹ

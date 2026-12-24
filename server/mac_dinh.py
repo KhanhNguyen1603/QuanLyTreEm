@@ -24,3 +24,16 @@ def lich(*khoang):
 
 
 LICH = [lich((17, 20.5))] * 5 + [lich((8, 11), (14, 20.5))] * 2  # thứ Hai đứng đầu
+
+# Nhóm của vài ứng dụng hay gặp, theo tên tệp. Tên lạ thì "chưa phân loại". Danh sách này do AI xếp, chưa có người rà.
+NHOM_APP = {tep + ".exe": nhom for nhom, ds in {
+    "giao_duc": "winword excel powerpnt onenote soffice scratch gcompris calculatorapp calc code geogebra notepad wordpad acrobat acrord32",
+    "giai_tri": "vlc wmplayer mspaint tuxpaint spotify photos itunes netflix",
+    "tro_choi": "minecraft minecraftlauncher robloxplayerbeta robloxplayerlauncher robloxstudiobeta steam steamwebhelper epicgameslauncher "
+                "leagueclient riotclientservices valorant fifa solitaire osu genshinimpact freefire playtogether",
+    "mang_xa_hoi": "discord zalo telegram whatsapp messenger skype viber tiktok instagram facebook",
+}.items() for tep in ds.split()}
+
+
+def nhom_app(exe):
+    return NHOM_APP.get(exe.lower(), "chua_phan_loai")

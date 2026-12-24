@@ -283,6 +283,20 @@ def test_chinh_dong_ho_luc_mat_mang_thi_so_lieu_duoc_sua_lai(tmp_path, dp):
     assert gio and all(that - timedelta(seconds=5) <= g <= luc for g in gio)
 
 
+def test_dong_ho_windows_sai_san_thi_khong_do_cho_be(dp):
+    """Gặp thật trong máy ảo: đồng hồ chậm nửa giờ, mỗi lần dịch vụ chạy lại là lịch sử ghi bé lùi đồng hồ."""
+    that = dp.nay() + timedelta(minutes=31)
+    dp.ap_nhip(nhip_gia(that))
+    for _ in range(2):
+        dp.luu()
+        dp = DieuPhoi(dp.may, dp.kho)
+        assert not dp.kho.hang("nhat_ky") and abs(dp.nay() - that) < timedelta(seconds=2)  # và vẫn nhớ giờ đúng khi chưa có mạng
+    dp.luu()
+    dp.may.chinh_dong_ho(hours=-3)
+    dp = DieuPhoi(dp.may, dp.kho)
+    assert len(dp.kho.hang("nhat_ky")) == 1 and dp.nay() >= that - timedelta(seconds=2)  # lùi thật lúc tắt máy thì vẫn bị ghi
+
+
 def test_mat_database_tren_may_thi_so_da_dung_khong_ve_0(dp):
     dp.ap_nhip(nhip_gia(dp.nay(), dung_may_nay=1200, dung_noi_khac=600))
     assert dp._da_dung(dp.nay().date()) == 1800

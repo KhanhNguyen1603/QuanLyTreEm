@@ -67,6 +67,8 @@ policy_apps = Table(
     Column("name", String, nullable=False),
     Column("category", String, nullable=False),
     Column("action", String, nullable=False),
+    Column("exe", String),  # tên tệp, để nhận ra ứng dụng vừa tự cập nhật
+    Column("added_at", String),  # lúc máy của bé báo lần đầu
 )
 policy_domains = Table(
     "policy_domains", meta,

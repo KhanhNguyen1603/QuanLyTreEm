@@ -11,12 +11,13 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, func, insert, select, update
 
 from server import bang as b
-from server import mat_ma, tinh
+from server import mac_dinh, mat_ma, tinh
 from server.chung import DuLieuSai, KhongCo, sach_ma
 
 HAN_ACCESS = timedelta(minutes=15)
 LECH_TOI_DA = timedelta(minutes=5)  # sự kiện ghi giờ ở tương lai quá chừng này thì bỏ
 DAI_TOI_DA = 3600  # giây của một đoạn dùng ứng dụng
+APP_TOI_DA = 300  # số ứng dụng nhớ cho mỗi bé
 TU_MAY = {"app_start", "app_stop", "domain_query", "blocked_app", "blocked_domain", "quota_warning", "locked"}  # hai loại còn lại do server ghi
 LA_TEN_MIEN = {"domain_query", "blocked_domain"}
 
@@ -124,7 +125,7 @@ class KhoThietBi:
         return goi, mat_ma.hmac_chu(self.khoa_luat(may["id"]), goi)
 
     # ---------- nhận sự kiện ----------
-    def nhan_lo(self, may, khoa, su_kien, nhat_ky, yeu_cau, ip):
+    def nhan_lo(self, may, khoa, su_kien, nhat_ky, yeu_cau, ip, ung_dung=()):
         """Ghi một lô, hoặc không ghi gì. Khóa đã gặp rồi thì trả False: gửi lại bao nhiêu lần cũng chỉ tính một lần."""
         with self.ghi() as c:
             t, nay = b.batches, self.nay
@@ -138,6 +139,7 @@ class KhoThietBi:
                     for e in su_kien if (luc := self._gio_hop_le(e["ts"], tu)) and self._su_kien_hop_le(e)]
             if dong:
                 c.execute(insert(b.events), dong)
+            self._them_ung_dung(c, may["child_id"], ung_dung)
             for n in nhat_ky:
                 if (luc := self._gio_hop_le(n["ts"], tu)):
                     self.ghi_tu_may(may["id"], n["field"], n["old"], n["new"], ip, luc)
@@ -148,6 +150,27 @@ class KhoThietBi:
                     except (DuLieuSai, KhongCo):
                         pass  # ví dụ bé đã xin trên điện thoại rồi: bỏ yêu cầu trùng, không bỏ cả lô
             return True
+
+    def _them_ung_dung(self, c, child_id, ds):
+        """Thêm ứng dụng máy vừa gặp vào danh sách để ba mẹ chọn (Q14: cho chạy và báo ba mẹ).
+
+        Bản mới của ứng dụng đã biết thì theo đúng lựa chọn cũ. Nhóm đang bị chặn thì ứng dụng mới của nhóm đó cũng bị chặn.
+        """
+        luat = self.luat(child_id)
+        co, them = {a["sha256"] for a in luat["apps"]}, []
+        for a in ds:
+            if a["sha256"] in co or len(co) >= APP_TOI_DA:
+                continue
+            co.add(a["sha256"])
+            cung = [x for x in luat["apps"] if (x["exe"] or "").lower() == a["exe"].lower()]
+            nhom = cung[0]["category"] if cung else mac_dinh.nhom_app(a["exe"])
+            chan = any(x["action"] == "block" for x in cung) if cung else luat["categories"][nhom] == "block"
+            them.append({"policy_id": luat["id"], "sha256": a["sha256"], "name": a["name"].strip() or a["exe"], "exe": a["exe"], "category": nhom,
+                         "action": "block" if chan else "allow", "added_at": self.nay.isoformat(timespec="seconds")})
+        if them:
+            c.execute(insert(b.policy_apps), them)
+            c.execute(update(b.policies).where(b.policies.c.id == luat["id"]).values(version=b.policies.c.version + 1))
+            self._bao_may(child_id)
 
     def _gio_hop_le(self, chu, tu):
         try:
