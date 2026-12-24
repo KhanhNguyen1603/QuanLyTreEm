@@ -229,11 +229,10 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Đổi ở đâu:** `dat_nhom` trong `server/kho.py`, `NHOM_APP` trong `server/mac_dinh.py`.
 
 ### Q28. Cửa sổ "OGK đã chặn" tự bật lên thế nào
-**CHƯA CHỐT, CHƯA SỬA. Chờ sinh viên chọn.** Số đo dưới đây ở máy ảo Windows 11, ngày 24/12/2026.
+- **Chọn: A**, cửa sổ vẫn tự hiện đầy đủ ở góc phải dưới, nằm trên cùng, nhưng không giành bàn phím. Cửa sổ bé tự bấm mở thì vẫn nhận bàn phím.
+- **Ai chốt:** sinh viên, ngày 24/12/2026, theo khuyến nghị của AI, không nêu lý do riêng.
 - **Vấn đề:** DNS không phân biệt được bé tự mở trang hay trang khác nhúng nó. Trang thử có nhúng facebook và tiktok làm cửa sổ bật lên và giành bàn phím sau 1,1 giây. Trang chủ tuoitre.vn và vnexpress.net không gọi trang nào bị chặn nên không bật.
-- **Cướp bàn phím:** bé vừa dùng khay rồi quay lại gõ thì bị cướp 8/8 lượt. Bé gõ suốt mà chưa đụng tới khay thì không bị.
-- **A (AI khuyên):** vẫn hiện như bây giờ nhưng không giành bàn phím. Đã làm thử rồi rút ra: 0/8 lượt bị cướp. Nhược điểm: trang nhúng vẫn làm cửa sổ lớn bật lên, tối đa hai phút một lần cho mỗi tên miền.
-- **B:** như A, nhưng đổi thành khung nhỏ ở góc, tự đóng sau khoảng 15 giây, bấm vào mới mở cửa sổ đầy đủ. Đỡ phiền nhất. Nhược điểm: bé nhìn đi chỗ khác thì lỡ mất lý do, phải làm thêm một mẫu cửa sổ.
-- **C:** trang web bị chặn thì không bật gì, bé xem ở mục Báo chặn nhầm. Nhược điểm: dễ trái NT4, vì bé không biết vì sao trang không mở.
-- **Đã làm, không thuộc phần chờ chọn:** cửa sổ nằm trên cùng. Trước đó nó mở ra nhưng nằm khuất dưới trình duyệt nên bé không thấy.
-- **Đổi ở đâu:** `CuaSo.__init__` trong `agent/khay/cua_so.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.
+- **Đo ở máy ảo Windows 11, bé vừa dùng khay rồi quay lại gõ:** trước khi sửa bị cướp bàn phím 8/8 lượt, sau khi sửa 0/8.
+- **Bị loại:** B, khung nhỏ tự đóng sau 15 giây (bé có thể lỡ mất lý do); C, không bật gì (bé không biết vì sao, dễ trái NT4).
+- **Nhược điểm còn lại:** trang có nhúng vẫn làm bật cửa sổ lớn, tối đa hai phút một lần cho mỗi tên miền.
+- **Đổi ở đâu:** `CuaSo.hien` trong `agent/khay/cua_so.py`, `giu_ban_phim` trong `agent/may_windows.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.

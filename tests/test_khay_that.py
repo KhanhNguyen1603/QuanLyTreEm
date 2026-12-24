@@ -4,6 +4,7 @@ Chỉ thay hai thứ: named pipe (đổi thành một lần qua JSON, đúng nh�
 """
 
 import json
+import sys
 import time
 from datetime import timedelta
 
@@ -209,17 +210,35 @@ def test_bam_bao_chan_nham_ngay_tren_cua_so_ly_do(nha):
     assert w.ket_qua == "luu" and nha.dp.bi_chan()[0]["da_bao"]
 
 
-def test_cua_so_tu_bat_nam_tren_cung(nha, monkeypatch):
-    """Gặp thật trên Windows: cửa sổ lý do mở ra nhưng nằm khuất dưới trình duyệt nên bé không thấy."""
+def test_cua_so_tu_bat_nam_tren_cung_ma_khong_gianh_ban_phim(nha, monkeypatch):
+    """Gặp thật trên Windows: cửa sổ lý do nằm khuất dưới trình duyệt, và cướp phím lúc bé đang gõ (Q28)."""
     da_lam = []
     monkeypatch.setattr(CuaSo, "HIEN", True)
-    for ham in ("deiconify", "lift", "focus_force"):  # khỏi nháy màn hình người đang chạy test
-        monkeypatch.setattr(CuaSo, ham, lambda self: None)
+    for ham in ("state", "lift"):  # khỏi nháy màn hình người đang chạy test
+        monkeypatch.setattr(CuaSo, ham, lambda self, *a: None)
     monkeypatch.setattr(CuaSo, "attributes", lambda self, *a: da_lam.append((type(self).__name__, *a)))
+    for ham in ("deiconify", "focus_force"):  # hai lệnh này đều giành bàn phím trên Windows
+        monkeypatch.setattr(CuaSo, ham, lambda self: da_lam.append((type(self).__name__, "ban phim")))
     trang_bi_chan(nha)
     con_phut(1)(nha)
     nha.nhip(3)
+    nha.dp._gui("mo", "dem_nguoc", {})  # đang mở sẵn mà dịch vụ gọi lại
+    nha.nhip(2)
     assert {("BiChan", "-topmost", True), ("DemNguoc", "-topmost", True)} <= set(da_lam)
+    assert not [v for v in da_lam if v[1] == "ban phim"]
+    nha.ud.viec.put("con_gio")  # bé tự bấm thì cửa sổ được nhận bàn phím ngay
+    nha.cua_so_chay(.8)
+    assert {("ConGio", "-topmost", True), ("ConGio", "ban phim")} <= set(da_lam)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="chỉ Windows mới cho biết vị trí thật của cửa sổ")
+@pytest.mark.parametrize("ten", ["bi_chan", "canh_bao_10", "xin_gio"])
+def test_cua_so_hien_o_goc_phai_duoi(nha, monkeypatch, ten):
+    monkeypatch.setattr(CuaSo, "HIEN", True)
+    nha.ud.mo(ten, tu_hien=ten != "xin_gio")
+    nha.cua_so_chay(.6)
+    w = nha.ud.dang_mo[ten]
+    assert w.winfo_rootx() > w.winfo_screenwidth() / 2 and w.winfo_rooty() + w.winfo_height() > w.winfo_screenheight() * .8
 
 
 # ---------- một cửa sổ lỗi ----------

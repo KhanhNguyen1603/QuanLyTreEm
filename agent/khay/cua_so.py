@@ -20,9 +20,11 @@ class CuaSo(ctk.CTkToplevel):
     TIEU_DE, RONG, NEN = "OGK", 400, None
     GHI_CHU_GIA = "không có máy nào bị khóa thật"
     THONG_BAO = False  # True: khung nhỏ không viền ở góc màn hình, không cướp bàn phím của bé
+    _deactivate_windows_window_header_manipulation = True  # CustomTkinter ẩn rồi hiện lại để tô thanh tiêu đề, mỗi lần lại giành bàn phím
     HIEN = True  # test bố cục đặt False để khỏi nháy màn hình
 
-    def __init__(self, ung_dung, **du_lieu):
+    def __init__(self, ung_dung, tu_hien=False, **du_lieu):
+        """`tu_hien`: cửa sổ do dịch vụ gọi ra chứ không phải bé bấm, nên không được giành bàn phím (Q28)."""
         super().__init__(ung_dung.goc, fg_color="#f4fdff")
         self.ud, self.nguon, self.canh, self._cu, self._da_dat = ung_dung, ung_dung.nguon, None, None, False
         self.dau = (DAI if self.nguon.la_gia else 0) + LE
@@ -38,12 +40,24 @@ class CuaSo(ctk.CTkToplevel):
         self._cap_nhat()
         if not self.HIEN:
             return
-        self.deiconify()
+        self.hien(self.THONG_BAO or tu_hien)
+
+    def hien(self, im=False):
+        """Hiện lên trên cùng. `im`: để yên bàn phím cho việc bé đang làm."""
+        tra_lai = None
+        if im and sys.platform == "win32":
+            from agent.may_windows import giu_ban_phim
+            tra_lai = giu_ban_phim()
+        self.update_idletasks()  # để Tk nhận vị trí trước khi hiện, không thì Windows tự xếp vào góc trên bên trái
+        self.state("normal")  # không dùng deiconify: trên Windows nó giành luôn bàn phím
         # Windows không cho chương trình nền nhảy lên trước, nên không có dòng này thì cửa sổ nằm khuất dưới trình duyệt
         self.attributes("-topmost", True)
         self.lift()
-        if not self.THONG_BAO:
+        if not im:
             self.after(50, self.focus_force)
+        elif tra_lai:
+            for cho in (1, 20, 60, 150, 400):  # mili giây
+                self.after(cho, tra_lai)
 
     def bat_dau(self):
         """Đặt các biến riêng của cửa sổ, chạy một lần trước khi vẽ."""

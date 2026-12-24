@@ -56,18 +56,16 @@ class UngDung:
         """Số này còn tăng thì luồng cửa sổ còn chạy. Dịch vụ thấy nó đứng im quá lâu thì mở lại khay."""
         return self._nhip_cua_so
 
-    def mo(self, ten, /, **kem):
+    def mo(self, ten, /, tu_hien=False, **kem):
         """Mở cửa sổ `ten`. Dấu / để `kem` có quyền chứa một `ten` khác: tên trang hay ứng dụng bị chặn."""
         cu = self.dang_mo.get(ten)
         if cu and cu.winfo_exists() and kem:  # ví dụ báo chặn một thứ khác: mở lại từ đầu
             cu.destroy()
         if cu and cu.winfo_exists():
-            cu.deiconify()
-            cu.lift()
-            cu.focus_force()
+            cu.hien(tu_hien or cu.THONG_BAO)
         else:
             lop, san = CUA_SO[ten]
-            self.dang_mo[ten] = lop(self, **{**san, **kem})
+            self.dang_mo[ten] = lop(self, tu_hien=tu_hien, **{**san, **kem})
 
     def mo_web(self):
         """Mở web của bé. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
@@ -96,7 +94,7 @@ class UngDung:
 
     def _lam(self, viec):
         if isinstance(viec, tuple):  # việc dịch vụ giao: mở một cửa sổ
-            self.mo(viec[0], **viec[1])
+            self.mo(viec[0], tu_hien=True, **viec[1])
         elif viec == "dong_dem_nguoc":
             cu = self.dang_mo.get("dem_nguoc")
             if cu and cu.winfo_exists():

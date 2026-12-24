@@ -370,6 +370,21 @@ def pid_truoc_mat():
     return win32process.GetWindowThreadProcessId(cua_so)[1] if cua_so else None
 
 
+def giu_ban_phim():
+    """Nhớ cửa sổ bé đang dùng. Trả hàm trao bàn phím lại cho nó nếu Windows lỡ đưa cho khay, hoặc None nếu không có gì để giữ."""
+    cu = win32gui.GetForegroundWindow()
+    if not cu or pid_truoc_mat() == os.getpid():
+        return None
+
+    def tra_lai():
+        if pid_truoc_mat() == os.getpid():
+            try:
+                win32gui.SetForegroundWindow(cu)
+            except pywintypes.error:
+                pass  # bé vừa đóng cửa sổ đó
+    return tra_lai
+
+
 def khoa_man_hinh():
     """Giống bấm Win+L: nút khẩn cấp và trợ năng ở màn hình khóa của Windows vẫn dùng được (NT6)."""
     return bool(ctypes.windll.user32.LockWorkStation())
