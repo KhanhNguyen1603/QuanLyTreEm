@@ -1,10 +1,17 @@
 # Chạy server trên Windows
 
-CHƯA THỬ TRÊN WINDOWS (đã chạy trên Linux bằng Python 3.11 và 3.14). Cần Python 3.11 trở lên, không cần quyền quản trị.
+Đã chạy trên Windows 11 (Python 3.14) và Linux (Python 3.11, 3.14). Cần Python 3.11 trở lên, không cần quyền quản trị.
 
-Mở PowerShell ở thư mục dự án:
+**Dự án phải nằm trên ổ C:.** Nếu đang ở thư mục chia sẻ (ví dụ `Z:`) thì chép sang trước. Lệnh dưới bỏ qua Git và phần của Linux, chạy lại nhiều lần được:
 
 ```powershell
+robocopy Z:\ C:\OGK /E /XD .git .venv-linux du_lieu __pycache__ /XF .env
+```
+
+Rồi chạy trong PowerShell:
+
+```powershell
+cd C:\OGK
 py -m venv .venv-win
 .venv-win\Scripts\python -m pip install -r server\requirements.txt
 .venv-win\Scripts\python -m server du-lieu-mau
@@ -13,7 +20,7 @@ py -m venv .venv-win
 
 Mở https://127.0.0.1:8443. Trình duyệt báo chứng chỉ không tin cậy là đúng, vì chứng chỉ do server tự tạo: bấm **Nâng cao**, rồi **Tiếp tục**.
 
-Lệnh `du-lieu-mau` in ra mật khẩu chung của các tài khoản mẫu. Mật khẩu này mỗi máy một khác, nằm ở dòng `OGK_MAT_KHAU_MAU` trong tệp `.env`.
+Lệnh `du-lieu-mau` in ra mật khẩu chung của các tài khoản mẫu, và cho biết tệp `.env` nào đang giữ mật khẩu đó.
 
 | Email | Vai |
 |---|---|
@@ -30,8 +37,15 @@ Lệnh `du-lieu-mau` in ra mật khẩu chung của các tài khoản mẫu. M�
 | `-m server du-lieu-mau --lam-lai` | Làm lại dữ liệu mẫu. Database cũ được đổi tên, không bị xóa |
 | `-m server tao-admin EMAIL` | Tạo tài khoản quản trị |
 
-Hết cảnh báo chứng chỉ: `certutil -user -addstore Root du_lieu\ogk-ca.crt`, bấm Yes. Thử xong thì gỡ: `certutil -user -delstore Root "OGK CA phong lab"`.
+Hết cảnh báo chứng chỉ: `certutil -user -addstore Root "$env:LOCALAPPDATA\OGKServer\du_lieu\ogk-ca.crt"`, bấm Yes. Thử xong thì gỡ: `certutil -user -delstore Root "OGK CA phong lab"`.
 
-## Cần giữ kỹ
-- `.env` chứa khóa mã hóa. **Mất tệp này thì không đọc lại được database.** Chép database sang máy khác thì phải chép cả `.env`.
-- `du_lieu\` chứa database và khóa của chứng chỉ. Cả hai không được đưa lên Git (đã chặn trong `.gitignore`).
+## Dữ liệu nằm ở đâu
+
+| | Windows | Linux |
+|---|---|---|
+| Khóa mã hóa và mật khẩu mẫu | `%LOCALAPPDATA%\OGKServer\.env` | `.env` trong dự án |
+| Database và chứng chỉ | `%LOCALAPPDATA%\OGKServer\du_lieu\` | `du_lieu/` trong dự án |
+
+- **Mất `.env` thì không đọc lại được database.** Chép database sang máy khác thì phải chép cả `.env`.
+- Trên Windows không để trong thư mục dự án vì tài khoản của bé đọc được `C:\OGK`, và database để ở thư mục chia sẻ dễ hỏng.
+- Cả hai không được đưa lên Git (đã chặn trong `.gitignore`).

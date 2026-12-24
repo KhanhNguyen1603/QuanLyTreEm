@@ -31,8 +31,9 @@ Sinh viên chưa mở được máy ảo Windows trong ngày, nên làm trước
 1. Phiên 1: giao diện (xong, còn vài mục chờ kiểm).
 2. **Phiên 3: server thật**, làm trên Linux.
 3. **Phần tính toán của phiên 4**, chưa gọi Windows.
-4. **Phiên 2: agent trên Windows**, bắt đầu tối 24/12 khi có máy ảo.
-5. Phần còn lại của phiên 4, rồi phiên 5, 6, 7.
+4. **Phiên 2: agent trên Windows**, đã cài và thử trong máy ảo Windows 11 ngày 24/12.
+5. **Phiên 5: nối agent với server**, thử bằng agent giả lập trước.
+6. Phần còn lại của phiên 4 (chặn ứng dụng, tường lửa), rồi phiên 6, 7.
 
 Máy của thầy chạy server bằng **Windows**, nên server phải chạy được trên Windows trước hết: chỉ dùng thư viện có bản cài sẵn cho Windows, không cần bash hay openssl, đọc ghi file ghi rõ UTF-8. Phần nào mới chạy trên Linux thì ghi "CHƯA THỬ TRÊN WINDOWS".
 
@@ -66,6 +67,8 @@ Phát sinh thêm, AI tạm chọn, chờ sinh viên chốt (chi tiết trong `QU
 | Q19 | Mã hóa những trường nào | 3 |
 | Q20 | Nhật ký kiểm toán có tự xóa sau 90 ngày không | 3 |
 | Q21 | 5 phút không chạm chuột phím đầu tiên có tính giờ không | 4 |
+| Q22 | Trang bị chặn thì trả lời DNS thế nào, bao lâu hiện lại cửa sổ lý do | 2 |
+| Q23 | Dữ liệu của server trên Windows để ở đâu | 3 |
 
 Phát sinh thêm thì đánh số tiếp.
 
@@ -128,19 +131,19 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 **Sinh viên thử:** bấm hết mọi nút; mở hai trình duyệt hai vai trò; thu cửa sổ bằng cỡ điện thoại; nhờ một người chưa biết đồ án nhìn xem có hiểu không. Chỉnh giao diện xong ở phiên này, sau đỡ phải sửa.
 
 ## Phiên 2: Nối phần khó nhất: agent trên Windows
-Bản mỏng nhất chạy xuyên suốt, dùng lại các cửa sổ của phiên 1.
-- [ ] Dịch vụ `OGKAgent` cài, chạy, dừng, tự chạy lại khi bị tắt
-- [ ] Khay hiện trong phiên của `Be`, có thông báo khi agent khởi động (NT1), nói chuyện được với dịch vụ
-- [ ] Khay bị tắt thì được mở lại; không mở được thì agent tự dừng theo Q3
-- [ ] DNS proxy chặn một tên miền thử và tên miền con, trang khác vẫn vào được
-- [ ] Bị chặn thật thì cửa sổ lý do hiện ra (NT4)
-- [ ] Khóa màn hình được từ lệnh của dịch vụ, không chặn chức năng khẩn cấp của hệ điều hành (NT6)
-- [ ] Dừng dịch vụ thì DNS trở lại như cũ
+Bản mỏng nhất chạy xuyên suốt, dùng lại các cửa sổ của phiên 1. Cách cài: `docs/CAI_AGENT.md`. AI đã thử qua SSH trong máy ảo Windows 11; phần nhìn màn hình chờ sinh viên thử bằng tài khoản `Be`.
+- [~] Dịch vụ `OGKAgent` cài, chạy, dừng, tự chạy lại khi bị tắt
+- [~] Khay hiện trong phiên của `Be`, có thông báo khi agent khởi động (NT1), nói chuyện được với dịch vụ
+- [~] Khay bị tắt thì được mở lại; không mở được thì agent tự dừng theo Q3
+- [~] DNS proxy chặn một tên miền thử và tên miền con, trang khác vẫn vào được
+- [~] Bị chặn thật thì cửa sổ lý do hiện ra (NT4)
+- [~] Khóa màn hình được từ lệnh của dịch vụ, không chặn chức năng khẩn cấp của hệ điều hành (NT6)
+- [~] Dừng dịch vụ thì DNS trở lại như cũ
 
 **Sinh viên thử:** đăng nhập `Be`, mở trang bị chặn và trang bình thường, tắt khay, tắt dịch vụ, xem mạng có còn.
 
 ## Phiên 3: Server thật, thay dữ liệu giả trên web
-Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ngày 24/12/2026, CHƯA THỬ TRÊN WINDOWS, chờ sinh viên kiểm.
+Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ngày 24/12/2026. Bộ test đạt trên Windows 11, bấm thử bằng trình duyệt mới làm trên Linux. Chờ sinh viên kiểm.
 - [~] Mô hình 1 phụ huynh : n trẻ : m thiết bị; migration; dữ liệu mẫu và tài khoản demo
 - [~] Đăng nhập email + mật khẩu cho phụ huynh và trẻ; ba vai trò `parent`, `child-view`, `admin`
 - [~] Phụ huynh tạo tài khoản cho con và đặt lại mật khẩu

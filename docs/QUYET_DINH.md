@@ -138,3 +138,39 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 - **Lý do:** bé có thể đang xem phim. Trừ ngược 5 phút thì đồng hồ của bé tự nhảy lùi, khó hiểu.
 - **Rủi ro:** bé bỏ đi mà không khóa màn hình thì mất 5 phút.
 - **Đổi ở đâu:** `DemGio.nhip` trong `agent/tinh_toan/thoi_gian.py`.
+
+## Phiên 2, ngày 24/12/2026
+Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
+
+### Q1. Khóa máy bằng gì
+- **Tạm chọn:** khóa của Windows, giống bấm Win+L. Khay không khóa được trong 6 giây thì dịch vụ ngắt phiên của bé về màn hình đăng nhập, ứng dụng vẫn còn nguyên.
+- **Bị loại:** cửa sổ tự vẽ phủ kín màn hình, vì dễ bị tắt và có thể che mất nút khẩn cấp của Windows (NT6).
+- **Nhược điểm:** bé biết mật khẩu Windows thì mở khóa lại được. Lúc đó cửa sổ lý do hiện 4 giây rồi máy khóa tiếp.
+- **Đổi ở đâu:** `_ep_khoa` trong `agent/dieu_phoi.py`, `khoa_man_hinh` trong `agent/may_windows.py`.
+
+### Q2. Dịch vụ và khay nói chuyện bằng gì
+- **Tạm chọn:** named pipe. Tên có phần ngẫu nhiên, chỉ SYSTEM, quản trị và tài khoản của bé mở được. Dịch vụ chỉ nghe đúng tiến trình khay do nó mở. Khay hỏi mỗi giây một lần.
+- **Bị loại:** HTTP nội bộ có token, vì phải mở thêm cổng và phải để token ở chỗ bé đọc được.
+- **Đổi ở đâu:** `agent/ong.py`.
+
+### Q3. Bé tắt khay thì sao
+- **Tạm chọn:** 2 giây sau mở lại, không giới hạn số lần, mỗi lần ghi một dòng nhật ký. Ba lần **liền** không hiện được biểu tượng (mỗi lần chờ 30 giây) thì agent dừng hẳn và trả DNS. Trong lúc chờ không khóa máy, đồng hồ vẫn đếm.
+- **Rủi ro:** bé viết được chương trình tắt khay liên tục trước khi nó kịp hiện thì sau ba lần agent dừng, bé dùng máy tự do tới lần khởi động sau. Đề bắt buộc phải dừng, nên chỉ ghi nhật ký và nêu ở M3.
+- **Đổi ở đâu:** `LAN_MO_KHAY`, `CHO_KHAY_HIEN` trong `agent/dieu_phoi.py`.
+
+### Q8. Lọc web cả máy hay chỉ khi bé ngồi trước máy
+- **Tạm chọn:** chỉ khi tài khoản của bé đang ở màn hình. Người khác dùng máy thì không lọc và không ghi lại gì.
+- **Bị loại:** lọc cả máy, vì ghi lại cả trang web của ba mẹ là thu thập quá mức cần thiết.
+- **Rủi ro:** bé dùng tài khoản Windows khác thì không bị lọc, phải nêu ở M3.
+- **Đổi ở đâu:** `hoi_ten_mien` trong `agent/dieu_phoi.py`.
+
+### Q22. Trang bị chặn thì trả lời DNS thế nào
+- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Cùng một trang thì hai phút mới hiện cửa sổ lại, vì nhiều trang tự nhúng nút của mạng xã hội.
+- **Bị loại:** trả về một trang chặn riêng của OGK, vì trang HTTPS sẽ báo lỗi chứng chỉ, trông như bị tấn công.
+- **Nhược điểm:** trình duyệt ghi "không tìm thấy trang", bé phải nhìn cửa sổ OGK mới biết lý do. Có thể hiện cửa sổ cho một trang bé không tự mở.
+- **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.
+
+### Q23. Dữ liệu của server trên Windows để ở đâu
+- **Tạm chọn:** `%LOCALAPPDATA%\OGKServer`, luôn ở ổ C:, tài khoản của bé không đọc được.
+- **Bị loại:** để trong thư mục dự án, vì `C:\OGK` mọi tài khoản đều đọc được, kể cả khóa mã hóa.
+- **Đổi ở đâu:** `NHA` trong `server/cau_hinh.py`, hoặc đặt `OGK_THU_MUC`.

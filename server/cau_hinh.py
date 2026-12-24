@@ -1,7 +1,11 @@
-"""Cấu hình của server, lấy từ biến môi trường hoặc tệp .env ở thư mục gốc dự án. Không có bí mật nào nằm trong code.
+"""Cấu hình của server, lấy từ biến môi trường hoặc tệp .env. Không có bí mật nào nằm trong code.
+
+Nơi để .env và du_lieu:
+    Windows   %LOCALAPPDATA%\\OGKServer: luôn ở ổ C:, và tài khoản Windows khác (của bé) không đọc được
+    Linux     thư mục gốc dự án
 
     OGK_KHOA           khóa mã hóa, 32 byte viết dạng base64. Chưa có thì tự sinh ở lần chạy đầu.
-    OGK_THU_MUC        nơi để database và chứng chỉ, mặc định là du_lieu/
+    OGK_THU_MUC        nơi để database và chứng chỉ, mặc định là du_lieu ở nơi nói trên
     OGK_CONG           cổng của web, mặc định 8443
     OGK_MAT_KHAU_MAU   mật khẩu của các tài khoản mẫu, tự sinh khi tạo dữ liệu mẫu
 """
@@ -12,7 +16,8 @@ import secrets
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
-TEP_ENV = GOC / ".env"
+NHA = Path(os.environ["LOCALAPPDATA"]) / "OGKServer" if os.name == "nt" else GOC
+TEP_ENV = NHA / ".env"
 
 
 class LoiCauHinh(Exception):
@@ -39,12 +44,13 @@ def luu_env(ten, gia_tri, tep=None):
 
 def ghi_rieng(tep, chu):
     """Ghi tệp bí mật. Linux: chỉ chủ tệp đọc được. Windows: theo quyền của thư mục chứa nó."""
+    tep.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with open(os.open(tep, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0), 0o600), "w", encoding="utf-8", newline="\n") as f:
         f.write(chu)
 
 
 def thu_muc():
-    d = Path(os.environ.get("OGK_THU_MUC") or GOC / "du_lieu")
+    d = Path(os.environ.get("OGK_THU_MUC") or NHA / "du_lieu")
     d.mkdir(mode=0o700, parents=True, exist_ok=True)
     return d
 
