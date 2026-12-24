@@ -1,6 +1,6 @@
 """Chữ và số cho các cửa sổ trên máy bé. Không đụng tới cửa sổ hay Windows nên test riêng được.
 
-`t` là tình trạng do dịch vụ đưa sang (phiên 1: nguon_gia.py):
+`t` là tình trạng do dịch vụ đưa sang (bản xem thử: nguon_gia.py):
     ten, hinh, ten_ph   tên bé, con vật, tên phụ huynh
     da_dung, tong, con_lai, cong_them   phút, tính cho hôm nay
     trang_thai          mo | khoa | ngoai_lich | het_gio
@@ -59,7 +59,7 @@ def loi_noi(t):
 def chu_khay(t):
     """Dòng chữ hiện khi rê chuột lên biểu tượng khay."""
     dau = {"khoa": "đang khóa", "ngoai_lich": "giờ nghỉ máy", "het_gio": "hết giờ hôm nay"}.get(t["trang_thai"], f"còn {chu_phut(t['con_lai'])}")  # cùng số với web
-    return f"OGK: {t['ten']} {dau}" + ("" if t["co_mang"] else " (mất mạng)")
+    return f"OGK: {t['ten']} {dau}" + ("" if t["co_mang"] or not t.get("da_ghep", True) else " (mất mạng)")
 
 
 # ---------- xin thêm giờ, báo chặn nhầm ----------

@@ -1,0 +1,2 @@
+# .bat phải giữ nguyên kiểu xuống dòng của Windows
+*.bat -text

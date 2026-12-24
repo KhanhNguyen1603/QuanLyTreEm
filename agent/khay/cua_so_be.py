@@ -228,8 +228,8 @@ class DemNguoc(CuaSo):
 
     TIEU_DE, NEN, TONG = "Lưu bài ngay nhé", "nen", 60
 
-    def bat_dau(self):
-        self.het = time.monotonic() + self.TONG
+    def bat_dau(self, con=60):
+        self.het = time.monotonic() + con
         self._vua_ve = None
         self.attributes("-topmost", True)
         self.after(200, self._nhip)

@@ -1,4 +1,6 @@
-"""Khay OGK trên máy bé. Phiên 1: DỮ LIỆU GIẢ, không khóa máy, không chặn gì.
+"""Khay OGK trên máy bé.
+
+Bản thật do dịch vụ OGKAgent mở, kèm --ong. Tự chạy không có --ong là bản xem thử: DỮ LIỆU GIẢ, không khóa máy, không chặn gì.
 
     python -m agent.khay                       biểu tượng khay và menu
     python -m agent.khay --xem ghep_doi        mở thẳng một cửa sổ để xem
@@ -60,13 +62,21 @@ class UngDung:
                 self.viec.put("con_gio")
                 return
             webbrowser.open(f"https://{WEB[0]}:{WEB[1]}/be")  # phiên 5: kèm vé để tự đăng nhập (Q5)
+        if not self.nguon.co_web:
+            return self.mo("con_gio")
         threading.Thread(target=thu, daemon=True).start()
 
     def _doc_viec(self):
         """Luồng khay chỉ bỏ việc vào hàng đợi, ở đây mới mở cửa sổ: Tk chỉ an toàn khi dùng từ một luồng."""
         while not self.viec.empty():
             viec = self.viec.get()
-            if viec == "khay_da_hien":
+            if isinstance(viec, tuple):  # việc dịch vụ giao: mở một cửa sổ
+                self.mo(viec[0], **viec[1])
+            elif viec == "dong_dem_nguoc":
+                cu = self.dang_mo.get("dem_nguoc")
+                if cu and cu.winfo_exists():
+                    cu.destroy()
+            elif viec == "khay_da_hien":
                 self.khay_hien = True
                 self.mo("khoi_dong")
             elif viec in ("khay_hong", "thoat"):
@@ -89,6 +99,9 @@ class UngDung:
         else:
             self.goc.quit()
 
+    def hien_that(self):
+        return bool(self.khay_hien and self.khay and self.khay.that_su_hien())
+
     def _kiem_khay(self):
         if not self.khay_hien:
             print("Không hiện được biểu tượng khay nên OGK dừng.")
@@ -110,6 +123,7 @@ class UngDung:
             self.khay.bat()
             self.goc.after(CHO_KHAY, self._kiem_khay)
             self.goc.after(1000, self._doi_chu_khay)
+            self.nguon.theo_doi(self.viec.put, self.hien_that)
         self._doc_viec()
         self.goc.mainloop()
         return self.ma_thoat
@@ -119,6 +133,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(prog="python -m agent.khay")
     p.add_argument("--xem", choices=CUA_SO, help="mở thẳng một cửa sổ, không cần khay")
     p.add_argument("--kieu", choices=KIEU, default="binh_thuong", help="tình huống giả")
+    p.add_argument("--ong", help=argparse.SUPPRESS)  # tên named pipe, do dịch vụ đưa
     p.add_argument("--con", type=int, choices=(1, 2), default=1, help="1 là An, 2 là Bình")
     a = p.parse_args()
+    if a.ong:
+        from agent.khay.nguon_that import khay_that
+        sys.exit(khay_that(a.ong, UngDung))
     sys.exit(UngDung(NguonGia(a.con, a.kieu)).chay(a.xem))

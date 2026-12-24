@@ -1,6 +1,6 @@
 """DỮ LIỆU GIẢ cho các cửa sổ, lấy từ cùng một chỗ với web (demo/du_lieu_gia.py).
 
-Phiên 2 thay bằng nguồn thật hỏi dịch vụ OGKAgent, giữ nguyên tên hàm và hình dạng dữ liệu.
+Chỉ còn dùng để xem thử cửa sổ. Khay thật dùng nguon_that.py, cùng tên hàm và hình dạng dữ liệu.
 """
 
 import copy
@@ -19,7 +19,10 @@ class Loi(Exception):
 
 
 class NguonGia:
-    la_gia = True
+    la_gia, co_web = True, True
+
+    def theo_doi(self, gui, hien):
+        """Bản giả không có dịch vụ nào để nghe."""
 
     def __init__(self, child_id=1, kieu="binh_thuong"):
         self.kho, self.child_id, self.kieu = KhoGia(), child_id, kieu

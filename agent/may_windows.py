@@ -1,0 +1,258 @@
+"""Phần gọi Windows của dịch vụ. Chỉ lấy số liệu và làm đúng việc được bảo, không tự quyết định gì.
+
+Dịch vụ chạy ở Session 0, tách khỏi màn hình của bé, nên việc cần màn hình (khóa máy, đo chuột phím) là của khay.
+"""
+
+import ctypes
+import logging
+import subprocess
+import time
+import uuid
+import winreg
+from datetime import datetime
+from pathlib import Path
+
+import psutil
+import pywintypes
+import win32api
+import win32con
+import win32event
+import win32gui
+import win32net
+import win32netcon
+import win32process
+import win32profile
+import win32security
+import win32ts
+
+from server.tinh import GIO_VN
+
+HE_THONG = Path(win32api.GetSystemDirectory())
+THONG_TIN_PHIEN = 25  # WTSSessionInfoEx
+log = logging.getLogger("ogk")
+
+
+# ---------- tài khoản Windows ----------
+def sid_cua(ten):
+    return win32security.ConvertSidToStringSid(win32security.LookupAccountName(None, ten)[0])
+
+
+def tai_khoan():
+    """[(tên, có phải quản trị không)] của các tài khoản đang dùng được trên máy."""
+    quan_tri = win32security.LookupAccountSid(None, win32security.ConvertStringSidToSid("S-1-5-32-544"))[0]
+    ds, tiep = [], 0
+    while True:
+        khuc, _, tiep = win32net.NetUserEnum(None, 1, win32netcon.FILTER_NORMAL_ACCOUNT, tiep)
+        for u in khuc:
+            if not u["flags"] & win32netcon.UF_ACCOUNTDISABLE:
+                nhom = win32net.NetUserGetLocalGroups(None, u["name"], win32netcon.LG_INCLUDE_INDIRECT)
+                ds.append((u["name"], quan_tri in nhom))
+        if not tiep:
+            return ds
+
+
+# ---------- DNS ----------
+def _so_card(ma):
+    """Đổi mã card {GUID} thành số thứ tự. Card đã rút hay đã gỡ thì trả None."""
+    ip, guid = ctypes.WinDLL("iphlpapi"), uuid.UUID(ma).bytes_le
+    luid, so = ctypes.c_uint64(), ctypes.c_uint32()
+    if ip.ConvertInterfaceGuidToLuid(guid, ctypes.byref(luid)) or ip.ConvertInterfaceLuidToIndex(ctypes.byref(luid), ctypes.byref(so)):
+        return None
+    return so.value
+
+
+def _gia_tri(khoa, ten, mac_dinh=""):
+    try:
+        return winreg.QueryValueEx(khoa, ten)[0]
+    except OSError:
+        return mac_dinh
+
+
+def doc_card():
+    """Đọc DNS của từng card mạng trong registry, xem dns_may.py. DhcpNameServer luôn là DNS mà mạng hiện tại cấp."""
+    goc, ds = r"SYSTEM\CurrentControlSet\Services\{}\Parameters\Interfaces", []
+    tach = lambda chu: [x for x in str(chu).replace(",", " ").split() if x]
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, goc.format("Tcpip")) as cha:
+        for i in range(winreg.QueryInfoKey(cha)[0]):
+            ma = winreg.EnumKey(cha, i)
+            with winreg.OpenKey(cha, ma) as k:
+                dung = _gia_tri(k, "EnableDHCP", 0) or any(_gia_tri(k, "IPAddress", []))
+                so = _so_card(ma) if dung and ma.startswith("{") else None
+                if not so or so == 1:  # 1 là card nội bộ của máy
+                    continue
+                ds.append({"id": ma, "so": so, "ho": "ipv4", "tinh": tach(_gia_tri(k, "NameServer")), "tu_dong": tach(_gia_tri(k, "DhcpNameServer"))})
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, goc.format("Tcpip6") + "\\" + ma) as k6:
+                    ds.append({"id": ma, "so": so, "ho": "ipv6", "tinh": tach(_gia_tri(k6, "NameServer")), "tu_dong": []})
+            except OSError:
+                pass  # máy không có IPv6 trên card này
+    return ds
+
+
+def chay(lenh):
+    """Chạy một lệnh của Windows, không hiện cửa sổ đen."""
+    r = subprocess.run([str(HE_THONG / f"{lenh[0]}.exe"), *lenh[1:]], stdin=subprocess.DEVNULL, capture_output=True, timeout=20,
+                       creationflags=subprocess.CREATE_NO_WINDOW)
+    if r.returncode:
+        log.warning("Lệnh %s trả mã %s: %s", " ".join(lenh), r.returncode, r.stdout.decode("utf-8", "replace").strip())
+    return r.returncode == 0
+
+
+def ai_giu_cong(cong=53):
+    """Tên các chương trình đang chiếm cổng, để báo lỗi cho dễ hiểu."""
+    ds = set()
+    for c in psutil.net_connections("inet"):
+        if c.laddr and c.laddr.port == cong and c.pid and (c.type != 1 or c.status == psutil.CONN_LISTEN):
+            try:
+                ds.add(f"{psutil.Process(c.pid).name()} (PID {c.pid})")
+            except psutil.Error:
+                ds.add(f"PID {c.pid}")
+    return ", ".join(sorted(ds)) or "không rõ chương trình nào"
+
+
+class MayWindows:
+    """`lenh_khay` là dòng lệnh mở khay, `thu_muc` là nơi chạy nó."""
+
+    def __init__(self, lenh_khay, thu_muc):
+        self.lenh_khay, self.thu_muc = lenh_khay, str(thu_muc)
+        self._khay = None  # (handle, pid)
+        self._sid, self._ten_app = {}, {}
+
+    # ---------- giờ ----------
+    def gio(self):
+        return datetime.now(GIO_VN)
+
+    def mono(self):
+        return time.monotonic()
+
+    # ---------- phiên đăng nhập ----------
+    def phien(self, sid):
+        """(số phiên, màn hình đang khóa?) nếu tài khoản có SID này đang ngồi trước máy."""
+        if not sid:
+            return None
+        may = win32ts.WTS_CURRENT_SERVER_HANDLE
+        for p in win32ts.WTSEnumerateSessions(may):
+            so = p["SessionId"]
+            if p["State"] != win32ts.WTSActive or not so:
+                continue
+            try:
+                ten = win32ts.WTSQuerySessionInformation(may, so, win32ts.WTSUserName)
+                mien = win32ts.WTSQuerySessionInformation(may, so, win32ts.WTSDomainName)
+                if ten and self._doi_sid(f"{mien}\\{ten}") == sid:
+                    return so, self._dang_khoa(so)
+            except pywintypes.error as loi:
+                log.debug("Không đọc được phiên %s: %s", so, loi)
+        return None
+
+    def _doi_sid(self, ten):
+        if ten not in self._sid:
+            self._sid[ten] = sid_cua(ten)
+        return self._sid[ten]
+
+    @staticmethod
+    def _dang_khoa(so):
+        w = ctypes.WinDLL("wtsapi32")
+        dem, dai = ctypes.POINTER(ctypes.c_int32)(), ctypes.c_uint32()
+        if not w.WTSQuerySessionInformationW(None, so, THONG_TIN_PHIEN, ctypes.byref(dem), ctypes.byref(dai)):
+            return False
+        try:  # WTSINFOEXW: [cấp, đệm, số phiên, trạng thái, cờ]. Cờ 0 là đang khóa, 1 là đang mở.
+            return dai.value >= 20 and dem[0] == 1 and dem[4] == 0
+        finally:
+            w.WTSFreeMemory(dem)
+
+    def co_man_hinh(self, so):
+        return any(p[0] == so and str(p[2]).lower() == "explorer.exe" for p in win32ts.WTSEnumerateProcesses(win32ts.WTS_CURRENT_SERVER_HANDLE))
+
+    def ngat_phien(self, so):
+        try:
+            win32ts.WTSDisconnectSession(win32ts.WTS_CURRENT_SERVER_HANDLE, so, False)
+        except pywintypes.error as loi:
+            log.error("Không ngắt được phiên %s: %s", so, loi)
+
+    # ---------- khay ----------
+    def mo_khay(self, so):
+        """Chạy khay bằng chính quyền của bé, trong phiên màn hình của bé. Chỉ SYSTEM mới lấy được quyền này."""
+        try:
+            quyen = win32ts.WTSQueryUserToken(so)
+            try:
+                tt = win32process.STARTUPINFO()
+                tt.lpDesktop = "winsta0\\default"
+                h, luong, pid, _ = win32process.CreateProcessAsUser(
+                    quyen, None, self.lenh_khay, None, None, False, win32con.CREATE_UNICODE_ENVIRONMENT,
+                    win32profile.CreateEnvironmentBlock(quyen, False), self.thu_muc, tt)
+                luong.Close()
+                self._khay = h, pid
+                log.info("Đã mở khay, PID %s, phiên %s", pid, so)
+            finally:
+                win32api.CloseHandle(quyen)
+        except pywintypes.error as loi:
+            log.error("Không mở được khay: %s", loi)
+
+    def pid_khay(self):
+        return self._khay and self._khay[1]
+
+    def khay_song(self):
+        return bool(self._khay) and win32event.WaitForSingleObject(self._khay[0], 0) == win32event.WAIT_TIMEOUT
+
+    def tat_khay(self):
+        """Chỉ tắt đúng tiến trình khay do mình mở."""
+        if self.khay_song():
+            try:
+                win32process.TerminateProcess(self._khay[0], 1)
+            except pywintypes.error as loi:
+                log.warning("Không tắt được khay cũ: %s", loi)
+        if self._khay:
+            self._khay[0].Close()
+            self._khay = None
+
+    # ---------- khác ----------
+    def ung_dung(self, pid):
+        """Tên ứng dụng theo PID. Không đọc tiêu đề cửa sổ (NT2)."""
+        try:
+            duong = psutil.Process(pid).exe()
+        except (psutil.Error, OSError, ValueError, TypeError):
+            return "Windows"
+        if duong not in self._ten_app:
+            self._ten_app[duong] = _ten_ung_dung(duong)
+        return self._ten_app[duong]
+
+    def xoa_dem_dns(self):
+        ctypes.WinDLL("dnsapi").DnsFlushResolverCache()
+
+
+def _ten_ung_dung(duong):
+    """Tên trong phần mô tả của tệp exe ("Notepad"), không có thì dùng tên tệp."""
+    try:
+        ngon_ngu = win32api.GetFileVersionInfo(duong, "\\VarFileInfo\\Translation")
+        for a, b in ngon_ngu:
+            ten = win32api.GetFileVersionInfo(duong, f"\\StringFileInfo\\{a:04X}{b:04X}\\FileDescription")
+            if ten and ten.strip():
+                return ten.strip()[:80]
+    except pywintypes.error:
+        pass
+    return Path(duong).stem[:80]
+
+
+# ---------- dùng trong khay, chạy bằng quyền của bé ----------
+class _LanCham(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32), ("dwTime", ctypes.c_uint32)]
+
+
+def giay_ranh():
+    """Bao nhiêu giây chưa chạm chuột hay bàn phím. Chỉ biết LÚC chạm, không biết phím nào."""
+    x = _LanCham(ctypes.sizeof(_LanCham))
+    if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(x)):
+        return 0
+    return ((ctypes.windll.kernel32.GetTickCount() - x.dwTime) & 0xFFFFFFFF) / 1000
+
+
+def pid_truoc_mat():
+    """PID của ứng dụng đang ở trước mặt."""
+    cua_so = win32gui.GetForegroundWindow()
+    return win32process.GetWindowThreadProcessId(cua_so)[1] if cua_so else None
+
+
+def khoa_man_hinh():
+    """Giống bấm Win+L: nút khẩn cấp và trợ năng ở màn hình khóa của Windows vẫn dùng được (NT6)."""
+    return bool(ctypes.windll.user32.LockWorkStation())
+

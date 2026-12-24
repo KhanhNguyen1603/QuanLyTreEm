@@ -1,3 +1,5 @@
 customtkinter>=5.2
 pystray>=0.19.5
 pillow>=10
+psutil>=6
+pywin32>=308; sys_platform == "win32"

@@ -1,5 +1,7 @@
 """Biểu tượng khay. Chạy ở luồng riêng và KHÔNG đụng tới cửa sổ: bấm mục nào thì chỉ gửi tên việc qua `gui`."""
 
+import ctypes
+import sys
 import threading
 
 import pystray
@@ -44,6 +46,16 @@ class BieuTuong:
 
     def bat(self):
         threading.Thread(target=self._chay, daemon=True).start()
+
+    def that_su_hien(self):
+        """Hỏi lại Windows xem biểu tượng còn đó không: pystray không báo gì khi Windows từ chối biểu tượng."""
+        if not self.icon.visible:
+            return False
+        if sys.platform != "win32":
+            return True
+        w = sys.modules["pystray._util.win32"]
+        return bool(w.Shell_NotifyIcon(w.NIM_MODIFY, w.NOTIFYICONDATAW(
+            cbSize=ctypes.sizeof(w.NOTIFYICONDATAW), hWnd=self.icon._hwnd, uFlags=w.NIF_TIP, szTip=self.icon.title)))
 
     def doi_chu(self, chu):
         if self.icon.title != chu:

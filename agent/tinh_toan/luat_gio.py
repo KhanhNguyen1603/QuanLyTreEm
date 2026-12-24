@@ -51,6 +51,28 @@ def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
     return {"trang_thai": "het_gio" if toi_nghi > 0 else "ngoai_lich", "con_lai": 0, "vi": "han_muc" if toi_nghi > 0 else "lich"}
 
 
+def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False):
+    """Những con số mà cửa sổ trên máy bé cần, tính bằng phút. Dùng chung một cách tính với lúc khóa máy."""
+    t = tinh_trang(luat, nay, da_dung_giay, cong, khoa)
+    them = sum(p for _, p in cong)
+    tong, dung = tinh.han_muc(luat, nay.date()) + them, da_dung_giay // 60
+    con, moc = max(0, tong - dung), tinh.moc_doi_lich(luat, nay)
+    if t["trang_thai"] == "mo":
+        phut = -(-t["con_lai"] // 60)
+        if t["vi"] == "lich":
+            con, moc = max(con, phut), nay + timedelta(seconds=t["con_lai"])
+        else:
+            con = phut
+    khung, dau = [], None
+    for i, o in enumerate(luat["schedule"][nay.weekday()] + "0"):
+        if o == "1" and dau is None:
+            dau = i
+        elif o == "0" and dau is not None:
+            khung.append((dau * 30, i * 30))
+            dau = None
+    return {"trang_thai": t["trang_thai"], "da_dung": dung, "tong": tong, "cong_them": them, "con_lai": con, "moc_lich": moc, "khung": khung}
+
+
 class BaoGio:
     """Nhớ đã báo gì để mỗi mốc chỉ báo một lần. Gọi mỗi giây với kết quả của `tinh_trang`."""
 

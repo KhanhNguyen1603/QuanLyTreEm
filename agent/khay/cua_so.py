@@ -136,7 +136,9 @@ class ConGio(CuaSo):
                 c.chu(k.x + k.rong, y + 14, nd.chu_phut(phut), 18, True, ho=ve.TIEU_DE, neo="e")
             self._ve_khung_gio(c, k, t)
         chinh, phu = nd.loi_noi(t)
-        if not t["co_mang"]:
+        if t["trang_thai"] == "mo" and not t.get("da_ghep", True):
+            chinh, phu = "Máy này chưa ghép với web.", "Giờ vẫn được đếm trên máy này."
+        elif not t["co_mang"]:
             chinh, phu = "Đang mất mạng.", "Giờ vẫn được đếm trên máy này."
         y = c.thoai(c.day + NHOM, t["hinh"], chinh, phu, 72)
         k = ve.Cot(c, LE, y + NHOM, 360)

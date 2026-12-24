@@ -1,0 +1,332 @@
+"""Bộ điều phối: mỗi giây xem bé đang làm gì, tính giờ, rồi ra lệnh cảnh báo, khóa máy, mở lại khay.
+
+Không gọi Windows trực tiếp. Mọi việc đụng tới máy đi qua `may` (may_windows.py trên Windows, may_gia.py khi thử):
+    gio(), mono()            giờ của máy, đồng hồ đơn điệu
+    phien(sid)               (số phiên, màn hình đang khóa?) nếu tài khoản của bé đang ở trước máy, không thì None
+    co_man_hinh(so)          màn hình nền của phiên đã sẵn sàng chưa
+    mo_khay(so), khay_song(), tat_khay()
+    ngat_phien(so)           đưa về màn hình đăng nhập, ứng dụng của bé vẫn còn nguyên
+    ung_dung(pid)            tên ứng dụng đang ở trước mặt bé
+    xoa_dem_dns()            quên các tên miền Windows đang nhớ
+"""
+
+import logging
+import threading
+from datetime import datetime, timedelta
+
+from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
+from agent.tinh_toan.ten_mien import BoLoc
+from agent.tinh_toan.thoi_gian import DemGio, DongHoTin
+from server import mac_dinh
+
+LAN_MO_KHAY = 3      # Q3, tạm chọn: ba lần liền không hiện được biểu tượng thì agent dừng
+CHO_KHAY_HIEN = 30   # giây chờ biểu tượng hiện ra ở mỗi lần mở
+KHAY_IM = 15         # khay không báo gì quá lâu thì coi như treo
+CHO_MAN_HINH = 60    # lúc mới đăng nhập, chờ màn hình nền có khay rồi mới mở biểu tượng
+DE_DOC = 4           # giây cho bé đọc lý do khi mở khóa lại lúc không được dùng
+CHO_KHOA = 6         # khay không khóa được máy sau chừng này giây thì dịch vụ tự ngắt phiên
+LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
+DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
+GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nhất một lần
+BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
+GIU_NGAY = 90
+KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
+log = logging.getLogger("ogk")
+
+LUAT_THU = {  # luật để thử khi máy chưa ghép với server: mở cả ngày, chặn một trang trung tính
+    "id": 0, "version": 0, "quota_weekday": 90, "quota_weekend": 90, "schedule": ["1" * 48] * 7, "apps": [],
+    "domains": [{"domain": "example.com", "action": "block"}], "categories": mac_dinh.NHOM, "luon_mo": mac_dinh.LUON_MO}
+
+
+class DieuPhoi:
+    def __init__(self, may, kho, cho_phat_trien=()):
+        self.may, self.kho, self.phat_trien = may, kho, cho_phat_trien
+        self._khoa_luong = threading.RLock()  # vòng chính, khay và DNS ở ba luồng khác nhau
+        self.dung = None  # có giá trị thì dịch vụ phải dừng, giá trị là lý do
+        mono = may.mono()
+        self.dong_ho = DongHoTin(may.gio(), mono, kho.doc("gio"))
+        self.dem, self.bao, self.co_mang = DemGio(kho.doc("dem")), BaoGio(), False
+        self._viec, self._mono_cu, self._luu_luc = [], mono, mono
+        self.phien, self._phien_tu, self._ngat_luc = None, mono, None
+        # khay
+        self.khay_hien, self._nhip_khay, self._ranh, self._pid = False, mono, 0, None
+        self._mo_khay_luc, self._hong, self._mat_tu = None, 0, None
+        # khóa máy
+        self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
+        # ghi nhận
+        self._app, self._app_giay, self._da_ghi, self._da_bao = None, 0.0, {}, {}
+        if self.dong_ho.lui_khi_tat:
+            self._ghi_dong_ho(*self.dong_ho.lui_khi_tat)
+        self.nap()
+
+    def nap(self):
+        """Đọc lại cấu hình và luật từ kho. Gọi mỗi khi luật đổi."""
+        with self._khoa_luong:
+            self.cau_hinh = self.kho.doc("cau_hinh", {})
+            self.luat = self.kho.doc("luat", LUAT_THU)
+            self.loc = BoLoc(self.luat, self.luat.get("luon_mo", mac_dinh.LUON_MO), self.phat_trien)
+        self.may.xoa_dem_dns()
+
+    # ---------- giờ ----------
+    def nay(self):
+        return self.dong_ho.bay_gio(self.may.mono())
+
+    def _cong(self, ngay):
+        return [(luc, p) for luc, p in ((datetime.fromisoformat(l), p) for l, p in self.kho.doc("cong", [])) if luc.date() == ngay]
+
+    def _ghi_dong_ho(self, cu, moi):
+        self.nhat_ky("clock", f"{cu:%H:%M %d/%m}", f"{moi:%H:%M %d/%m}")
+
+    # ---------- ghi lại để gửi lên server ----------
+    def su_kien(self, loai, subject="", giay=0):
+        luc = self.nay().isoformat(timespec="seconds")
+        self.kho.xep_hang("su_kien", luc, {"ts": luc, "type": loai, "subject": subject, "duration_sec": int(giay), "policy_id": self.luat["id"]})
+
+    def nhat_ky(self, muc, cu, moi):
+        """Q9: chỉnh đồng hồ, tắt khay, gỡ cài đặt."""
+        log.info("Ghi nhật ký %s: %s -> %s", muc, cu, moi)
+        luc = self.nay().isoformat(timespec="seconds")
+        self.kho.xep_hang("nhat_ky", luc, {"ts": luc, "field": muc, "old": cu, "new": moi})
+
+    # ---------- một nhịp, mỗi giây ----------
+    def nhip(self):
+        with self._khoa_luong:
+            mono = self.may.mono()
+            if mono - self._mono_cu > KHAY_IM / 2:  # máy vừa ngủ dậy: đừng tưởng khay bị treo
+                self._nhip_khay = mono
+            self._mono_cu, nay = mono, self.dong_ho.bay_gio(mono)
+            if chinh := self.dong_ho.kiem_gio_may(self.may.gio(), mono):
+                self._ghi_dong_ho(*chinh)
+
+            phien = self.may.phien(self.cau_hinh.get("sid"))
+            if (phien and phien[0]) != (self.phien and self.phien[0]):
+                self._phien_tu, self._mat_tu, self._hong = mono, None, 0
+                self.khay_hien = self.khay_hien and self.may.khay_song()  # bé đăng xuất thì khay tắt theo, không phải bị tắt
+                self.may.xoa_dem_dns()  # bé vừa ngồi vào hoặc vừa rời đi: luật lọc web đổi theo (Q8)
+            self.phien = phien
+            self._trong_khay(mono)
+
+            cong, khoa = self._cong(nay.date()), self.kho.doc("khoa", False)
+            t = tinh_trang(self.luat, nay, self.dem.da_dung(nay.date()), cong, khoa)
+            mo_man = bool(phien and not phien[1])
+            # Khay im thì coi như bé vẫn đang dùng: tắt khay không làm đồng hồ ngừng đếm.
+            ranh = self._ranh if mono - self._nhip_khay < 5 else 0
+            troi = self.dem.nhip(mono, nay.date(), mo_man and t["trang_thai"] == "mo", ranh)
+            self._dem_ung_dung(troi, mo_man)
+            if phien:
+                self._bao_gio(t)
+            self._ep_khoa(t, mono)
+            if mono - self._luu_luc >= LUU_MOI:
+                self.luu()
+
+    def luu(self):
+        with self._khoa_luong, self.kho.ghi():
+            mono = self._luu_luc = self.may.mono()
+            self.kho.dat("dem", self.dem.luu())
+            self.kho.dat("gio", self.dong_ho.luu(mono))
+
+    def ket_thuc(self):
+        """Gọi khi dịch vụ dừng: ghi nốt phần đang đếm dở."""
+        with self._khoa_luong:
+            self._dong_ung_dung()
+            self.luu()
+
+    # ---------- cảnh báo và khóa ----------
+    def _bao_gio(self, t):
+        viec = self.bao.buoc(t)
+        if not viec:
+            return
+        if viec[0] == "khoa":
+            self.su_kien("locked", viec[1])
+        elif viec[0] == "canh_bao":
+            self.su_kien("quota_warning", "", t["con_lai"])
+            if viec[1] == 1:
+                self._gui("mo", "dem_nguoc", {"con": t["con_lai"]})
+            else:
+                self._gui("mo", f"canh_bao_{viec[1]}", {"phut": viec[2]})
+
+    def _ep_khoa(self, t, mono):
+        """Không được dùng mà màn hình đang mở thì khóa. Khay lo việc khóa; khay không khóa được thì dịch vụ ngắt phiên."""
+        cu, self._trang_thai = self._trang_thai, t["trang_thai"]
+        if not self.phien or self.phien[1] or t["trang_thai"] == "mo":
+            self._sai_tu = self._gui_khoa_luc = None
+            return
+        if self._sai_tu is None:
+            self._sai_tu = mono
+            self._han_khoa = mono if cu == "mo" and self._phien_tu != mono else None
+        if self._han_khoa is None:  # bé vừa mở khóa lại hoặc vừa đăng nhập: nói lý do trước khi khóa (NT4)
+            if not self.khay_hien and mono - self._phien_tu < CHO_KHAY_HIEN:
+                return  # mới đăng nhập, khay chưa lên thì chưa có gì để nói
+            self._gui("mo", "con_gio", {})
+            self._han_khoa = mono + DE_DOC
+        if mono < self._han_khoa:
+            return
+        if self._gui_khoa_luc is None or mono - self._gui_khoa_luc >= 2:
+            self._gui("khoa")
+            self._gui_khoa_luc = mono
+        if mono - self._han_khoa >= CHO_KHOA and (self._ngat_luc is None or mono - self._ngat_luc >= CHO_KHOA):
+            log.warning("Khay không khóa được máy, dịch vụ ngắt phiên của bé")
+            self._ngat_luc = mono
+            self.may.ngat_phien(self.phien[0])
+
+    # ---------- trông khay ----------
+    def _trong_khay(self, mono):
+        """Biểu tượng khay phải luôn hiện khi agent chạy. Mất thì mở lại, mở không được thì agent tự dừng."""
+        if not self.phien:
+            return
+        song = self.may.khay_song()
+        if song and self.khay_hien and mono - self._nhip_khay < KHAY_IM:
+            self._hong, self._mat_tu = 0, None
+            return
+        if song and not self.khay_hien and mono - self._mo_khay_luc < CHO_KHAY_HIEN:
+            return
+        so = self.phien[0]
+        if self._mat_tu is None:
+            self._mat_tu = mono
+        cho = mono - self._mat_tu
+        if not self.may.co_man_hinh(so):  # đang đăng nhập hoặc đang đăng xuất
+            if cho < CHO_MAN_HINH:
+                return
+        elif cho < 2:
+            return
+        if self.khay_hien:
+            self.nhat_ky("tray", "đang hiện", "bị tắt, đang mở lại")
+            self._hong = 0
+        elif self._mo_khay_luc is not None and self._mo_khay_luc >= self._phien_tu:
+            self._hong += 1
+            log.warning("Lần %s không hiện được biểu tượng khay", self._hong)
+        self.khay_hien = False
+        self.may.tat_khay()
+        if self._hong >= LAN_MO_KHAY:
+            self.nhat_ky("tray", "đang mở lại", f"{LAN_MO_KHAY} lần không hiện được, OGK dừng")
+            self.dung = "khay"
+            return
+        self._viec, self._mat_tu, self._mo_khay_luc = [], None, mono
+        self.may.mo_khay(so)
+
+    # ---------- khay gọi vào ----------
+    def _gui(self, *viec):
+        """Xếp việc cho khay làm ở nhịp tới."""
+        if viec not in self._viec:
+            self._viec.append(viec)
+
+    def khay_goi(self, y):
+        """Trả lời một câu của khay. Khay gọi "nhip" mỗi giây."""
+        with self._khoa_luong:
+            viec = y.get("viec")
+            if viec == "nhip":
+                self._nhip_khay, self.khay_hien = self.may.mono(), bool(y.get("hien"))
+                self._ranh, self._pid = max(0, float(y.get("ranh", 0))), y.get("pid")
+                lam, self._viec = self._viec, []
+                return {"t": self.tinh_trang(), "bi_chan": self.bi_chan(), "dang_xin": self.dang_xin(), "viec": lam}
+            if viec == "yeu_cau":
+                return self.nhan_yeu_cau(y.get("loai"), y.get("phut"), str(y.get("ten") or ""), str(y.get("ly_do") or "").strip()[:200])
+            return {"loi": "Không hiểu yêu cầu."}
+
+    def tinh_trang(self):
+        """Đúng hình dạng mà các cửa sổ cần, xem agent/khay/noi_dung.py."""
+        nay, ch = self.nay(), self.cau_hinh
+        t = tom_tat(self.luat, nay, self.dem.da_dung(nay.date()), self._cong(nay.date()), self.kho.doc("khoa", False))
+        return {**t, "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
+                "bay_gio": nay.isoformat(), "moc_lich": t["moc_lich"] and t["moc_lich"].isoformat(), "co_mang": self.co_mang}
+
+    # ---------- yêu cầu của bé ----------
+    def yeu_cau_cho(self):
+        """Yêu cầu bé đã gửi mà ba mẹ chưa trả lời, gồm cả cái còn nằm ở máy."""
+        return self.kho.doc("yeu_cau_cho", []) + [nd for _, _, nd in self.kho.hang("yeu_cau")]
+
+    def dang_xin(self):
+        return next(([y["phut"], y["luc"]] for y in self.yeu_cau_cho() if y["loai"] == "more_time"), None)
+
+    def nhan_yeu_cau(self, loai, phut, ten, ly_do):
+        if loai == "more_time":
+            ten = ""
+            if phut not in (15, 30, 45, 60):
+                return {"loi": "Em chọn số phút nhé."}
+            if self.dang_xin():
+                return {"loi": "Em đã xin rồi. Đợi ba mẹ trả lời nhé."}
+        elif loai == "wrong_block":
+            phut, b = None, next((b for b in self.bi_chan() if b["ten"] == ten), None)
+            if not b:
+                return {"loi": "Em chọn một thứ bị chặn nhé."}
+            if b["da_bao"]:
+                return {"loi": "Em đã báo rồi. Đợi ba mẹ trả lời nhé."}
+        else:
+            return {"loi": "Không hiểu yêu cầu."}
+        if not ly_do:
+            return {"loi": "Em nói lý do để ba mẹ hiểu nhé."}
+        luc = self.nay().isoformat(timespec="seconds")
+        self.kho.xep_hang("yeu_cau", luc, {"loai": loai, "phut": phut, "ten": ten, "ly_do": ly_do, "luc": luc})
+        return {"ket_qua": "luu"}
+
+    def bi_chan(self):
+        """Trang bị chặn trong 7 ngày và tới giờ vẫn bị chặn."""
+        da_bao = {y["ten"] for y in self.yeu_cau_cho() if y["loai"] == "wrong_block"}
+        ds = []
+        for ten, nd in self.kho.ds_chan((self.nay() - timedelta(days=7)).isoformat(timespec="seconds")):
+            q = self.loc.hoi(nd["day_du"])
+            if not q["cho"]:
+                ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": True, "da_bao": ten in da_bao})
+        return ds[:20]
+
+    # ---------- DNS proxy hỏi vào ----------
+    def hoi_ten_mien(self, ten):
+        """Quyết định cho một tên miền. Chỉ lọc khi bé đang ngồi trước máy (Q8, tạm chọn); lúc khác trả None và không ghi gì."""
+        if not self.phien:
+            return None
+        q = self.loc.hoi(ten)
+        ghi = q["ghi"]
+        if "." not in ghi or ("." + ghi).endswith(KHONG_GHI):
+            return q
+        with self._khoa_luong:
+            mono, loai = self.may.mono(), "domain_query" if q["cho"] else "blocked_domain"
+            if mono - self._da_ghi.get((loai, ghi), -GHI_LAI) >= GHI_LAI:
+                if len(self._da_ghi) > 2000:
+                    self._da_ghi = {k: v for k, v in self._da_ghi.items() if mono - v < GHI_LAI}
+                self._da_ghi[loai, ghi] = mono
+                self.su_kien(loai, ghi)
+                if not q["cho"]:
+                    # Tên đầy đủ chỉ nằm ở máy này để kiểm lại luật, không gửi đi (NT2)
+                    self.kho.ghi_chan(ghi, self.nay().isoformat(timespec="seconds"), {"day_du": ten})
+            if not q["cho"] and mono - self._da_bao.get(ghi, -BAO_CHAN_LAI) >= BAO_CHAN_LAI:
+                self._da_bao = {**{k: v for k, v in self._da_bao.items() if mono - v < BAO_CHAN_LAI}, ghi: mono}
+                self._gui("mo", "bi_chan", {"ten": ghi})
+        return q
+
+    # ---------- ứng dụng đang dùng ----------
+    def _dem_ung_dung(self, troi, mo_man):
+        """Mỗi giây đã đếm đều thuộc về ứng dụng đang ở trước mặt, nên tổng các đoạn bằng số phút đã dùng."""
+        ten = self.may.ung_dung(self._pid) if mo_man and self._pid else self._app or "Windows"
+        if (ten != self._app and troi) or not mo_man:
+            self._dong_ung_dung()
+        if not troi:
+            return
+        if self._app is None:
+            self._app = ten
+            self.su_kien("app_start", ten)
+        self._app_giay += troi
+        if self._app_giay >= DOAN:
+            self._ghi_doan()
+
+    def _ghi_doan(self):
+        giay = int(self._app_giay)
+        if giay:
+            self.su_kien("app_stop", self._app, giay)
+            self._app_giay -= giay
+
+    def _dong_ung_dung(self):
+        if self._app:
+            self._ghi_doan()
+            self._app = None  # phần lẻ dưới một giây để dành cho ứng dụng sau
+
+    # ---------- lệnh của ba mẹ ----------
+    def dat_khoa(self, khoa):
+        self.kho.dat("khoa", bool(khoa))
+
+    def cong_gio(self, phut, luc=None):
+        with self._khoa_luong:
+            nay = self.nay()
+            self.kho.dat("cong", [(l.isoformat(), p) for l, p in self._cong(nay.date())] + [((luc or nay).isoformat(), int(phut))])
+
+    def don_cu(self):
+        self.kho.don_cu((self.nay() - timedelta(days=GIU_NGAY)).isoformat(timespec="seconds"))

@@ -1,0 +1,91 @@
+"""Nguồn dữ liệu thật của khay: mỗi giây hỏi dịch vụ OGKAgent một lần, nhận tình trạng và việc cần làm.
+
+`goi(câu hỏi)` trả câu trả lời của dịch vụ, báo OSError nếu dịch vụ không còn.
+`tay` là ba việc phải làm trong phiên của bé: giay_ranh(), pid_truoc_mat(), khoa_man_hinh().
+"""
+
+import threading
+import time
+from datetime import datetime
+
+from agent.khay.nguon_gia import Loi
+from server import tinh
+
+MAT_DICH_VU = 4  # nhịp liền không gọi được thì khay tự thoát: không để biểu tượng còn đó khi OGK đã dừng
+
+
+class NguonThat:
+    la_gia = False
+    co_web = False  # phiên 5: có server thì mở web của bé
+
+    def __init__(self, goi, tay):
+        self.goi, self.tay = goi, tay
+        self._nhan(goi({"viec": "nhip", "hien": False, "ranh": 0, "pid": None}))
+        self._viec_dau = self._viec  # việc nhận được trước khi vòng lặp chạy
+
+    def _nhan(self, tra):
+        t = tra["t"]
+        self._t = {**t, "bay_gio": datetime.fromisoformat(t["bay_gio"]), "moc_lich": t["moc_lich"] and datetime.fromisoformat(t["moc_lich"]),
+                   "khung": [tuple(k) for k in t["khung"]]}
+        self._chan, self._xin, self._viec = tra["bi_chan"], tra["dang_xin"], tra["viec"]
+
+    def theo_doi(self, gui, hien):
+        """Chạy vòng hỏi dịch vụ ở luồng riêng. `gui` xếp việc cho luồng cửa sổ, `hien()` cho biết biểu tượng còn hiện không."""
+        def lam(viec):
+            if viec[0] == "khoa":
+                gui("dong_dem_nguoc")
+                self.tay.khoa_man_hinh()
+            elif viec[0] == "mo":
+                gui((viec[1], viec[2]))
+
+        def vong():
+            for v in self._viec_dau:
+                lam(v)
+            hong = 0
+            while True:
+                try:
+                    self._nhan(self.goi({"viec": "nhip", "hien": hien(), "ranh": self.tay.giay_ranh(), "pid": self.tay.pid_truoc_mat()}))
+                    hong = 0
+                    for v in self._viec:
+                        lam(v)
+                except OSError:
+                    hong += 1
+                    if hong >= MAT_DICH_VU:
+                        return gui("thoat")
+                time.sleep(1)
+        threading.Thread(target=vong, daemon=True, name="nhip").start()
+
+    # ---------- cùng tên hàm với NguonGia ----------
+    def tinh_trang(self):
+        return self._t
+
+    def bi_chan(self):
+        return self._chan
+
+    def dang_xin(self):
+        return self._xin and (self._xin[0], tinh.chu_ngay(self._xin[1], self._t["bay_gio"]))
+
+    def gui_yeu_cau(self, loai, phut=None, ten="", ly_do=""):
+        try:
+            tra = self.goi({"viec": "yeu_cau", "loai": loai, "phut": phut, "ten": ten, "ly_do": ly_do})
+        except OSError:
+            raise Loi("OGK đang khởi động lại. Em thử lại sau vài giây nhé.") from None
+        if "loi" in tra:
+            raise Loi(tra["loi"])
+        return tra["ket_qua"]
+
+
+def khay_that(ten_ong, ung_dung):
+    """Chạy khay do dịch vụ mở. Trả mã thoát."""
+    from agent import may_windows, ong
+    for lan in range(5):  # dịch vụ cần một chút để nhớ PID của khay vừa mở
+        try:
+            nguon = NguonThat(lambda y: ong.goi(ten_ong, y), may_windows)
+            break
+        except OSError:
+            time.sleep(.5)
+    else:
+        return 1
+    return ung_dung(nguon).chay()
+
+
