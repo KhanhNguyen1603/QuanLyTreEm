@@ -3,7 +3,7 @@
 import hashlib
 import ntpath
 
-from server.tinh import TEN_NHOM
+from server.tinh import TEN_NHOM, ly_do_het_gio
 
 # Tắt các tiến trình này là hỏng Windows. Chỉ được tin khi tệp nằm đúng thư mục hệ thống.
 HE_THONG = {"smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
@@ -26,11 +26,14 @@ def la_he_thong(duong_dan):
 
 
 def xet(luat, duong_dan, bam):
-    """{cho, ly_do, ten, nhom, moi_gap}. `moi_gap`: chưa có trong danh sách, cần báo ba mẹ biết."""
+    """{cho, ly_do, ten, nhom, moi_gap, het_gio}. `moi_gap`: chưa có trong danh sách, cần báo ba mẹ biết.
+
+    `het_gio`: bị chặn chỉ vì nhóm đã hết giờ hôm nay (Q29), mai lại mở.
+    """
     ten_tep = ntpath.basename(duong_dan)
 
-    def tra(cho, ly_do=None, ten=ten_tep, nhom="chua_phan_loai", moi_gap=False):
-        return {"cho": cho, "ly_do": ly_do, "ten": ten, "nhom": nhom, "moi_gap": moi_gap}
+    def tra(cho, ly_do=None, ten=ten_tep, nhom="chua_phan_loai", moi_gap=False, het_gio=False):
+        return {"cho": cho, "ly_do": ly_do, "ten": ten, "nhom": nhom, "moi_gap": moi_gap, "het_gio": het_gio}
 
     if la_he_thong(duong_dan):
         return tra(True)
@@ -45,4 +48,6 @@ def xet(luat, duong_dan, bam):
     if a["action"] == "block":
         return tra(False, f"thuộc nhóm {TEN_NHOM[nhom]}" if luat["categories"][nhom] == "block" else "ba mẹ chặn riêng ứng dụng này",
                    a["name"], nhom, app is None)
+    if het := ly_do_het_gio(luat, nhom):
+        return tra(False, het, a["name"], nhom, app is None, True)
     return tra(True, None, a["name"], nhom, app is None)

@@ -104,7 +104,7 @@ class BaoChan(BieuMau):
         return self.nguon.gui_yeu_cau("wrong_block", ten=self.ten, ly_do=self.viet)
 
     def ve_mau(self, c, t):
-        ds = [b for b in self.nguon.bi_chan() if not b["da_bao"]]
+        ds = [b for b in self.nguon.bi_chan() if not b["da_bao"] and not b["het_gio"]]
         ds.sort(key=lambda b: b["ten"] != self.ten)  # thứ vừa bị chặn đứng đầu
         if not ds:
             return self.man_bao(c, t["hinh"], "Không có gì để báo", "Bảy ngày qua không có gì bị chặn, hoặc em đã báo hết rồi.")
@@ -179,10 +179,10 @@ class BiChan(CuaSo):
                 k.chu("Ai đặt luật này?", 15, 2, mau=ve.MO)
                 k.chu(t["ten_ph"], 17, 0, dam=True)
         k = ve.Cot(c, LE, c.day + NHOM, self.RONG - 2 * LE)
-        if b:
+        if b and not b["het_gio"]:
             k.nut(("Đã báo rồi" if b["da_bao"] else "Báo chặn nhầm", self.bao, False, b["da_bao"]), ("Em hiểu rồi", self.destroy, True))
         else:
-            k.nut(("Đóng", self.destroy, True))
+            k.nut(("Em hiểu rồi" if b else "Đóng", self.destroy, True))
         return k.day + LE
 
 
@@ -244,6 +244,19 @@ class CanhBao(ThongBao):
 
     def ve(self, c, t):
         return self.khung_bao(c, t, *nd.canh_bao(self.phut, nd.luc_khoa(t)[1]), ("Xin thêm giờ", self.xin, False), ("Đã biết", self.destroy, True))
+
+
+class CanhBaoNhom(ThongBao):
+    """Một nhóm sắp hết giờ riêng, máy thì vẫn dùng tiếp được (Q29)."""
+
+    GIAY = 20
+
+    def bat_dau(self, nhom="Trò chơi", phut=5):
+        self.nhom, self.phut = nhom, phut
+        super().bat_dau()
+
+    def ve(self, c, t):
+        return self.khung_bao(c, t, *nd.canh_bao_nhom(self.nhom, self.phut), ("Đã biết", self.destroy, True))
 
 
 class DemNguoc(CuaSo):

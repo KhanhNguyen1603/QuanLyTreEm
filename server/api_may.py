@@ -16,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 from server.chung import DuLieuSai
 from server.gioi_han import QuaNhieu
+from server.kho import DUNG, TAM_KHOA
 from server.kho_thiet_bi import DaGo, SaiToken
 
 Chu = lambda dai: Annotated[str, Field(max_length=dai)]
@@ -35,6 +36,11 @@ class Ghep(MaGhep):
 class LamMoi(BaseModel):
     device_id: Annotated[int, Field(ge=1, lt=2**53)]
     refresh: Chu(100)
+
+
+class GoCai(BaseModel):
+    mat_khau: Chu(200)
+    viec: Literal["kiem", "go", "giu"]  # chỉ kiểm mật khẩu | gỡ hẳn | gỡ nhưng giữ dữ liệu để cài lại
 
 
 class SuKien(BaseModel):
@@ -161,6 +167,15 @@ def tao_api(kho, cham_ma, tep_ca=None):
         moi = kho.nhan_lo(may, y.khoa, [e.model_dump() for e in y.su_kien], [n.model_dump() for n in y.nhat_ky],
                           [x.model_dump() for x in y.yeu_cau], ip(request), [a.model_dump() for a in y.ung_dung])
         return {"ket_qua": "nhan" if moi else "trung"}
+
+    @api.post("/uninstall")
+    def go_cai(y: GoCai, may: May, request: Request):
+        """Q31: gỡ OGK trên máy bé phải có mật khẩu phụ huynh. Dùng chung bộ đếm sai với đăng nhập."""
+        ket_qua = kho.go_tu_may(may, y.mat_khau, y.viec, ip(request))
+        if ket_qua != DUNG:
+            return JSONResponse({"loi": "Sai quá nhiều lần. Bạn đợi 15 phút rồi thử lại." if ket_qua == TAM_KHOA
+                                 else "Mật khẩu phụ huynh chưa đúng."}, 429 if ket_qua == TAM_KHOA else 403)
+        return {"ket_qua": "dung"}
 
     @api.post("/ticket")
     def xin_ve(may: May):

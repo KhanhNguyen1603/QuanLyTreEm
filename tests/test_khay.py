@@ -122,7 +122,7 @@ def den_buoc(w, buoc):
 
 
 TEN_CUA_SO = ["con_gio", "xin_gio", "bao_chan", "ghi_nhan", "khoi_dong", "bi_chan", "dem_nguoc", "ghep_doi",
-              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi"]
+              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi", "canh_bao_nhom"]
 
 
 def test_do_bo_cuc_du_moi_cua_so(ung_dung):

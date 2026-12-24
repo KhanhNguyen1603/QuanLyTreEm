@@ -320,8 +320,9 @@ class Kho(KhoThietBi):
             self.mot_con(parent_id, child_id)
             nay = self.nay
             dung, cong = self._giay_hom_nay(c, child_id, nay)
+            nhom = self._giay_nhom(c, self.luat(child_id), nay)
             c.execute(delete(b.kept_usage).where(b.kept_usage.c.child_id == child_id))
-            c.execute(insert(b.kept_usage).values(child_id=child_id, day=nay.date().isoformat(), used_sec=dung, granted_sec=cong))
+            c.execute(insert(b.kept_usage).values(child_id=child_id, day=nay.date().isoformat(), used_sec=dung, granted_sec=cong, by_group=nhom))
             for t in (b.events, b.requests, b.enrollments):
                 c.execute(delete(t).where(t.c.child_id == child_id))
             self._thu_hoi(c, b.devices.c.child_id == child_id)
@@ -341,6 +342,15 @@ class Kho(KhoThietBi):
         return (tinh.giay_cua_ngay(ev, child_id, ngay, "app_stop") + (giu.used_sec if giu else 0),
                 tinh.giay_cua_ngay(ev, child_id, ngay, "override_granted") + (giu.granted_sec if giu else 0))
 
+    def _giay_nhom(self, c, luat, nay, device_id=None):
+        """{nhóm: số giây đã dùng hôm nay}. Có `device_id` thì chỉ tính máy đó, không thì gồm cả phần giữ lại sau khi xóa dữ liệu."""
+        ngay, child_id = nay.date(), luat["child_id"]
+        ev = [e for e in self._su_kien(c, child_id, ngay) if device_id in (None, e["device_id"])]
+        tong = tinh.giay_nhom(ev, luat, child_id, ngay)
+        giu = None if device_id else c.scalar(select(b.kept_usage.c.by_group).where(
+            b.kept_usage.c.child_id == child_id, b.kept_usage.c.day == ngay.isoformat()))
+        return {ma: tong.get(ma, 0) + (giu or {}).get(ma, 0) for ma in {*tong, *(giu or {})}}
+
     def _cong_hom_nay(self, c, child_id, nay):
         """[(lúc cộng, số phút)] của hôm nay. Phần giữ lại sau khi xóa dữ liệu thì chỉ còn tổng, tính từ 0 giờ."""
         ngay = nay.date()
@@ -357,6 +367,7 @@ class Kho(KhoThietBi):
                    for m in self.may_cua_con(child_id)]
             t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
             return {"con": con, "may": may, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
+                    "nhom": tinh.gio_nhom(luat, self._giay_nhom(c, luat, nay)),
                     "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 
     def bao_cao(self, parent_id, child_id, ngay=None):
@@ -467,6 +478,20 @@ class Kho(KhoThietBi):
                 self._doi_luat(c, parent_id, child_id, "categories", f"{'chặn' if cho else 'cho phép'} {ten}",
                                f"{'cho phép' if cho else 'chặn'} {ten}", ip, categories={**ds, nhom: moi})
 
+    def dat_gioi_han(self, parent_id, child_id, nhom, phut, ip):
+        """Số phút một ngày của một nhóm, 0 là không giới hạn (Q29)."""
+        with self.ghi() as c:
+            luat = self._luat_cua_con(parent_id, child_id)
+            if luat["categories"].get(nhom) is None:
+                raise KhongCo
+            if phut and phut not in tinh.GIOI_HAN_NHOM:
+                raise DuLieuSai("Bạn chọn một số phút có trong danh sách.")
+            cu = luat["limits"].get(nhom, 0)
+            if cu != phut:
+                chu = lambda p: f"{tinh.TEN_NHOM[nhom]} {tinh.chu_phut(p) + ' một ngày' if p else 'không giới hạn'}"
+                moi = {k: v for k, v in luat["limits"].items() if k != nhom} | ({nhom: phut} if phut else {})
+                self._doi_luat(c, parent_id, child_id, "limits", chu(cu), chu(phut), ip, limits=moi)
+
     def dat_ung_dung(self, parent_id, child_id, bam, cho, ip):
         with self.ghi() as c:
             luat = self._luat_cua_con(parent_id, child_id)
@@ -567,14 +592,20 @@ class Kho(KhoThietBi):
                 (t.status != "pending"), t.created_at.desc(), t.id.desc()), trang)
 
     def bi_chan_cua_be(self, child_id, so_ngay):
-        """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở."""
+        """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở.
+
+        `het_gio`: chỉ vì nhóm đã hết giờ hôm nay, nên không phải chặn nhầm.
+        """
         with self.doc() as c:
             nay, luat = self.nay.date(), self.luat(child_id)
+            het = tinh.ap_gioi_han(luat, self._giay_nhom(c, luat, self.nay))
             tu = nay - timedelta(days=so_ngay - 1)
             ev = self._su_kien(c, child_id, tu)
             da_bao = {y["subject"] for y in self.yeu_cau_cua_be(child_id) if y["status"] == "pending"}
-        return [{"ten": ten, "luot": luot, "ly_do": self._ly_do_chan(luat, ten), "da_bao": ten in da_bao}
-                for ten, luot in tinh.dem(ev, child_id, tu, nay, {"blocked_app", "blocked_domain"}, toi_da=20)]
+        ds = tinh.dem(ev, child_id, tu, nay, {"blocked_app", "blocked_domain"}, toi_da=20)
+        chan = {ten: self._ly_do_chan(luat, ten) for ten, _ in ds}
+        return [{"ten": ten, "luot": luot, "ly_do": chan[ten] or self._ly_do_chan(het, ten),
+                 "het_gio": not chan[ten] and bool(self._ly_do_chan(het, ten)), "da_bao": ten in da_bao} for ten, luot in ds]
 
     def _luat_chan_rieng(self, luat, ten):
         """Các tên miền con của `ten` đang bị chặn riêng. Sự kiện chỉ ghi tên cấp hai nên phải tìm ngược lại (NT2)."""
@@ -603,7 +634,7 @@ class Kho(KhoThietBi):
                     raise DuLieuSai("Em đã xin rồi. Đợi ba mẹ trả lời nhé.")
             elif loai == "wrong_block":
                 phut = None
-                x = next((x for x in self.bi_chan_cua_be(child_id, 7) if x["ten"] == ten and x["ly_do"]), None)
+                x = next((x for x in self.bi_chan_cua_be(child_id, 7) if x["ten"] == ten and x["ly_do"] and not x["het_gio"]), None)
                 if not x:
                     raise DuLieuSai("Em chọn một thứ bị chặn nhé.")
                 if x["da_bao"]:

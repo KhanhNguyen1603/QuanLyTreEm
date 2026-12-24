@@ -1,7 +1,8 @@
 """Cài và gỡ dịch vụ OGKAgent. Bấm chuột phải vào cai_agent.bat hoặc go_agent.bat, chọn Run as administrator.
 
     python tools\\cai_agent.py cai --tai-khoan Be
-    python tools\\cai_agent.py go
+    python tools\\cai_agent.py go                hỏi mật khẩu phụ huynh nếu máy đã ghép
+    python tools\\cai_agent.py go --mat-server   server không còn nữa nên không hỏi được mật khẩu
 
 Mọi thứ nằm ở hai chỗ trên ổ C:, không chạy gì từ thư mục chia sẻ:
     C:\\Program Files\\OGKAgent    bản Python riêng và code, bé chỉ đọc được
@@ -10,6 +11,7 @@ Mọi thứ nằm ở hai chỗ trên ổ C:, không chạy gì từ thư mục 
 
 import argparse
 import ctypes
+import getpass
 import os
 import shutil
 import subprocess
@@ -34,8 +36,8 @@ def noi():
     return Path(os.environ["ProgramFiles"]) / TEN, Path(os.environ["ProgramData"]) / TEN
 
 
-def chay(*lenh, bo_qua_loi=False, moi_truong=None):
-    r = subprocess.run([str(x) for x in lenh], capture_output=True, stdin=subprocess.DEVNULL, env=moi_truong)
+def chay(*lenh, bo_qua_loi=False, moi_truong=None, dua_vao=""):
+    r = subprocess.run([str(x) for x in lenh], capture_output=True, input=dua_vao.encode("utf-8"), env=moi_truong)
     chu = (r.stdout + r.stderr).decode("utf-8", "replace").strip()
     if r.returncode and not bo_qua_loi:
         raise Hong(f"Lệnh không chạy được: {subprocess.list2cmdline([str(x) for x in lenh])}\n{chu[-1500:]}")
@@ -174,12 +176,41 @@ Cài xong. Đăng nhập tài khoản {a.tai_khoan} để thấy biểu tượng
   Mất mạng thì chuột phải "{app / 'khoi_phuc_dns.bat'}", chọn Run as administrator.""")
 
 
+def hoi_mat_khau(go_bo):
+    """Q31: hỏi mật khẩu phụ huynh TRƯỚC khi đụng vào thứ gì. Trả mật khẩu đúng, hoặc None nếu máy này không cần hỏi."""
+    if go_bo("can")[0] == 2:
+        return None
+    print("Máy này đã ghép với tài khoản của phụ huynh. Gỡ OGK cần mật khẩu phụ huynh trên web.")
+    while True:
+        if sys.stdin.isatty():
+            mk = getpass.getpass("Mật khẩu phụ huynh (gõ không hiện chữ): ")
+        else:
+            mk = sys.stdin.buffer.readline().decode("utf-8", "replace").rstrip("\r\n")
+        ma, chu = go_bo("kiem", mk)
+        if ma == 0:
+            return mk
+        if ma == 2:
+            return None
+        if ma != 3:
+            raise Hong(f"{chu}\nChưa kiểm được mật khẩu nên chưa gỡ gì. Bật server rồi chạy lại.\n"
+                       "Server không còn dùng nữa thì mở cmd bằng quyền quản trị, chạy: go_agent.bat --mat-server")
+        print(chu)
+        if not sys.stdin.isatty() or "15 phút" in chu:
+            raise Hong("Chưa gỡ gì.")
+
+
 def go(a):
     app, du_lieu = noi()
+    go_bo = lambda buoc_, mk="": chay(app / "python" / "python.exe", "-I", "-m", "agent.dich_vu", "go-bo", buoc_, bo_qua_loi=True, dua_vao=mk + "\n")
+    mk = None
+    if (app / "ogk.bat").exists() and (du_lieu / "agent.db").exists() and not a.mat_server:
+        mk = hoi_mat_khau(go_bo)
     dung_dich_vu()
-    if (app / "ogk.bat").exists() and (du_lieu / "agent.db").exists():
-        buoc("Báo cho ba mẹ biết OGK bị gỡ, nếu máy đã ghép")
-        print("  " + chay(app / "python" / "python.exe", "-I", "-m", "agent.dich_vu", "bao-go", bo_qua_loi=True)[1])
+    if mk is not None:
+        buoc("Ghi vào lịch sử trên web là OGK đã được gỡ")
+        ma, chu = go_bo("giu" if a.giu_du_lieu else "go", mk)
+        if ma:
+            print(f"  Chưa ghi được: {chu}\n  Vẫn gỡ tiếp vì mật khẩu đã đúng.")
     if trang_thai() is not None:
         buoc("Gỡ dịch vụ")
         chay("sc.exe", "delete", TEN)
@@ -209,6 +240,7 @@ def main():
     c.set_defaults(viec=cai)
     g = con.add_parser("go")
     g.add_argument("--giu-du-lieu", action="store_true")
+    g.add_argument("--mat-server", action="store_true", help="server không còn nữa: gỡ mà không hỏi mật khẩu, không báo được cho phụ huynh")
     g.set_defaults(viec=go)
     a = p.parse_args()
     if sys.platform != "win32":

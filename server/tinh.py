@@ -3,6 +3,8 @@
 Web phụ huynh và web của bé gọi chung các hàm này nên số liệu hai bên luôn giống nhau.
 """
 
+import csv
+import io
 from datetime import datetime, timedelta, timezone
 
 # Việt Nam không đổi giờ theo mùa, nên dùng độ lệch cố định, khỏi cần cài dữ liệu múi giờ trên Windows.
@@ -123,6 +125,29 @@ def dem(events, child_id, tu, den, loai, theo="luot", toi_da=10):
     return [(ten, so // 60 if theo == "phut" else so) for ten, so in xep]
 
 
+def _o_csv(v):
+    """Excel coi ô bắt đầu bằng = + - @ là công thức. Tên ứng dụng do máy của bé gửi lên, nên thêm dấu nháy để nó chỉ là chữ."""
+    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
+def bao_cao_csv(b, nay):
+    """Báo cáo tuần thành một bảng, mỗi dòng một số liệu, để Excel lọc và cộng được. `b` là kết quả của kho.bao_cao."""
+    tuan = b["tuan"]
+    dong = [("Mục", "Tên", "Nhóm", "Ngày", "Số", "Đơn vị"),
+            ("Báo cáo", b["con"]["name"], "", f"{tuan[0]['ngay']:%d/%m/%Y} đến {tuan[-1]['ngay']:%d/%m/%Y}", "", f"xuất lúc {nay:%H:%M %d/%m/%Y}")]
+    for t in tuan:
+        dong += [("Đã dùng", THU[t["ngay"].weekday()], "", f"{t['ngay']:%d/%m/%Y}", t["phut"], "phút"),
+                 ("Hạn mức", THU[t["ngay"].weekday()], "", f"{t['ngay']:%d/%m/%Y}", t["han"], "phút")]
+    dong += [("Tổng 7 ngày", "", "", "", b["tong"], "phút"), ("Trung bình một ngày", "", "", "", b["trung_binh"], "phút")]
+    dong += [("Ứng dụng dùng nhiều", ten, TEN_NHOM[ma], "", phut, "phút") for ten, phut, ma in b["ung_dung"]]
+    dong += [("Trang web vào nhiều", ten, "", "", so, "lượt") for ten, so in b["ten_mien"]]
+    dong += [("Bị chặn nhiều", ten, "", "", so, "lượt") for ten, so in b["bi_chan"]]
+    dong += [("Tổng số lần bị chặn", "", "", "", b["so_lan_chan"], "lượt"), ("Yêu cầu của con", "", "", "", b["so_yeu_cau"], "yêu cầu")]
+    tep = io.StringIO()
+    csv.writer(tep).writerows([_o_csv(o) for o in d] for d in dong)
+    return tep.getvalue()
+
+
 # ---------- lịch 7x48 ----------
 def chu_moc(o):
     return f"{o // 2:02d}:{'30' if o % 2 else '00'}"
@@ -149,7 +174,7 @@ TEN_NHOM = {
 }
 TEN_MUC = {
     "quota_weekday": "Hạn mức ngày thường", "quota_weekend": "Hạn mức cuối tuần", "schedule": "Lịch tuần",
-    "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "command": "Lệnh ngay",
+    "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "limits": "Giới hạn theo nhóm", "command": "Lệnh ngay",
     "child": "Tài khoản của con", "device": "Máy của con", "data": "Dữ liệu", "recovery": "Mã khôi phục",
     "clock": "Đồng hồ máy của con", "tray": "Biểu tượng khay", "uninstall": "Gỡ cài đặt OGK",  # do máy của con báo lên (Q9)
 }
@@ -181,6 +206,16 @@ def giay_nhom(events, luat, child_id, ngay):
     return tong
 
 
+def ap_gioi_han(luat, giay):
+    """Luật kèm `het_gio`: {nhóm: giới hạn} của các nhóm đã hết giờ hôm nay. Ứng dụng và trang của các nhóm này bị chặn tới hết ngày."""
+    return {**luat, "het_gio": {n["ma"]: n["gioi_han"] for n in gio_nhom(luat, giay) if not n["con"]}}
+
+
+def ly_do_het_gio(luat, ma):
+    phut = luat.get("het_gio", {}).get(ma)
+    return phut and f"đã hết {chu_phut(phut)} {TEN_NHOM[ma]} hôm nay"
+
+
 def ly_do_chan(luat, ten):
     """Vì sao một ứng dụng hay tên miền đang bị chặn (NT4). Không còn bị chặn thì trả None."""
     app = next((a for a in luat["apps"] if a["name"] == ten and a["action"] == "block"), None)
@@ -189,7 +224,7 @@ def ly_do_chan(luat, ten):
         return f"thuộc nhóm {TEN_NHOM[nhom]}" if luat["categories"][nhom] == "block" else "ba mẹ chặn riêng ứng dụng này"
     if any(ten == d["domain"] or ten.endswith("." + d["domain"]) for d in luat["domains"] if d["action"] == "block"):
         return "ba mẹ chặn riêng trang này"
-    return None
+    return next((ly_do_het_gio(luat, a["category"]) for a in luat["apps"] if a["name"] == ten), None)
 
 
 def chu_nhat_ky(dong):

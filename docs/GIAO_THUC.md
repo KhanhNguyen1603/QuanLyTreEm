@@ -13,6 +13,7 @@ Mọi lời gọi là JSON qua HTTPS (TLS 1.2 trở lên), dưới địa chỉ 
 | `POST /api/heartbeat` | Có access token | | Giờ server, phiên bản luật mới nhất, lệnh đang có |
 | `GET /api/policy` | Có access token | | `goi` (luật dạng chữ), `chu_ky` |
 | `POST /api/events` | Có access token | `khoa` chống trùng, `su_kien`, `nhat_ky`, `yeu_cau`, `ung_dung` | `nhan` hoặc `trung` |
+| `POST /api/uninstall` | Có access token | `mat_khau` của phụ huynh, `viec`: `kiem`, `go` hoặc `giu` | `dung`; sai mật khẩu trả `403`, sai quá 5 lần trả `429` |
 | `POST /api/ticket` | Có access token | | Đường dẫn mở web của bé, dùng một lần |
 | `WS /api/ws` | Có access token | | Chữ `doi` mỗi khi có gì đó thay đổi |
 
@@ -52,6 +53,7 @@ Trước mỗi nhịp, agent gửi hết sự kiện đang chờ, để số ph�
 | `khoa` | Bật hoặc gỡ "Khóa ngay" |
 | `cong` | Danh sách lần cộng giờ hôm nay, thay cho danh sách cũ |
 | `dung_may_nay`, `dung_noi_khac` | Số giây hôm nay đã dùng ở máy này và ở máy khác. Hạn mức tính chung cho cả hai |
+| `nhom_may_nay`, `nhom_noi_khac` | Như trên nhưng tách theo nhóm ứng dụng, để tính giới hạn riêng từng nhóm (Q29) |
 | `cho`, `tra_loi` | Yêu cầu đang chờ và câu trả lời của ba mẹ |
 
 Server gửi **trạng thái hiện tại**, không gửi từng lệnh. Mất một nhịp thì nhịp sau vẫn đúng, và nhận hai lần cũng không cộng giờ hai lần.
@@ -60,7 +62,7 @@ Server gửi **trạng thái hiện tại**, không gửi từng lệnh. Mất m
 Phụ huynh bấm Khóa ngay, cộng giờ, đổi luật hay trả lời yêu cầu thì server gửi `doi` qua WebSocket, agent gọi nhịp tim ngay. WebSocket đứt thì nối lại sau 1, 2, 4... tối đa 30 giây; trong lúc đó nhịp tim 60 giây vẫn chạy.
 
 ## 6. Chính sách
-`goi` là chuỗi JSON gồm `device_id`, `version`, hạn mức, lịch, nhóm, danh sách riêng và danh sách luôn mở. `chu_ky` = HMAC-SHA256(`khoa_luat`, `goi`), mỗi máy một khóa. Agent từ chối gói sai chữ ký, sai `device_id`, hoặc có `version` thấp hơn bản đang áp. Gói lưu trên máy cũng được kiểm lại mỗi lần dịch vụ khởi động.
+`goi` là chuỗi JSON gồm `device_id`, `version`, hạn mức, lịch, nhóm, giới hạn theo nhóm, danh sách riêng và danh sách luôn mở. `chu_ky` = HMAC-SHA256(`khoa_luat`, `goi`), mỗi máy một khóa. Agent từ chối gói sai chữ ký, sai `device_id`, hoặc có `version` thấp hơn bản đang áp. Gói lưu trên máy cũng được kiểm lại mỗi lần dịch vụ khởi động.
 
 **Danh sách ứng dụng:** ba mẹ không tự biết mã SHA-256, nên máy gửi lên ứng dụng bé vừa dùng mà danh sách chưa có: tên, tên tệp và mã băm, không gửi đường dẫn. Phần này đi ở trường `ung_dung` của gói, không nhét vào 7 trường của sự kiện. Server xếp nhóm, thêm vào luật và tăng phiên bản.
 

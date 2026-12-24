@@ -36,6 +36,7 @@ from agent.dns_may import MINH, DnsMay
 from agent.dns_proxy import DnsProxy
 from agent.ket_noi import DaGo, KetNoi, TuChoi, dau_van_ca, lay_ca, sach_dia_chi
 from agent.ket_noi import ghep as ghep_may
+from agent.ket_noi import go_bo as go_bo_may
 from agent.kho_may import KhoMay
 from server.chung import DuLieuSai, sach_ten_mien
 
@@ -298,18 +299,35 @@ def ghep(a):
     UngDung(NguonGhep(dia_chi, ca, mw.tai_khoan(), lambda ma, ten: _ghep_that(dia_chi, ca, ma, ten))).chay("ghep_doi")
 
 
-def bao_go(_):
-    """Script gỡ gọi trước khi xóa: báo ba mẹ biết máy này vừa bị gỡ OGK (Q9). Không báo được thì vẫn gỡ."""
+def go_bo(a):
+    """Script gỡ gọi lệnh này (Q31). Mật khẩu đi qua stdin, không nằm trên dòng lệnh vì chương trình khác đọc được.
+
+    Mã thoát: 0 được gỡ, 2 không cần mật khẩu vì chưa ghép hoặc đã gỡ trên web, 3 sai mật khẩu, 4 không hỏi được server.
+    """
     kho = KhoMay(NHA / "agent.db")
-    if kho.doc("cau_hinh", {}).get("server"):
-        dp = DieuPhoi(mw.MayWindows("", "."), kho)
-        dp.nhat_ky("uninstall", "đang cài", "gỡ khỏi máy")
-        try:
-            KetNoi(dp).mot_nhip()
-            print("Đã báo cho ba mẹ trên web.")
-        except (OSError, TuChoi, DaGo):
-            print("Không báo được cho server, vẫn gỡ tiếp.")
-    kho.dong()
+    try:
+        if not kho.doc("cau_hinh", {}).get("server"):
+            return 2
+        if a.buoc == "can":
+            return 0
+        bi_mat, mat_khau = doc_bi_mat(kho, mw), sys.stdin.buffer.readline().decode("utf-8", "replace").rstrip("\r\n")
+        if not bi_mat:
+            print("Không mở được bí mật của máy.")
+            return 4
+        if a.buoc != "kiem":  # dịch vụ đã dừng: gửi nốt những gì còn chờ rồi mới gỡ
+            KetNoi(DieuPhoi(mw.MayWindows("", "."), kho)).mot_nhip()
+        go_bo_may(kho, bi_mat, mat_khau, a.buoc)
+        return 0
+    except DaGo:
+        return 2
+    except TuChoi as loi:
+        print(loi)
+        return 3 if loi.ma in (403, 429) else 4
+    except OSError as loi:
+        print(f"Không tới được server: {loi}")
+        return 4
+    finally:
+        kho.dong()
 
 
 def tai_khoan(a):
@@ -383,7 +401,7 @@ def main():
         m.set_defaults(viec=ham)
     so_phut = ("phut", {"type": int, "choices": range(0, 1441), "metavar": "PHUT"})
     them("ghep", ghep, ("server", {}), ("--ma", {}), ("--tai-khoan", {"default": "Be"}), ("--dong-y", {"action": "store_true"}))
-    them("bao-go", bao_go)
+    them("go-bo", go_bo, ("buoc", {"choices": ("can", "kiem", "go", "giu")}))
     them("trang-thai", trang_thai)
     them("khoa", lambda a: _ra_lenh("khoa"))
     them("mo-khoa", lambda a: _ra_lenh("mo-khoa"))
@@ -396,7 +414,7 @@ def main():
     them("chay-thu", chay_thu)
     them("chay", chay)
     a = p.parse_args()
-    a.viec(a)
+    sys.exit(a.viec(a))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@
     </section>
     <section class="the khung" id="bao-chan">
       <h2>Báo chặn nhầm</h2>
-      {% set con_chan = chan | selectattr('ly_do') | list %}
+      {% set con_chan = chan | selectattr('ly_do') | rejectattr('het_gio') | list %}
       {% if not con_chan %}<p>Bảy ngày qua không có gì bị chặn.</p>
       {% elif not con_chan | rejectattr('da_bao') | list %}<p>Em đã báo hết rồi. Đợi {{ ten_ph }} trả lời nhé.</p>
       {% else %}

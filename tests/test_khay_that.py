@@ -119,11 +119,29 @@ def trang_bi_chan(n):
     n.dp.hoi_ten_mien("www.example.com")
 
 
+def doi_luat(n, viec, **kem):
+    app = {"sha256": n.may.bam(TRO_CHOI), "name": "Trò chơi", "exe": "tro-choi.exe", "category": "tro_choi", "action": viec}
+    n.kho.dat("luat", {**LUAT_THU, "apps": [app], **kem})
+    n.dp.nap()
+
+
 def ung_dung_bi_chan(n):
     n.may.chay(TRO_CHOI)
-    bam = n.may.bam(TRO_CHOI)
-    n.dp.luat = {**n.dp.luat, "apps": [{"sha256": bam, "name": "Trò chơi", "exe": "tro-choi.exe", "category": "tro_choi", "action": "block"}]}
+    doi_luat(n, "block")
     n.dp.soat_ung_dung()
+
+
+def nhom_con(phut):
+    """Trò chơi được 45 phút một ngày, bé đang chơi và nhóm còn chừng này phút."""
+    def lam(n):
+        n.may.chay(TRO_CHOI)
+        doi_luat(n, "allow", limits={"tro_choi": 45})
+        n.may.chuong_trinh = {(n.tay.pid_truoc_mat(), 1.0): TRO_CHOI}
+        n.dp.soat_ung_dung()
+        n.dp.dem_nhom.them(n.dp.nay().date(), "tro_choi", (45 - phut) * 60)
+        n.nhip(2)
+        n.dp.soat_ung_dung()
+    return lam
 
 
 def ung_dung_dang_mo_vua_bi_chan(n):
@@ -153,6 +171,8 @@ VIEC = {  # tên: (cách làm dịch vụ giao việc đó, cửa sổ phải m�
     "còn 10 phút": (con_phut(10), "canh_bao_10", "10 phút"),
     "còn 5 phút": (con_phut(5), "canh_bao_5", "5 phút"),
     "còn 1 phút": (con_phut(1), "dem_nguoc", "lưu bài"),
+    "trò chơi còn 5 phút": (nhom_con(5), "canh_bao_nhom", "Trò chơi còn 5 phút"),
+    "trò chơi hết giờ": (nhom_con(0), "bi_chan", "Đã hết 45 phút Trò chơi hôm nay"),
     "ba mẹ cho thêm giờ": (ba_me_tra_loi, "tra_loi", "15 phút"),
     "ba mẹ trả lời báo nhầm": (ba_me_tra_loi_bao_nham, "tra_loi", "example.com"),
 }
@@ -175,7 +195,7 @@ def test_viec_nao_dich_vu_giao_cung_co_trong_bang_thu():
     from pathlib import Path
     ma = Path(chinh.__file__).parent.parent.joinpath("dieu_phoi.py").read_text(encoding="utf-8")
     giao = set(re.findall(r'_gui\("mo", f?"(\w+?)(?:_\{.*?\})?"', ma))
-    assert giao == {"dem_nguoc", "canh_bao", "con_gio", "tra_loi", "bi_chan"}
+    assert giao == {"dem_nguoc", "canh_bao", "canh_bao_nhom", "con_gio", "tra_loi", "bi_chan"}
     assert giao - {"con_gio"} <= {re.sub(r"_\d+$", "", c) for _, c, _ in VIEC.values()}  # con_gio thử ở test khóa máy
 
 

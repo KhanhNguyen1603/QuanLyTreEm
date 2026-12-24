@@ -50,6 +50,33 @@ class DemGio:
         self.ngay[ngay] = max(self.ngay.get(ngay, 0), giay)
 
 
+class DemNhom:
+    """Số giây đã dùng của từng nhóm ứng dụng trong từng ngày (Q29). Cùng nhịp với DemGio nên cũng không bị đồng hồ Windows lừa."""
+
+    def __init__(self, luu=None):
+        self.ngay = {date.fromisoformat(n): dict(ds) for n, ds in (luu or {}).items()}
+
+    def luu(self):
+        return {n.isoformat(): {ma: round(g, 3) for ma, g in self.ngay[n].items()} for n in sorted(self.ngay)[-3:]}
+
+    def da_dung(self, ngay):
+        return self.ngay.get(ngay, {})
+
+    def them(self, ngay, ma, giay):
+        ds = self.ngay.setdefault(ngay, {})
+        ds[ma] = ds.get(ma, 0) + giay
+
+    def sua_ngay(self, ngay_that):
+        for n in [n for n in self.ngay if n > ngay_that]:
+            for ma, g in self.ngay.pop(n).items():
+                self.them(ngay_that, ma, g)
+
+    def it_nhat(self, ngay, ds):
+        cu = self.ngay.setdefault(ngay, {})
+        for ma, g in ds.items():
+            cu[ma] = max(cu.get(ma, 0), g)
+
+
 class DongHoTin:
     """Giờ tin cậy = giờ server lần cuối + đồng hồ đơn điệu. Đồng hồ Windows chỉ dùng lúc chưa có gì hơn."""
 

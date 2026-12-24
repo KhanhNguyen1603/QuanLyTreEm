@@ -94,6 +94,18 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Rủi ro:** OGK chỉ đếm được giờ dùng ứng dụng. Bé chỉ chơi trên web thì số phút của nhóm không bị trừ, chỉ bị giới hạn bởi tổng giờ trong ngày.
 - **Ai chốt:** sinh viên chọn đề xuất của AI.
 
+### Q30. Mẹ bấm +15 phút thì giờ riêng của nhóm có được cộng không
+- **Chọn:** không, chỉ cộng tổng giờ dùng máy. Muốn cho chơi thêm thì mẹ tăng số phút của nhóm ở trang Ứng dụng và web.
+- **Bị loại:** cộng cả hai, vì bé xin thêm giờ làm bài thì giờ chơi cũng dài ra.
+- **Rủi ro:** bé hết giờ chơi, mẹ bấm +15 phút mà trò chơi vẫn đóng, mẹ có thể thấy lạ.
+- **Ai chốt:** AI tạm chọn, chờ sinh viên chốt.
+
+### Q31. Gỡ cài đặt cần mật khẩu phụ huynh, lúc mất mạng thì sao
+- **Chọn:** script gửi mật khẩu cho server kiểm qua TLS, đúng rồi mới gỡ. Không tới được server thì chưa gỡ gì. Server hỏng hẳn thì người có quyền quản trị Windows chạy `go_agent.bat --mat-server`.
+- **Bị loại:** cất dấu vân mật khẩu trên máy bé để kiểm lúc mất mạng, vì ai lấy được tệp đó thì dò mật khẩu web của mẹ được. Mất mạng là cho gỡ luôn, vì rút dây mạng là bỏ qua được mật khẩu.
+- **Rủi ro:** người có quyền quản trị Windows vẫn gỡ được bằng `--mat-server`. Đề không yêu cầu chống người này, và tài khoản của bé không có quyền đó.
+- **Ai chốt:** AI tạm chọn, chờ sinh viên chốt.
+
 ### Q17. Tên miền thật trong danh sách luôn mở (NT6)
 - **Chọn:** `tongdai111.vn`, `bocongan.gov.vn` (113), `canhsatpccc.gov.vn` (114), `115.org.vn` và `ttcapcuu115.medinet.gov.vn` (115 TP.HCM), `moet.gov.vn`, `hanoi.edu.vn`, `hcm.edu.vn`, `vnedu.vn`. Tính cả tên miền con.
 - **Lý do:** tên nào cũng chỉ ra được là của cơ quan nào. Ngày 24/12/2026 AI mở thử từng trang chủ, đúng tên cơ quan. Riêng `tongdai111.vn` máy của AI không vào được, chỉ thấy báo cáo năm 2025 của tổng đài ở tên miền này: CHỜ SINH VIÊN MỞ THỬ.

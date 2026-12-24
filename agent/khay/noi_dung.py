@@ -91,6 +91,10 @@ def canh_bao(phut, vi_lich):
     return chinh, f"{vi} " + ("Em lưu bài ngay nhé." if phut <= 5 else "Em làm nốt nhé.")
 
 
+def canh_bao_nhom(nhom, phut):
+    return f"{nhom} còn {phut} phút", "Hết giờ thì nhóm này nghỉ tới hết ngày. Em làm nốt nhé."
+
+
 # ---------- ghi nhận gì về em (NT1, NT2): viết cho học sinh cấp 1 ----------
 CO_GHI = ["Tên ứng dụng và em dùng bao lâu", "Tên trang web, không ghi em xem gì", "Thứ bị chặn và lần em xin thêm giờ",
           "Lúc nào em dùng, lúc nào máy khóa"]

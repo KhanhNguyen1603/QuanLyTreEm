@@ -118,6 +118,17 @@ def ghep(kho, may, dia_chi, ca, ma, ten_may, sid, tai_khoan):
     return r["con"]
 
 
+def go_bo(kho, bi_mat, mat_khau, viec):
+    """Q31: hỏi server mật khẩu phụ huynh đúng không. `viec` là "kiem", "go" hay "giu", xem docs/GIAO_THUC.md.
+
+    Sai mật khẩu thì TuChoi (403, hoặc 429 khi sai quá 5 lần), không tới được server thì OSError, máy đã gỡ trên web thì DaGo.
+    """
+    ch = kho.doc("cau_hinh", {})
+    may_chu = MayChu(ch["server"], ch["ca"])
+    token = may_chu.goi("POST", "/token", {k: bi_mat[k] for k in ("device_id", "refresh")})["access"]
+    may_chu.goi("POST", "/uninstall", {"mat_khau": mat_khau, "viec": viec}, token)
+
+
 class KetNoi:
     """Hai luồng: một luồng gọi nhịp tim, một luồng giữ WebSocket để được báo ngay. `dp` là bộ điều phối."""
 

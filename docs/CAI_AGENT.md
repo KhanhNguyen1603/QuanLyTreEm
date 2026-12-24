@@ -69,7 +69,11 @@ Vẫn mất mạng thì chuột phải **khoi_phuc_dns.bat** (trong `C:\OGK\tool
 Làm bằng tay khi không có tệp nào: Settings, Network & internet, Ethernet hoặc Wi-Fi, DNS server assignment, Edit, chọn **Automatic (DHCP)**.
 
 ## Gỡ
-Chuột phải **go_agent.bat**, chọn **Run as administrator**. Tệp này trả DNS, gỡ dịch vụ, xóa cả hai thư mục trên, gồm số phút đã dùng. Máy đã ghép thì lịch sử trên web có thêm một dòng ghi OGK bị gỡ.
+Chuột phải **go_agent.bat**, chọn **Run as administrator**. Máy đã ghép thì phải gõ **mật khẩu phụ huynh** trên web, nên server phải đang chạy. Đúng mật khẩu rồi script mới trả DNS, gỡ dịch vụ, xóa cả hai thư mục trên, gồm số phút đã dùng. Trên web, máy biến mất khỏi **Con và máy** và lịch sử có thêm một dòng ghi OGK đã được gỡ.
+
+- Sai mật khẩu thì chưa có gì bị gỡ. Sai 5 lần thì đợi 15 phút, chung bộ đếm với đăng nhập web.
+- Máy chưa ghép, hoặc đã bấm **Gỡ** trên web, thì không hỏi mật khẩu.
+- Server hỏng hẳn, không bật lại được: mở cmd bằng quyền quản trị, chạy `go_agent.bat --mat-server`. Cách này không hỏi mật khẩu nhưng vẫn cần quyền quản trị, tài khoản của bé không có.
 
 ## Hỏng thì xem gì
 Đọc 20 dòng cuối của nhật ký, trong PowerShell quản trị:

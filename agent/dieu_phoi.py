@@ -26,8 +26,8 @@ from datetime import date, datetime, timedelta
 from agent.tinh_toan.luat_gio import BaoGio, tinh_trang, tom_tat
 from agent.tinh_toan import ung_dung
 from agent.tinh_toan.ten_mien import BoLoc
-from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DongHoTin
-from server import mac_dinh
+from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DemNhom, DongHoTin
+from server import mac_dinh, tinh
 
 LAN_MO_KHAY = 3      # Q3, tạm chọn: ba lần liền không hiện được biểu tượng thì agent dừng
 CHO_KHAY_HIEN = 30   # giây chờ biểu tượng hiện ra ở mỗi lần mở
@@ -42,6 +42,7 @@ GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nh�
 BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
 BAO_APP_LAI = 10     # mở lại ứng dụng bị chặn thì gần như lần nào cũng phải giải thích
 LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
+BAO_NHOM = 300       # một nhóm còn 5 phút thì báo bé một lần (Q29)
 GIU_NGAY = 90
 LOI_DAI = 4000       # chữ cuối của một lỗi do khay báo lên
 HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
@@ -100,6 +101,7 @@ class DieuPhoi:
         self.dong_ho = DongHoTin(may.gio(), mono, kho.doc("gio"))
         self._bat_dau = self.dong_ho.bay_gio(mono)
         self.dem, self.bao, self.co_mang = DemGio(kho.doc("dem")), BaoGio(), False
+        self.dem_nhom, self._nhom, self._da_bao_nhom = DemNhom(kho.doc("dem_nhom")), "chua_phan_loai", set()
         self.nghi = False  # True: máy đã bị gỡ khỏi OGK, chỉ còn biểu tượng, không đếm, không lọc, không ghi
         self._viec, self._mono_cu, self._luu_luc = [], mono, mono
         self.phien, self._phien_tu, self._ngat_luc = None, mono, None
@@ -122,7 +124,23 @@ class DieuPhoi:
             self.cau_hinh = self.kho.doc("cau_hinh", {})
             self.nghi, self.bi_mat = bool(self.cau_hinh.get("da_go")), doc_bi_mat(self.kho, self.may)
             self.luat = doc_luat(self.kho, self.bi_mat)
-            self.loc = BoLoc(self.luat, self.luat.get("luon_mo", mac_dinh.LUON_MO), self.phat_trien)
+            self._soat_nhom(self.nay().date(), luat_moi=True)
+
+    def _giay_nhom(self, ngay):
+        """{nhóm: số giây đã dùng hôm nay}, gồm cả ở máy khác của bé."""
+        n, khac = self.kho.doc("nhom_noi_khac", ["", {}])
+        day, khac = self.dem_nhom.da_dung(ngay), khac if n == ngay.isoformat() else {}
+        return {ma: day.get(ma, 0) + khac.get(ma, 0) for ma in {*day, *khac}}
+
+    def _soat_nhom(self, ngay, luat_moi=False):
+        """`luat_ap` là luật của ba mẹ cộng thêm các nhóm đã hết giờ. Chỉ dựng lại khi có gì đổi, vì mỗi bản mới làm mọi ứng dụng bị xét lại."""
+        moi = tinh.ap_gioi_han(self.luat, self._giay_nhom(ngay))
+        if not luat_moi and moi["het_gio"] == self.luat_ap["het_gio"]:
+            return
+        self.luat_ap = moi
+        self.loc = BoLoc(moi, self.luat.get("luon_mo", mac_dinh.LUON_MO), self.phat_trien)
+        if moi["het_gio"]:
+            log.info("Nhóm đã hết giờ hôm nay: %s", ", ".join(moi["het_gio"]))
         self.may.xoa_dem_dns()
 
     # ---------- giờ ----------
@@ -186,6 +204,7 @@ class DieuPhoi:
             ranh = self._ranh if mono - self._nhip_khay < 5 else 0
             troi = self.dem.nhip(mono, nay.date(), mo_man and t["trang_thai"] == "mo", ranh)
             self._dem_ung_dung(troi, mo_man)
+            self._dem_cua_nhom(troi, nay.date())
             if phien:
                 self._bao_gio(t)
             self._ep_khoa(t, mono)
@@ -196,6 +215,7 @@ class DieuPhoi:
         with self._khoa_luong, self.kho.ghi():
             mono = self._luu_luc = self.may.mono()
             self.kho.dat("dem", self.dem.luu())
+            self.kho.dat("dem_nhom", self.dem_nhom.luu())
             self.kho.dat("gio", self.dong_ho.luu(mono))
 
     def ket_thuc(self):
@@ -312,7 +332,7 @@ class DieuPhoi:
         """Đúng hình dạng mà các cửa sổ cần, xem agent/khay/noi_dung.py."""
         nay, ch = self.nay(), self.cau_hinh
         t = tom_tat(self.luat, nay, self._da_dung(nay.date()), self._cong(nay.date()), self._khoa(nay))
-        return {**t, "nhom": [], "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
+        return {**t, "nhom": tinh.gio_nhom(self.luat, self._giay_nhom(nay.date())), "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
                 "bay_gio": nay.isoformat(), "moc_lich": t["moc_lich"] and t["moc_lich"].isoformat(), "co_mang": self.co_mang}
 
     # ---------- yêu cầu của bé ----------
@@ -335,7 +355,7 @@ class DieuPhoi:
             if self.dang_xin():
                 return {"loi": "Em đã xin rồi. Đợi ba mẹ trả lời nhé."}
         elif loai == "wrong_block":
-            phut, b = None, next((b for b in self.bi_chan() if b["ten"] == ten), None)
+            phut, b = None, next((b for b in self.bi_chan() if b["ten"] == ten and not b["het_gio"]), None)
             if not b:
                 return {"loi": "Em chọn một thứ bị chặn nhé."}
             if b["da_bao"]:
@@ -354,9 +374,9 @@ class DieuPhoi:
         ds = []
         for ten, nd in self.kho.ds_chan((self.nay() - timedelta(days=7)).isoformat(timespec="seconds")):
             la_web = "bam" not in nd
-            q = self.loc.hoi(nd["day_du"]) if la_web else ung_dung.xet(self.luat, nd["exe"], nd["bam"])
+            q = self.loc.hoi(nd["day_du"]) if la_web else ung_dung.xet(self.luat_ap, nd["exe"], nd["bam"])
             if not q["cho"]:
-                ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": la_web, "da_bao": ten in da_bao})
+                ds.append({"ten": ten, "ly_do": q["ly_do"], "nhom": q["nhom"], "la_web": la_web, "het_gio": q["het_gio"], "da_bao": ten in da_bao})
         return ds[:20]
 
     # ---------- DNS proxy hỏi vào ----------
@@ -390,7 +410,7 @@ class DieuPhoi:
         if not sid or self.nghi:
             self._app_dang_chay = {}
             return
-        dang, mono, luat = self.may.tien_trinh(sid), self.may.mono(), self.luat
+        dang, mono, luat = self.may.tien_trinh(sid), self.may.mono(), self.luat_ap
         self._app_dang_chay = {k: v for k, v in self._app_dang_chay.items() if k in dang}
         for khoa, duong in dang.items():
             a = self._app_dang_chay.setdefault(khoa, {"luat": None, "cho": None, "han": None})
@@ -448,6 +468,25 @@ class DieuPhoi:
         if self._app_giay >= DOAN:
             self._ghi_doan()
 
+    def _dem_cua_nhom(self, troi, ngay):
+        """Mỗi giây cũng thuộc về nhóm của ứng dụng đang ở trước mặt. Khay im thì tính tiếp cho nhóm trước đó."""
+        if self._pid:
+            a = next((a for (pid, _), a in list(self._app_dang_chay.items()) if pid == self._pid), {})
+            self._nhom = a.get("k", {}).get("nhom", "chua_phan_loai")
+        if troi:
+            self.dem_nhom.them(ngay, self._nhom, troi)
+        self._soat_nhom(ngay)
+        han = self.luat.get("limits", {}).get(self._nhom)
+        khoa = ngay, self._nhom, han
+        if not troi or not han or self.luat["categories"].get(self._nhom) != "allow" or khoa in self._da_bao_nhom:
+            return
+        con = han * 60 - self._giay_nhom(ngay).get(self._nhom, 0)
+        if 0 < con <= BAO_NHOM:
+            self._da_bao_nhom = {k for k in self._da_bao_nhom if k[0] == ngay} | {khoa}
+            ten = tinh.TEN_NHOM[self._nhom]
+            self.su_kien("quota_warning", ten, con)
+            self._gui("mo", "canh_bao_nhom", {"nhom": ten, "phut": -int(-con // 60)})
+
     def _ghi_doan(self):
         giay = int(self._app_giay)
         if giay:
@@ -478,6 +517,9 @@ class DieuPhoi:
             self.dem.sua_ngay(ngay)
             self.dem.it_nhat(ngay, y["dung_may_nay"])
             self.kho.dat("dung_noi_khac", [y["ngay"], y["dung_noi_khac"]])
+            self.dem_nhom.sua_ngay(ngay)
+            self.dem_nhom.it_nhat(ngay, y.get("nhom_may_nay", {}))
+            self.kho.dat("nhom_noi_khac", [y["ngay"], y.get("nhom_noi_khac", {})])
             self.kho.dat("khoa", y["khoa"])
             self.kho.dat("cong", y["cong"])
             self.kho.dat("yeu_cau_cho", y["cho"])
@@ -511,6 +553,7 @@ class DieuPhoi:
                 self.kho.dat("cau_hinh", {"sid": ch["sid"], "tai_khoan": ch.get("tai_khoan", ""), "ten": ch.get("tai_khoan") or "Em", "da_go": True})
             self.kho.don_wal()
             self.dem, self.bao, self.co_mang, self.noi = DemGio(), BaoGio(), False, None
+            self.dem_nhom, self._nhom, self._da_bao_nhom = DemNhom(), "chua_phan_loai", set()
             self._app, self._app_giay, self._da_ghi, self._da_bao, self._viec = None, 0.0, {}, {}, []
             self._app_dang_chay, self._app_da_gui = {}, set()
             self._sai_tu = self._gui_khoa_luc = self._trang_thai = None

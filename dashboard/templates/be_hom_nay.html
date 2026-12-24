@@ -51,7 +51,7 @@
       <ul class="muc-ds be-chan">
         {% for x in chan %}<li><span><span class="ten-mien">{{ x.ten }}</span>
           <small>{% if x.ly_do %}Vì {{ x.ly_do }}. {{ ten_ph }} đặt luật này.{% else %}Bây giờ đã mở được rồi.{% endif %}</small></span>
-          {% if x.da_bao %}<span class="nhan">Đã báo</span>{% elif x.ly_do %}<a class="nut nho trang" href="/be/yeu-cau?bao={{ x.ten | urlencode }}#bao-chan">Báo chặn nhầm</a>{% endif %}</li>{% endfor %}
+          {% if x.da_bao %}<span class="nhan">Đã báo</span>{% elif x.ly_do and not x.het_gio %}<a class="nut nho trang" href="/be/yeu-cau?bao={{ x.ten | urlencode }}#bao-chan">Báo chặn nhầm</a>{% endif %}</li>{% endfor %}
       </ul>
     </section>{% endif %}
   </div>

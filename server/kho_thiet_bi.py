@@ -106,12 +106,15 @@ class KhoThietBi:
             ngay, child_id = nay.date(), may["child_id"]
             c.execute(update(b.devices).where(b.devices.c.id == may["id"]).values(last_seen=nay.isoformat(timespec="seconds")))
             tong, _ = self._giay_hom_nay(c, child_id, nay)
+            luat = self.luat(child_id)
+            nhom, nhom_may = self._giay_nhom(c, luat, nay), self._giay_nhom(c, luat, nay, may["id"])
             cua_may = sum(e["duration_sec"] for e in self._su_kien(c, child_id, ngay) if e["device_id"] == may["id"] and e["type"] == "app_stop")
             t = b.requests.c
             yeu_cau = [dict(r._mapping) for r in c.execute(select(b.requests).where(t.child_id == child_id).order_by(t.id.desc()).limit(30))]
             return {
                 "gio": nay.isoformat(), "ngay": ngay.isoformat(), "khoa": may["locked_by_parent"], "dung_may_nay": cua_may, "dung_noi_khac": max(0, tong - cua_may),
-                "phien_ban": c.scalar(select(b.policies.c.version).where(b.policies.c.child_id == child_id)),
+                "nhom_may_nay": nhom_may, "nhom_noi_khac": {ma: g - nhom_may.get(ma, 0) for ma, g in nhom.items()},
+                "phien_ban": luat["version"],
                 "cong": [[luc.isoformat(), phut] for luc, phut in self._cong_hom_nay(c, child_id, nay)],
                 "cho": [{"loai": y["kind"], "phut": y["minutes"], "ten": y["subject"], "luc": y["created_at"]} for y in yeu_cau if y["status"] == "pending"],
                 "tra_loi": [{"id": y["id"], "loai": y["kind"], "dong_y": y["status"] == "approved", "phut": y["granted_minutes"], "ten": y["subject"],
@@ -121,8 +124,21 @@ class KhoThietBi:
         """(gói luật dạng chữ, chữ ký). Ký trên đúng chuỗi chữ được gửi đi, để hai bên không phải dựng lại JSON giống nhau."""
         luat = self.luat(may["child_id"])
         goi = json.dumps({"device_id": may["id"], "luon_mo": self.luon_mo(), **{k: luat[k] for k in (
-            "id", "version", "quota_weekday", "quota_weekend", "schedule", "categories", "domains", "apps")}}, ensure_ascii=False)
+            "id", "version", "quota_weekday", "quota_weekend", "schedule", "categories", "limits", "domains", "apps")}}, ensure_ascii=False)
         return goi, mat_ma.hmac_chu(self.khoa_luat(may["id"]), goi)
+
+    def go_tu_may(self, may, mat_khau, viec, ip):
+        """Q31: phụ huynh gõ mật khẩu của mình ngay trên máy bé. `viec`: "kiem" chỉ hỏi, "go" gỡ hẳn, "giu" gỡ nhưng còn ghép."""
+        with self.doc() as c:
+            parent_id = c.scalar(select(b.children.c.parent_id).where(b.children.c.id == may["child_id"]))
+        ket_qua = self.kiem_mat_khau(parent_id, mat_khau)
+        if ket_qua == "dung" and viec != "kiem":
+            with self.ghi() as c:
+                self._nhat_ky(c, parent_id, may["child_id"], "uninstall", "đang cài",
+                              f"gỡ khỏi {may['name']}, đã nhập mật khẩu phụ huynh" + (", giữ lại dữ liệu" if viec == "giu" else ""), ip, may["id"])
+                if viec == "go":
+                    self._thu_hoi(c, b.devices.c.id == may["id"])
+        return ket_qua
 
     # ---------- nhận sự kiện ----------
     def nhan_lo(self, may, khoa, su_kien, nhat_ky, yeu_cau, ip, ung_dung=()):

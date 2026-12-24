@@ -365,8 +365,13 @@ def giay_ranh():
 
 
 def pid_truoc_mat():
-    """PID của ứng dụng đang ở trước mặt."""
+    """PID của ứng dụng đang ở trước mặt.
+
+    Ứng dụng từ Microsoft Store nằm trong một khung chung của Windows (ApplicationFrameHost), nên phải nhìn vào cửa sổ bên trong khung.
+    """
     cua_so = win32gui.GetForegroundWindow()
+    if cua_so and win32gui.GetClassName(cua_so) == "ApplicationFrameWindow":
+        cua_so = win32gui.FindWindowEx(cua_so, None, "Windows.UI.Core.CoreWindow", None) or cua_so
     return win32process.GetWindowThreadProcessId(cua_so)[1] if cua_so else None
 
 

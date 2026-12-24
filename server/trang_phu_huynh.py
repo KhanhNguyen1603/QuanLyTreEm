@@ -3,8 +3,9 @@
 from datetime import date, timedelta
 
 from fastapi import Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from server import tinh
 from server.chung import DuLieuSai, KhongCo
 from server.trang_tai_khoan import loi_mat_khau
 
@@ -74,6 +75,13 @@ def gan(app, c):
         return ve(request, "bao_cao.html", nguoi, ds=ds, x=x, ngay=ngay,
                   b=kho.bao_cao(nguoi["id"], x["id"], ngay) if x else None)
 
+    @app.get("/bao-cao/csv")
+    def bao_cao_csv(con: int, nguoi=phu_huynh):
+        """Báo cáo 7 ngày, cùng số liệu với trang Báo cáo. Bộ nhớ đệm của trình duyệt không được giữ lại tệp này."""
+        chu = tinh.bao_cao_csv(kho.bao_cao(nguoi["id"], con), kho.nay)
+        return Response(chu.encode("utf-8-sig"), media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="ogk-bao-cao-tuan-{kho.nay:%Y-%m-%d}.csv"', "Cache-Control": "no-store"})
+
     # ---------- Giờ dùng ----------
     @app.get("/gio-dung", response_class=HTMLResponse)
     def gio_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
@@ -97,6 +105,17 @@ def gan(app, c):
         return ve(request, "ung_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None,
                   apps=kho.ds_ung_dung(x["id"]) if x else [], luon_mo=kho.luon_mo())
 
+    @app.post("/con/{child_id}/gioi-han")
+    def gioi_han(request: Request, child_id: int, muc: str = Form(...), phut: int = Form(...), nguoi=phu_huynh):
+        duong = f"/ung-dung?con={child_id}"
+        try:
+            kho.dat_gioi_han(nguoi["id"], child_id, muc, phut, ip(request))
+        except DuLieuSai as loi:
+            return c.ve_trang(request, duong, str(loi), True)
+        if c.la_htmx(request):
+            return ve(request, "_gio_nhom.html", nguoi, x={"id": child_id}, muc=muc, ten=tinh.TEN_NHOM[muc], luat=kho.luat(child_id), doi_xong=True)
+        return RedirectResponse(duong, 303)
+
     @app.post("/con/{child_id}/{loai}")
     def bat_tat(request: Request, child_id: int, loai: str, muc: str = Form(...), cho: bool = Form(...), nguoi=phu_huynh):
         ham = {"nhom": kho.dat_nhom, "app": kho.dat_ung_dung, "web": kho.dat_ten_mien}.get(loai)
@@ -109,8 +128,8 @@ def gan(app, c):
             return c.ve_trang(request, duong + "#web", str(loi), True)
         if c.la_htmx(request):
             tra = ve(request, "_cong_tac.html", nguoi, x={"id": child_id}, loai=loai, muc=muc, cho=cho, doi_xong=True)
-            if loai == "nhom" and any(a["category"] == muc for a in kho.luat(child_id)["apps"]):
-                tra.headers["HX-Refresh"] = "true"  # ứng dụng trong nhóm đổi theo, nên vẽ lại cả trang
+            if loai == "nhom":
+                tra.headers["HX-Refresh"] = "true"  # ứng dụng trong nhóm và ô chọn số phút đổi theo, nên vẽ lại cả trang
             return tra
         if loai == "web":
             return c.ve_trang(request, duong + "#web", f"{'Đã cho phép' if cho else 'Đã chặn'} {ten} và mọi trang con của nó.")

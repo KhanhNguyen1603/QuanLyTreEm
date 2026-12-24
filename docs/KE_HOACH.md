@@ -159,7 +159,7 @@ Cách chạy: `docs/CHAY_SERVER.md`. AI đã làm và tự kiểm trên Linux ng
 - [~] Nhật ký kiểm toán: ai, lúc nào, IP, giá trị cũ và mới
 - [~] Mọi trang web dùng dữ liệu thật; phân trang cho các danh sách dài (số liệu dùng máy vẫn là mẫu tới khi có agent, web ghi rõ DỮ LIỆU GIẢ)
 - [~] "Xóa toàn bộ dữ liệu của con tôi"; tự xóa sau 90 ngày
-- [ ] Xuất báo cáo tuần ra CSV (NÊN CÓ)
+- [~] Xuất báo cáo tuần ra CSV (NÊN CÓ), chờ sinh viên kiểm
 
 **Sinh viên thử:** đổi một luật rồi tải lại trang xem có còn; nhập sai mật khẩu 5 lần; đổi số id trên thanh địa chỉ để xem trộm; dùng tài khoản trẻ gõ thẳng địa chỉ trang phụ huynh.
 
@@ -181,7 +181,7 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [~] Bảng phân loại từ 200 mục, 6 nhóm, chính sách mặc định cho trẻ 6-11 tuổi
 - [~] SafeSearch bằng DNS; danh sách miễn chặn vĩnh viễn (NT6)
 - [~] Đối phó DoH: chặn điểm cuối phổ biến, NXDOMAIN cho tên miền canary; đối phó đổi DNS thủ công (NÊN CÓ, cần cho M3)
-- [ ] Ngân sách riêng theo nhóm ứng dụng, ví dụ trò chơi 45 phút (NÊN CÓ). Mới có màn hình bằng DỮ LIỆU GIẢ, chờ sinh viên duyệt
+- [~] Ngân sách riêng theo nhóm ứng dụng, ví dụ trò chơi 45 phút (NÊN CÓ), chờ sinh viên kiểm
 - [~] Các cửa sổ nhỏ của khay hiện số liệu thật của agent
 - [~] Thư mục dữ liệu chỉ SYSTEM và Administrators được ghi; bí mật bảo vệ bằng DPAPI
 
@@ -199,7 +199,7 @@ Trên Windows, đã cài và chạy trong máy ảo ngày 24/12. Cảnh báo, đ
 - [~] Xin thêm giờ, báo chặn nhầm và phản hồi của phụ huynh
 - [~] Không còn chỗ nào dùng dữ liệu giả (trừ tài khoản mẫu của lệnh `du-lieu-mau`, web có ghi DỮ LIỆU GIẢ)
 - [~] Xóa dữ liệu trên web thì bộ đệm của agent cũng bị xóa
-- [ ] Gỡ cài đặt bằng mật khẩu phụ huynh (NÊN CÓ)
+- [~] Gỡ cài đặt bằng mật khẩu phụ huynh (NÊN CÓ), chờ sinh viên kiểm
 
 **Sinh viên thử:** bấm "Khóa ngay" và bấm giờ; ngắt mạng 3 phút rồi nối lại; mở lại link tự đăng nhập đã dùng.
 ## Phiên 6: Kiểm thử và đo M1-M6

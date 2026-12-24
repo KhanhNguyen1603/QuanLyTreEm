@@ -4,7 +4,7 @@ import csv
 from functools import lru_cache
 from pathlib import Path
 
-from server.tinh import TEN_NHOM
+from server.tinh import TEN_NHOM, ly_do_het_gio
 
 # Đuôi hai tầng hay gặp: với truong.edu.vn thì "tên miền cấp hai" là truong.edu.vn, không phải edu.vn.
 DUOI_KEP = {f"{a}.vn" for a in "com net org edu gov ac int info pro name health biz io ai id".split()} | {
@@ -63,7 +63,7 @@ class BoLoc:
     def __init__(self, luat, luon_mo, cho_phat_trien=()):
         """`cho_phat_trien`: tên miền Claude Code cần khi nhóm đang làm, để trống ở bản nộp."""
         self.rieng = {d["domain"]: d["action"] for d in luat["domains"]}
-        self.nhom = luat["categories"]
+        self.nhom, self.luat = luat["categories"], luat
         self.luon_mo = {m["domain"] for m in luon_mo}
         self.phat_trien = set(cho_phat_trien)
 
@@ -72,8 +72,8 @@ class BoLoc:
         ten = sach(ten)
         cha, nhom = cac_cha(ten), nhom_cua(ten)
 
-        def tra(cho, ly_do=None, doi_sang=None):
-            return {"cho": cho, "ly_do": ly_do, "nhom": nhom, "ghi": cap_hai(ten), "doi_sang": doi_sang}
+        def tra(cho, ly_do=None, doi_sang=None, het_gio=False):
+            return {"cho": cho, "ly_do": ly_do, "nhom": nhom, "ghi": cap_hai(ten), "doi_sang": doi_sang, "het_gio": het_gio}
 
         if any(t in self.luon_mo or t in self.phat_trien for t in cha):  # NT6: thắng mọi luật khác
             return tra(True)
@@ -84,4 +84,6 @@ class BoLoc:
             return tra(False, "ba mẹ chặn riêng trang này")
         if rieng != "allow" and self.nhom.get(nhom) == "block":
             return tra(False, f"thuộc nhóm {TEN_NHOM[nhom]}")
+        if rieng != "allow" and (het := ly_do_het_gio(self.luat, nhom)):
+            return tra(False, het, het_gio=True)
         return tra(True, doi_sang=_safesearch(ten))  # chưa phân loại: cho qua, vẫn ghi lại để ba mẹ thấy (Q11, AI tạm chọn)

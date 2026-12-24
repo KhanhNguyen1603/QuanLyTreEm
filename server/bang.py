@@ -59,6 +59,7 @@ policies = Table(
     Column("quota_weekend", Integer, nullable=False),
     Column("schedule", JSON, nullable=False),
     Column("categories", JSON, nullable=False),
+    Column("limits", JSON, nullable=False, server_default="{}"),  # {nhóm: số phút một ngày}, không có là không giới hạn (Q29)
 )
 policy_apps = Table(
     "policy_apps", meta,
@@ -101,6 +102,7 @@ kept_usage = Table(  # Q15: số giây đã dùng và được cộng hôm nay, 
     Column("day", String, nullable=False),
     Column("used_sec", Integer, nullable=False),
     Column("granted_sec", Integer, nullable=False),
+    Column("by_group", JSON, nullable=False, server_default="{}"),
 )
 requests = Table(
     "requests", meta,

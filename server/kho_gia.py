@@ -65,7 +65,7 @@ class KhoGia:
         """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở."""
         nay, luat = self.nay.date(), self.luat(child_id)
         da_bao = {y["subject"] for y in self.d["requests"] if y["child_id"] == child_id and y["status"] == "pending"}
-        return [{"ten": ten, "luot": luot, "ly_do": tinh.ly_do_chan(luat, ten), "da_bao": ten in da_bao}
+        return [{"ten": ten, "luot": luot, "ly_do": tinh.ly_do_chan(luat, ten), "het_gio": False, "da_bao": ten in da_bao}
                 for ten, luot in tinh.dem(self.d["events"], child_id, nay - timedelta(days=so_ngay - 1), nay,
                                           {"blocked_app", "blocked_domain"}, toi_da=20)]
 
