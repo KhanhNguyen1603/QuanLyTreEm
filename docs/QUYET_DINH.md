@@ -7,7 +7,7 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 
 ### G1. Danh sách màn hình và cách chia việc
 - **Chọn:** danh sách màn hình AI đưa ra, làm theo 4 phần: (1) khung web, Tổng quan, Yêu cầu; (2) phần còn lại của web phụ huynh; (3) web của bé; (4) khay và cửa sổ.
-- **Ai chốt:** sinh viên duyệt đề xuất của AI. Sinh viên phát hiện thiếu hai chỗ và yêu cầu thêm: màn hình ghép đôi trên máy bé, màn hình của admin.
+- **Ai chốt:** sinh viên duyệt đề xuất của AI. Bản đầu thiếu hai chỗ: màn hình ghép đôi trên máy bé, màn hình của admin. Phiên Claude chuẩn bị phát hiện và gợi ý cho sinh viên, sinh viên yêu cầu thêm vào.
 
 ### G2. Xin thêm giờ từ web của bé và từ cửa sổ cảnh báo
 - **Chọn:** ngoài menu khay, bé xin thêm giờ được ở web của bé, ở cảnh báo 10, 5, 1 phút và ở cửa sổ đếm ngược 60 giây.
@@ -119,7 +119,7 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 - **Đổi ở đâu:** `AN_HAN` và `BaoGio` trong `agent/tinh_toan/luat_gio.py`.
 
 ### Q11. Tên miền chưa phân loại
-- **Tạm chọn:** cho qua, vẫn ghi tên cấp hai để ba mẹ thấy trong báo cáo. Trên web vẫn ghi "Chờ chốt Q11".
+- **Tạm chọn:** cho qua, vẫn ghi tên cấp hai để ba mẹ thấy trong báo cáo. Trên web của mẹ ghi "Cho qua, có ghi lại", của bé ghi "Được dùng, có ghi lại".
 - **Bị loại:** chặn hết, vì phần lớn trang bình thường không nằm trong 224 mục, bé sẽ không dùng được mạng.
 - **Rủi ro:** trang xấu chưa có trong bảng thì vẫn mở được.
 

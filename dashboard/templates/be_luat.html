@@ -25,7 +25,7 @@
     <section class="the khung">
       <h2>Từng nhóm</h2>
       <ul class="muc-ds">{% for ma, ten in TEN_NHOM.items() %}{% set gt = luat.categories[ma] %}
-        <li>{{ hinh_nhom(ma) }}<span class="chinh">{{ ten }}</span><span class="nhan {{ 'xanh' if gt == 'allow' else 'do' if gt }}">{{ 'Được dùng' if gt == 'allow' else 'Đang chặn' if gt else 'Chờ chốt Q11' }}</span></li>{% endfor %}</ul>
+        <li>{{ hinh_nhom(ma) }}<span class="chinh">{{ ten }}</span><span class="nhan {{ 'do' if gt == 'block' else 'xanh' }}">{{ 'Được dùng' if gt == 'allow' else 'Đang chặn' if gt else 'Được dùng, có ghi lại' }}</span></li>{% endfor %}</ul>
     </section>
     <section class="the khung">
       <h2>Luôn mở cho em</h2>

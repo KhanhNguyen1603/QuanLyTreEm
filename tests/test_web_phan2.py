@@ -152,7 +152,7 @@ def test_cong_tac(app, me):
     r = me.post("/con/1/app", data={"muc": app_["sha256"], "cho": "false"}, headers=HTMX)
     assert trang_thai(1)["action"] == "block" and "<html" not in r.text
     assert trang_thai(2)["action"] == "allow"  # luật của Bình không bị đổi theo
-    assert me.post("/con/1/nhom", data={"muc": "chua_phan_loai", "cho": "true"}).status_code == 404  # chờ Q11
+    assert me.post("/con/1/nhom", data={"muc": "chua_phan_loai", "cho": "true"}).status_code == 404  # chưa phân loại thì không có nút (Q11)
 
 
 # ---------- con và máy ----------
@@ -187,3 +187,9 @@ def test_ma_ghep_8_ky_tu_han_10_phut(kho, me):
     ma = "".join(re.search(r'class="ma"><span>(\w{4})</span><span>(\w{4})</span>', r.text).groups())
     (dong,) = cac_dong(kho, "enrollments")  # tạo mã mới thì mã cũ của bé đó bị bỏ
     assert re.fullmatch("[A-HJ-NP-Z2-9]{8}", ma) and dong["expires_at"][11:16] == "19:40" and ma not in str(dong)
+
+
+def test_web_khong_hien_chu_cho_chot(me, an):
+    for khach, duong, chu in ((me, "/ung-dung?con=1", "Cho qua, có ghi lại"), (an, "/be/luat", "Được dùng, có ghi lại")):
+        trang = khach.get(duong).text
+        assert chu in trang and "chốt" not in trang.lower()
