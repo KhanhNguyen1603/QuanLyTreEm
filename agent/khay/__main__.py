@@ -1,0 +1,106 @@
+"""Khay OGK trên máy bé. Phiên 1: DỮ LIỆU GIẢ, không khóa máy, không chặn gì.
+
+    python -m agent.khay                       biểu tượng khay và menu
+    python -m agent.khay --xem con_gio         mở thẳng một cửa sổ để xem
+    python -m agent.khay --xem con_gio --kieu khoa --con 2
+"""
+
+import argparse
+import queue
+import socket
+import sys
+import threading
+import webbrowser
+
+import customtkinter as ctk
+
+from agent.khay import noi_dung as nd
+from agent.khay import ve
+from agent.khay.bieu_tuong import BieuTuong
+from agent.khay.cua_so import CUA_SO
+from agent.khay.nguon_gia import KIEU, NguonGia
+
+WEB = ("127.0.0.1", 8000)
+CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
+
+
+class UngDung:
+    def __init__(self, nguon):
+        ve.nap_font()
+        ctk.set_appearance_mode("light")
+        self.nguon, self.viec, self.dang_mo, self.khay, self.khay_hien = nguon, queue.Queue(), {}, None, False
+        self.goc = ctk.CTk()
+        self.goc.withdraw()
+
+    def mo(self, ten):
+        cu = self.dang_mo.get(ten)
+        if cu and cu.winfo_exists():
+            cu.deiconify()
+            cu.lift()
+            cu.focus_force()
+        else:
+            self.dang_mo[ten] = CUA_SO[ten](self)
+
+    def mo_web(self):
+        """Mở web của bé. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
+        def thu():
+            try:
+                socket.create_connection(WEB, 1.5).close()
+            except OSError:
+                self.viec.put("con_gio")
+                return
+            webbrowser.open(f"http://{WEB[0]}:{WEB[1]}/gia/bam-khay/{self.nguon.child_id}")
+        threading.Thread(target=thu, daemon=True).start()
+
+    def _doc_viec(self):
+        """Luồng khay chỉ bỏ việc vào hàng đợi, ở đây mới mở cửa sổ: Tk chỉ an toàn khi dùng từ một luồng."""
+        while not self.viec.empty():
+            viec = self.viec.get()
+            if viec == "khay_da_hien":
+                self.khay_hien = True
+            elif viec in ("khay_hong", "thoat"):
+                self.dung(1 if viec == "khay_hong" else 0)
+                return
+            elif viec == "mo_web":
+                self.mo_web()
+            else:
+                self.mo(viec)
+        self.goc.after(100, self._doc_viec)
+
+    def _doi_chu_khay(self):
+        self.khay.doi_chu(nd.chu_khay(self.nguon.tinh_trang()))
+        self.goc.after(5000, self._doi_chu_khay)
+
+    def _kiem_khay(self):
+        if not self.khay_hien:
+            print("Không hiện được biểu tượng khay nên OGK dừng.")
+            self.dung(1)
+
+    def dung(self, ma):
+        self.ma_thoat = ma
+        if self.khay:
+            self.khay.tat()
+        self.goc.quit()
+
+    def chay(self, xem=None):
+        self.ma_thoat = 0
+        if xem:
+            self.mo(xem)
+            self.dang_mo[xem].bind("<Destroy>", lambda e: e.widget is self.dang_mo[xem] and self.goc.quit())
+        else:
+            self.khay = BieuTuong(self.viec.put, nd.chu_khay(self.nguon.tinh_trang()), ban_thu=self.nguon.la_gia)
+            self.khay.bat()
+            self.goc.after(CHO_KHAY, self._kiem_khay)
+            self.goc.after(1000, self._doi_chu_khay)
+        self._doc_viec()
+        self.goc.mainloop()
+        return self.ma_thoat
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(prog="python -m agent.khay")
+    p.add_argument("--xem", choices=CUA_SO, help="mở thẳng một cửa sổ, không cần khay")
+    p.add_argument("--kieu", choices=KIEU, default="binh_thuong", help="tình huống giả")
+    p.add_argument("--con", type=int, choices=(1, 2), default=1, help="1 là An, 2 là Bình")
+    a = p.parse_args()
+    sys.exit(UngDung(NguonGia(a.con, a.kieu)).chay(a.xem))

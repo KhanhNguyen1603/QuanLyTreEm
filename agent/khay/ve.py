@@ -1,0 +1,120 @@
+"""Bộ vẽ chung cho các cửa sổ. Tk không có bóng đổ, chuyển màu hay nét mịn, nên những thứ đó vẽ thành ảnh bằng Pillow
+rồi đặt lên canvas; chữ viết thẳng lên canvas nên không bị ô vuông màu quanh chữ."""
+
+import math
+import sys
+from pathlib import Path
+
+import customtkinter as ctk
+from PIL import Image, ImageDraw, ImageFilter, ImageTk
+
+GOC = Path(__file__).resolve().parent
+CHU, MO, NAU, VANG, XANH, CAM = "#22304a", "#5b6a84", "#5b2c17", "#ffcd35", "#14a866", "#e8710a"
+VIEN, TROI, DAO, DAO_VIEN, DO_CHU = "#d3e6f3", "#e6f5ff", "#ffeeda", "#f0b98a", "#a5321a"
+TIEU_DE, THUONG = "OGK Baloo", "OGK Nunito"
+TRO_CHUOT = {VANG: "#f7bf17", "#ffffff": TROI}  # màu nút khi trỏ chuột vào
+MIN = 4  # vẽ to gấp 4 rồi thu nhỏ cho nét mịn
+
+
+def nap_font():
+    """Phải gọi trước khi mở cửa sổ đầu tiên. Font chỉ dùng trong chương trình này, không cài vào máy."""
+    if sys.platform == "win32":  # trên Linux thì agent/khay/__init__.py đã lo
+        for tep in (GOC / "font").glob("*.ttf"):
+            ctk.FontManager.load_font(str(tep))
+
+
+def _rgb(mau):
+    return tuple(int(mau[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def anh_the(rong, cao, bo, mau="#ffffff", vien=None, day_vien=0, bong=0):
+    """Thẻ bo góc, có thể có viền và bóng đổ. Ảnh trả về to hơn thẻ `bong` điểm ảnh ở mỗi phía."""
+    w, h = rong + 2 * bong, cao + 2 * bong
+    anh = Image.new("RGBA", (w, h), (59, 123, 168, 0))
+    if bong:
+        mo = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mo).rounded_rectangle((bong, bong + bong // 4, w - bong, h - bong + bong // 4), bo, fill=52)
+        anh.putalpha(mo.filter(ImageFilter.GaussianBlur(bong / 2.6)))
+    to = Image.new("RGBA", (rong * MIN, cao * MIN))
+    ImageDraw.Draw(to).rounded_rectangle((0, 0, rong * MIN - 1, cao * MIN - 1), bo * MIN, fill=mau, outline=vien, width=day_vien * MIN)
+    anh.alpha_composite(to.resize((rong, cao), Image.LANCZOS), (bong, bong))
+    return anh
+
+
+def _chuyen_mau(canh, tren, duoi):
+    """Ảnh vuông chuyển màu từ trên xuống dưới."""
+    a, b = _rgb(tren), _rgb(duoi)
+    dai = Image.new("RGB", (1, 64))
+    dai.putdata([tuple(round(x + (y - x) * i / 63) for x, y in zip(a, b)) for i in range(64)])
+    return dai.resize((canh, canh), Image.BILINEAR)
+
+
+def anh_vong(canh, phan_dung, nghi=False):
+    """Vòng giờ: cam là phần đã dùng (0..1), xanh lá là còn lại; `nghi` thì phần còn lại màu xám."""
+    c, day = canh * MIN, round(canh * MIN * .088)
+    khung = (day // 2, day // 2, c - day // 2, c - day // 2)
+
+    def dai(dau, cuoi, mat_na):
+        v = ImageDraw.Draw(mat_na)
+        v.arc((0, 0, c - 1, c - 1), dau, cuoi, fill=255, width=day)
+        if cuoi - dau < 360:  # bo tròn hai đầu
+            r, tam = day / 2, c / 2
+            for goc in (dau, cuoi):
+                x, y = tam + (tam - r) * math.cos(math.radians(goc)), tam + (tam - r) * math.sin(math.radians(goc))
+                v.ellipse((x - r, y - r, x + r, y + r), fill=255)
+        return mat_na
+
+    vong = Image.new("RGBA", (c, c))
+    nen = dai(0, 360, Image.new("L", (c, c)))
+    vong.paste(_chuyen_mau(c, *(("#dbe5ed", "#dbe5ed") if nghi else ("#5bdc6a", "#12c17a"))), (0, 0), nen)
+    phan = min(1, max(0, phan_dung))
+    if phan:
+        vong.paste(_chuyen_mau(c, "#ff7a1a", "#ffb21f"), (0, 0), dai(-90, -90 + 360 * phan, Image.new("L", (c, c))))
+    return vong.resize((canh, canh), Image.LANCZOS)
+
+
+class Canh(ctk.CTkCanvas):
+    """Canvas biết độ phóng của màn hình: mọi tọa độ đưa vào tính theo cỡ 100%."""
+
+    def __init__(self, cha, rong, cao):
+        self.s = ctk.ScalingTracker.get_window_scaling(cha)
+        super().__init__(cha, width=round(rong * self.s), height=round(cao * self.s), highlightthickness=0, bd=0, bg="#f4fdff")
+        self._anh = []  # Tk không tự giữ ảnh, mất tham chiếu là ảnh biến mất
+
+    def _d(self, n):
+        return round(n * self.s)
+
+    def anh(self, x, y, anh, neo="nw"):
+        self._anh.append(ImageTk.PhotoImage(anh, master=self))
+        return self.create_image(self._d(x), self._d(y), image=self._anh[-1], anchor=neo)
+
+    def hinh(self, x, y, ten, rong, neo="nw"):
+        a = Image.open(GOC / "hinh" / f"{ten}.png").convert("RGBA")
+        w = self._d(rong)
+        return self.anh(x, y, a.resize((w, round(a.height * w / a.width)), Image.LANCZOS), neo)
+
+    def the(self, x, y, rong, cao, bo=22, mau="#ffffff", vien=None, day_vien=0, bong=0):
+        b = self._d(bong)
+        return self.anh(x - b / self.s, y - b / self.s, anh_the(self._d(rong), self._d(cao), self._d(bo), mau, vien, self._d(day_vien), b))
+
+    def chu(self, x, y, chu, co=16, dam=False, mau=CHU, ho=THUONG, neo="nw", rong=0):
+        return self.create_text(self._d(x), self._d(y), text=chu, fill=mau, anchor=neo, width=self._d(rong),
+                                font=(ho, -self._d(co), "bold" if dam else "normal"))
+
+    def nut(self, x, y, rong, chu, lenh, mau=VANG, vien=None, cao=46):
+        """Nút viên thuốc: hai ảnh (thường, đang trỏ chuột) và chữ, bấm vào đâu cũng được."""
+        the = f"nut{len(self._anh)}"
+        thuong, tro = (self.the(x, y, rong, cao, cao // 2, m, vien, 2 if vien else 0) for m in (mau, TRO_CHUOT[mau]))
+        nhan = self.chu(x + rong / 2, y + cao / 2 + 1, chu, 17, dam=mau == VANG, ho=TIEU_DE, neo="center")
+        self.itemconfigure(tro, state="hidden")
+        for m in (thuong, tro, nhan):
+            self.addtag_withtag(the, m)
+
+        def doi(vao):
+            self.itemconfigure(tro, state="normal" if vao else "hidden")
+            self.configure(cursor="hand2" if vao else "")
+
+        self.tag_bind(the, "<Enter>", lambda _: doi(True))
+        self.tag_bind(the, "<Leave>", lambda _: doi(False))
+        self.tag_bind(the, "<ButtonRelease-1>", lambda _: lenh())
+        return the

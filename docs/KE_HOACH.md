@@ -94,6 +94,7 @@ Chưa có server thật, chưa đụng DNS hay khóa máy. Bấm được, chuy�
 - [~] Web phụ huynh: khóa ngay, mở khóa, +15 phút, duyệt yêu cầu, thêm con, ghép đôi máy, xóa dữ liệu (sinh viên chưa báo đã thử: thêm con, mã ghép máy, gỡ máy, xóa dữ liệu, mã khôi phục)
 - [x] Web của trẻ: "Hôm nay em đã dùng gì" bằng lời và hình đơn giản, cùng bộ số liệu với phụ huynh (có cả tuần và top 10); luật đang áp dụng; lịch sử đổi luật; trạng thái yêu cầu
 - [ ] Khay: biểu tượng, đủ các mục menu, các cửa sổ nhỏ
+  - [~] Biểu tượng, menu, cửa sổ "Còn bao nhiêu giờ" (mẫu phong cách, xong mới vẽ các cửa sổ còn lại)
 - [ ] Cửa sổ ghép đôi trên máy trẻ: nhập mã, chọn tài khoản Windows của trẻ, phụ huynh xác nhận đồng ý
 - [x] Web admin: danh sách tài khoản phụ huynh, nhật ký quản trị; không có dữ liệu của trẻ
 - [ ] Cửa sổ của agent: thông báo khởi động, lý do bị chặn và ai đặt luật, cảnh báo 10, 5, 1 phút, đếm ngược ân hạn

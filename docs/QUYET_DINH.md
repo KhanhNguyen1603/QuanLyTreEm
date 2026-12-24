@@ -59,3 +59,11 @@ Mỗi mục ghi: chọn gì, lý do, phương án bị loại, ai chốt. Số Q
 - **Kéo theo:** server chỉ lưu bản băm của mã; dùng mã xong thì mọi phiên cũ bị đăng xuất và nhật ký ghi lại; màn hình nhắc cất mã chỗ con không thấy.
 - **Rủi ro còn lại:** mất cả mật khẩu lẫn mã thì phải tạo tài khoản mới và ghép lại máy; bé nhặt được mã thì chiếm được tài khoản.
 - **Ai chốt:** sinh viên.
+
+### G8. Thư viện vẽ khay và cửa sổ trên máy bé
+- **Chọn:** pystray (biểu tượng khay) + CustomTkinter (cửa sổ).
+- **Lý do của sinh viên:** ưu tiên cài nhanh gọn trong 15 phút; cửa sổ nhỏ, không chiếm cả màn hình, nên chỗ kém nét khó nhận ra.
+- **Đã chỉnh lại khi bàn:** PySide6 nặng khoảng 82 MB, tải hơn 1 phút với mạng 10 Mbps, nên dung lượng không phải lý do quyết định; ít khái niệm phải học mới là lợi thế rõ hơn. Màn hình Windows phóng to 125-150% vẫn làm ảnh nhỏ bị mờ, nên ảnh phải xuất lớn gấp 3.
+- **Bị loại:** PySide6. Đẹp hơn (SVG, bóng đổ, nền trong suốt), khay và cửa sổ chung một bộ, nhưng nặng và nhiều thứ phải học hơn.
+- **Rủi ro chấp nhận:** khay và cửa sổ là hai vòng lặp riêng, nối sai thì treo; pystray bản mới nhất từ năm 2023, phải thử sớm trên Windows. Xem cửa sổ đầu tiên không đủ đẹp thì đổi lại PySide6.
+- **Ai chốt:** sinh viên.
