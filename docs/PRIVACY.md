@@ -37,6 +37,7 @@ OGK chỉ ghi thứ cần để đếm giờ, áp luật và cho ba mẹ con cá
 | Nhiệm vụ thưởng giờ *(mã hóa)*, số phút, lúc giao, lúc xong | Trẻ biết việc cần làm, phụ huynh biết để thưởng | 90 ngày | Phụ huynh, trẻ |
 | Khóa xác thực hai bước của phụ huynh *(mã hóa)* | Đăng nhập cần thêm mã trên điện thoại | Tới khi tắt | Không ai |
 | Tin nhắn giữa phụ huynh và trẻ trong OGK *(mã hóa)*, lúc gửi, lúc xem | Hai bên nói chuyện mà không phải khóa máy. OGK không đọc tin nhắn ở ứng dụng khác | 90 ngày | Phụ huynh, trẻ |
+| Ảnh, giọng nói hai bên tự gửi trong tin nhắn; ảnh trẻ nộp khi làm xong nhiệm vụ *(mã hóa)* | Trẻ kể chuyện và cho phụ huynh xem việc đã làm. Nơi chụp, máy chụp, giờ chụp ghi trong ảnh bị xóa trước khi lưu. Không bắt buộc | 90 ngày; nộp lại thì ảnh cũ bị xóa ngay | Phụ huynh, trẻ. Anh chị em và quản trị không mở được |
 | Lịch sử đổi luật: ai, lúc nào, địa chỉ IP, giá trị cũ và mới *(giá trị mã hóa)* | Minh bạch hai chiều, phát hiện người lạ đổi luật | 90 ngày | Phụ huynh, trẻ |
 | Số phút đã dùng và được cộng hôm nay | Xóa dữ liệu không thành cách để có thêm giờ | Hết ngày | Phụ huynh, trẻ |
 | Lịch sử khóa, mở tài khoản phụ huynh | Quản trị phải chịu trách nhiệm việc mình làm | 90 ngày | Quản trị |
@@ -52,7 +53,9 @@ OGK chỉ ghi thứ cần để đếm giờ, áp luật và cho ba mẹ con cá
 Tài khoản Windows khác dùng máy thì OGK không lọc và không ghi gì.
 
 ## 5. OGK không ghi
-Địa chỉ trang đầy đủ, từ khóa tìm kiếm, tiêu đề cửa sổ, phím gõ, ảnh màn hình, tin nhắn, email, nội dung tài liệu, vị trí, camera, micro.
+Địa chỉ trang đầy đủ, từ khóa tìm kiếm, tiêu đề cửa sổ, phím gõ, ảnh màn hình, tin nhắn và email ở ứng dụng khác, nội dung tài liệu, vị trí.
+
+OGK không tự mở camera hay micro, và phụ huynh không bật từ xa được. Camera và micro chỉ mở trên trang web khi chính người dùng bấm "Chụp ảnh" hoặc "Ghi giọng nói", trình duyệt hỏi phép trước, xong là tắt.
 
 Tên miền vẫn được hỏi máy chủ DNS sẵn có của mạng nhà, như khi chưa cài OGK. OGK không chuyển câu hỏi đó sang dịch vụ DNS nào khác.
 

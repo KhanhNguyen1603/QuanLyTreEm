@@ -17,5 +17,11 @@
     || [...khung.querySelectorAll("input[type=radio]")].some((x) => x.checked !== x.defaultChecked);
   document.addEventListener("htmx:beforeSwap", (e) => {
     if (tuCapNhat(e) && e.detail.target.id === "ds-yeu-cau" && dangDo(e.detail.target)) e.detail.shouldSwap = false;
+    if (tuCapNhat(e) && e.detail.target.querySelector("[data-tep][data-do]")) e.detail.shouldSwap = false; // đang chọn ảnh hay chụp dở
+  });
+  // Khung trò chuyện: không có gì mới, hoặc đang nghe giọng nói, thì để yên cho khỏi nháy ảnh và ngắt tiếng.
+  document.addEventListener("htmx:oobBeforeSwap", (e) => {
+    const cu = e.detail.target, moi = e.detail.fragment.firstElementChild;
+    if (cu.id === "ds-nhan" && ((moi && moi.innerHTML === cu.innerHTML) || [...cu.querySelectorAll("audio")].some((a) => !a.paused))) e.detail.shouldSwap = false;
   });
 })();

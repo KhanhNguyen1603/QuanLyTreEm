@@ -13,6 +13,7 @@ from sqlalchemy import delete, func, insert, select, update
 from server import bang as b
 from server import mac_dinh, mat_ma, tinh
 from server.chung import DuLieuSai, KhongCo, sach_ma
+from server.tep import chu_tin
 
 HAN_ACCESS = timedelta(minutes=15)
 LECH_TOI_DA = timedelta(minutes=5)  # sự kiện ghi giờ ở tương lai quá chừng này thì bỏ
@@ -121,7 +122,7 @@ class KhoThietBi:
             return {
                 "gio": nay.isoformat(), "ngay": ngay.isoformat(), "khoa": may["locked_by_parent"], "dung_may_nay": cua_may, "dung_noi_khac": max(0, tong - cua_may),
                 "nhom_may_nay": nhom_may, "nhom_noi_khac": {ma: g - nhom_may.get(ma, 0) for ma, g in nhom.items()},
-                "nhan": [{"id": n["id"], "chu": n["text"], "luc": n["sent_at"]} for n in reversed(self.loi_nhan(child_id, 10, True, True))],
+                "nhan": [{"id": n["id"], "chu": chu_tin(n), "luc": n["sent_at"]} for n in reversed(self.loi_nhan(child_id, 10, True, True))],
                 "phien_ban": luat["version"], **dict(c.execute(select(b.children.c.avatar.label("hinh"), b.children.c.pause_until.label("nghi_den"))
                                                                .where(b.children.c.id == child_id)).one()._mapping),
                 "cong": [[luc.isoformat(), phut] for luc, phut in self._cong_hom_nay(c, child_id, nay)],

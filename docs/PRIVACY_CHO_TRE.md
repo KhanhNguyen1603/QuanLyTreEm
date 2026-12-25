@@ -7,12 +7,13 @@ Chào em! OGK là chú đồng hồ tai gấu ở góc màn hình. OGK giúp em 
 - **Tên trang web em mở.** Ví dụ: "wikipedia.org". OGK không biết em đọc bài nào trong đó.
 - **Thứ gì bị chặn**, và lúc nào máy khóa.
 - **Lời em xin thêm giờ**, và ba mẹ trả lời ra sao.
+- **Tin nhắn, ảnh, giọng nói em tự gửi cho ba mẹ** trong OGK. Em không gửi thì OGK không có. Em chỉ nên gửi ảnh đồ vật hay việc em làm, và hỏi trước khi chụp người khác.
 
 ## OGK không bao giờ
-- Đọc tin nhắn hay bài tập của em.
+- Đọc tin nhắn ở chỗ khác hay bài tập của em.
 - Chụp màn hình của em.
 - Ghi lại những chữ em gõ.
-- Bật camera hay micro.
+- Tự bật camera hay micro. Chỉ khi em bấm nút chụp hoặc ghi thì mới mở, xong là tắt.
 - Gửi chuyện của em cho công ty nào khác.
 
 ## Ai xem được?

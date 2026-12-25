@@ -6,7 +6,7 @@ Thời gian lưu dạng chữ ISO, luôn theo giờ Việt Nam và tới giây, 
 
 from sqlalchemy import JSON, Boolean, Column, ForeignKey, Index, Integer, MetaData, String, Table
 
-from server.mat_ma import MaHoa
+from server.mat_ma import MaHoa, MaHoaTep
 
 meta = MetaData()
 
@@ -134,6 +134,18 @@ messages = Table(  # ba mẹ nhắn cho con (Q35)
     Column("shown_at", String),  # tin của ba mẹ: lúc máy của con báo đã hiện; tin của con: lúc ba mẹ mở xem
     Column("from_child", Boolean, nullable=False, server_default="0"),
     sqlite_autoincrement=True,  # máy của con nhớ số lớn nhất đã hiện, nên không dùng lại id cũ
+)
+files = Table(  # ảnh và giọng nói kèm một tin nhắn, hoặc ảnh con nộp cho một nhiệm vụ (Q35, Q40)
+    "files", meta,
+    Column("id", Integer, primary_key=True),
+    _con(index=True),
+    Column("message_id", ForeignKey("messages.id"), index=True),
+    Column("task_id", ForeignKey("tasks.id"), index=True),
+    Column("kind", String, nullable=False),  # anh | tieng
+    Column("mime", String, nullable=False),
+    Column("data", MaHoaTep("files.data"), nullable=False),
+    Column("created_at", String, nullable=False),
+    sqlite_autoincrement=True,
 )
 requests = Table(
     "requests", meta,

@@ -284,9 +284,9 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Đổi ở đâu:** `dat_nhom_web` trong `server/kho.py`, `nhom_cua` trong `agent/tinh_toan/ten_mien.py`.
 
 ### Q35. Ba mẹ nhắn cho con
-- **Chọn:** chỉ nhắn chữ, tối đa 200 chữ cái. Lúc đầu một chiều, cùng ngày sinh viên yêu cầu đổi thành hai chiều: con nhắn từ web hoặc từ khay. Máy của con hiện khung có nút "Em biết rồi"; con cũng xem lại được trên web. Mã hóa trong database, giữ 90 ngày, xóa cùng dữ liệu của con.
+- **Chọn:** nhắn chữ, tối đa 200 chữ cái. Lúc đầu một chiều, cùng ngày sinh viên yêu cầu đổi thành hai chiều: con nhắn từ web hoặc từ khay. Máy của con hiện khung có nút "Em biết rồi"; con cũng xem lại được trên web. Mã hóa trong database, giữ 90 ngày, xóa cùng dữ liệu của con.
 - **Ai chốt:** sinh viên ("chỉ cần nhắn tin thôi").
-- **Bị loại:** giọng nói và hình ảnh, vì là dữ liệu nhạy cảm của trẻ, trái với tối thiểu dữ liệu (NT2).
+- **Đổi lại ngày 25/12:** lúc đầu AI khuyên bỏ giọng nói và hình ảnh vì là dữ liệu nhạy cảm của trẻ (NT2). Sinh viên quyết định vẫn làm. Cách giảm rủi ro: chỉ gửi khi người dùng tự bấm, xóa phần ghi kèm trong ảnh, mã hóa, 90 ngày, tối đa 40 tệp một ngày, giọng nói tối đa một phút.
 - **Đổi ở đâu:** `nhan_con` trong `server/kho.py`, `LoiNhan` trong `agent/khay/cua_so_be.py`.
 
 ### Q36 đến Q39. Các mục CÓ THÌ TỐT của đề
@@ -296,3 +296,8 @@ Sinh viên yêu cầu làm; cách làm do AI chọn, chờ sinh viên duyệt.
 - **Q38, tạm nghỉ hai giờ (F4):** trong lúc đó không chặn, không đếm giờ, không ghi trang web. Bật và tắt đều vào lịch sử thay đổi. Khóa ngay thắng tạm nghỉ. Luật tường lửa chống đổi DNS vẫn giữ.
 - **Q39, xác thực hai bước (F5):** TOTP theo RFC 6238, bí mật mã hóa trong database, một mã không dùng được hai lần, sai 5 lần khóa 15 phút. Mất điện thoại thì dùng mã khôi phục.
 - **Không làm:** proxy HTTPS hoặc bộ lọc WFP (F2). Proxy phải giải mã cả mật khẩu và tin nhắn, trái danh mục cấm; WFP phải viết driver riêng.
+
+### Q40. Con nộp ảnh khi làm xong nhiệm vụ
+- **Chọn:** bấm "Em làm xong" thì kèm được một ảnh, chọn từ máy hoặc chụp bằng webcam. Ba mẹ thấy ảnh cạnh nút thưởng. Không có ảnh vẫn báo xong được, vì không phải máy nào cũng có camera; ba mẹ thấy chữ "không kèm ảnh".
+- **Ai chốt:** sinh viên yêu cầu; việc không bắt buộc có ảnh do AI chọn, chờ sinh viên duyệt.
+- **Đổi ở đâu:** `bao_xong` trong `server/kho.py`, kiểm và làm sạch tệp ở `server/tep.py`, chụp và ghi âm ở `dashboard/static/tep.js`.

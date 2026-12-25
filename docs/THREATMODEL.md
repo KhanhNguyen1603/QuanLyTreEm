@@ -31,7 +31,7 @@ S giả mạo, T sửa đổi, R chối bỏ, I lộ thông tin, D từ chối d
 | 8 | T | Trang web lạ gửi lệnh thay phụ huynh (CSRF), chèn mã (XSS) | Mã CSRF ở mọi thao tác ghi, SameSite=Lax; Jinja2 tự thoát ký tự; CSP chỉ cho tải từ chính server | Thấp |
 | 9 | R | Phụ huynh hoặc trẻ chối "không phải tôi đổi luật" | Nhật ký ghi ai, lúc nào, IP, giá trị cũ và mới; hai bên cùng xem | Giữ 90 ngày. Người có quyền ghi database sửa được nhật ký |
 | 10 | I | Phụ huynh nhà khác đổi số `id` trên địa chỉ để xem trộm (IDOR) | Mọi câu truy vấn kèm điều kiện `parent_id`; không phải con mình thì trả 404 như không tồn tại | Thấp, có test tự động |
-| 11 | I | Tệp database bị chép mất | AES-256-GCM cho tên, email, tên ứng dụng, trang web, lời nhắn; mật khẩu băm Argon2id | Mất cả `.env` thì đọc được hết. Thời gian, số phút, IP không mã hóa |
+| 11 | I | Tệp database bị chép mất | AES-256-GCM cho tên, email, tên ứng dụng, trang web, lời nhắn, ảnh và giọng nói; mật khẩu băm Argon2id | Mất cả `.env` thì đọc được hết. Thời gian, số phút, IP không mã hóa |
 | 12 | I | Quản trị web tò mò xem dữ liệu của trẻ | Vai `admin` không có trang nào đọc dữ liệu trẻ; không đặt lại được mật khẩu phụ huynh | Người giữ máy chủ vẫn đọc được bằng khóa |
 | 13 | D | Làm tê liệt server, hoặc rút mạng để thoát luật | Giới hạn 600 yêu cầu mỗi phút mỗi IP; mất mạng vẫn áp luật đã lưu | Nhiều IP cùng tấn công thì không chống được |
 | 14 | D | OGK hỏng làm cả máy mất mạng | Dừng dịch vụ là trả DNS; DNS cũ ghi ra đĩa trước khi đổi; Windows tự chạy lại dịch vụ; có `khoi_phuc_dns.bat` | Lúc tắt máy Windows không cho trả DNS. OGK không chạy lại được thì phải dùng tệp khôi phục |
@@ -44,6 +44,7 @@ S giả mạo, T sửa đổi, R chối bỏ, I lộ thông tin, D từ chối d
 |---|---|
 | Chạy lén | Không có chế độ ẩn. Biểu tượng được ghim trên thanh tác vụ suốt lúc chạy, có lời chào lúc khởi động. Ba lần liền không hiện được thì dịch vụ **tự dừng** và trả DNS |
 | Đọc tin nhắn, xem màn hình, ghi phím | Không có chức năng đó, database cũng không có chỗ chứa |
+| Nghe lén, nhìn lén qua micro, camera | Không mở từ xa được. Chỉ chính người dùng máy bấm nút trên web mới mở, trình duyệt hỏi phép |
 | Biết xem trang nào | Chỉ có tên miền cấp hai, không có địa chỉ đầy đủ |
 | Để nạn nhân không biết mình bị xem gì | Người dùng máy xem được cùng số liệu và lịch sử đổi luật, biết tên người đặt luật |
 | Không cho gỡ | Gỡ được bằng quyền quản trị, kể cả khi không có server (`--mat-server`) |

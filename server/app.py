@@ -24,7 +24,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException
 
 from agent.tinh_toan.ten_mien import nhom_cua
-from server import api_may, mac_dinh, mat_ma, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan
+from server import api_may, mac_dinh, mat_ma, tep, tinh, trang_admin, trang_be, trang_phu_huynh, trang_tai_khoan, trang_tep
 from server.chung import DuLieuSai, KhongCo
 from server.gioi_han import GioiHan, QuaNhieu
 from server.kho import HAN_PHIEN
@@ -53,7 +53,7 @@ for duoi, kieu in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "i
 mau = Jinja2Templates(directory=GIAO_DIEN / "templates")
 mau.env.filters.update(phut=tinh.chu_phut, gon=tinh.chu_gon, lich=tinh.chu_lich, moc=tinh.chu_moc)
 mau.env.globals.update(MENU=MENU, THU=tinh.THU, TEN_NHOM=tinh.TEN_NHOM, GIOI_HAN_NHOM=tinh.GIOI_HAN_NHOM,
-                       hinh_app=mac_dinh.hinh_app, hinh_web=mac_dinh.hinh_web, nhom_web=nhom_cua, trong_nhom=mac_dinh.trong_nhom)
+                       hinh_app=mac_dinh.hinh_app, hinh_web=mac_dinh.hinh_web, nhom_web=nhom_cua, trong_nhom=mac_dinh.trong_nhom, ta_tep=tep.ta)
 
 
 class ChuaDangNhap(Exception):
@@ -182,12 +182,18 @@ def tao_app(kho, tep_ca=None):
     async def them_header(request, call_next):
         try:
             cham.them(ip(request))
-            tra = await call_next(request)
+            # Chặn yêu cầu quá nặng trước khi đọc. Trình duyệt luôn báo trước độ dài; không báo thì từ chối.
+            dai = request.headers.get("content-length", "")
+            if request.method in ("GET", "HEAD") or request.url.path.startswith("/api/") or dai.isdecimal() and int(dai) <= tep.THAN_TOI_DA:
+                tra = await call_next(request)
+            else:
+                tra = PlainTextResponse("Tệp nặng quá. Bạn quay lại rồi chọn tệp nhỏ hơn.", 413)
         except QuaNhieu as loi:
             tra = PlainTextResponse("Bạn mở trang quá nhanh. Đợi một chút rồi thử lại.", 429, {"Retry-After": str(loi.cho)})
         # Trình duyệt chỉ được tải thứ của chính server này: không CDN, không font ngoài, không script chèn vào.
+        # blob: là ảnh và tiếng vừa chọn trên máy, để xem lại trước khi gửi.
         tra.headers["Content-Security-Policy"] = (
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         tra.headers["Referrer-Policy"] = "no-referrer"
         tra.headers["X-Content-Type-Options"] = "nosniff"
         if not request.url.path.startswith("/static"):
@@ -237,7 +243,7 @@ def tao_app(kho, tep_ca=None):
     chung = SimpleNamespace(kho=kho, ve=ve, can_vai=can_vai, nguoi_dung=nguoi_dung, phien_cua=phien_cua, la_htmx=la_htmx,
                             ip=ip, ve_trang=ve_trang, mo_phien=mo_phien, dong_phien=dong_phien, han_che=Depends(han_che),
                             NHA=NHA, COOKIE=COOKIE)
-    for trang in (trang_tai_khoan, trang_phu_huynh, trang_be, trang_admin):
+    for trang in (trang_tai_khoan, trang_phu_huynh, trang_be, trang_admin, trang_tep):
         trang.gan(app, chung)
     return app
 

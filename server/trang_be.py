@@ -2,10 +2,10 @@
 
 from datetime import date, timedelta
 
-from fastapi import Form, Request
+from fastapi import File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from server import tinh
+from server import tep, tinh
 from server.chung import DuLieuSai, KhongCo
 
 LY_DO = ["Em chưa xong bài", "Em đang làm dở", "Em muốn xem nốt"]
@@ -29,17 +29,20 @@ def gan(app, c):
                   nhiem_vu=[n for n in kho.nhiem_vu(id_) if n["status"] in ("open", "done")])
 
     @app.post("/be/nhan")
-    def nhan_ba_me(request: Request, chu: str = Form(""), nguoi=be):
+    def nhan_ba_me(request: Request, chu: str = Form(""), anh: UploadFile | None = File(None), tieng: UploadFile | None = File(None), nguoi=be):
         try:
-            kho.con_nhan(ho_so(nguoi)[1], chu)
+            kho.con_nhan(ho_so(nguoi)[1], chu, tep.nhan(anh, tieng))
         except DuLieuSai as loi:
             return c.ve_trang(request, "/be/yeu-cau#nhan", str(loi), True)
         return RedirectResponse("/be/yeu-cau#nhan", 303)
 
     @app.post("/be/nhiem-vu/{id_}")
-    def bao_xong(request: Request, id_: int, nguoi=be):
+    def bao_xong(request: Request, id_: int, anh: UploadFile | None = File(None), nguoi=be):
         _, con, ten_ph = ho_so(nguoi)
-        kho.bao_xong(con, id_)
+        try:
+            kho.bao_xong(con, id_, tep.nhan(anh))
+        except DuLieuSai as loi:
+            return c.ve_trang(request, "/be", str(loi), True)
         return c.ve_trang(request, "/be", f"Đã báo cho {ten_ph}. {ten_ph} xem rồi thưởng giờ cho em.")
 
     @app.get("/be/tuan", response_class=HTMLResponse)

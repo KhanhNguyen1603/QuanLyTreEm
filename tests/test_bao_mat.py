@@ -185,6 +185,8 @@ def test_nguoi_ngoai_khong_dung_duoc_vao_con_cua_me_lan(app, kho, email, ma):
     truoc = chup(kho)
     for cach, duong in duong_co_id(app):
         muon = 403 if "/quan-tri/" in duong and email == "ba.minh@example.com" else ma
+        if duong.startswith("/tep/") and email:
+            muon = 404  # mọi vai đều hỏi được, nhưng không phải của mình thì thấy như không có
         if "/quan-tri/" in duong and email == "quan.tri@example.com":
             continue
         assert c.request(cach, duong, follow_redirects=False).status_code != 200

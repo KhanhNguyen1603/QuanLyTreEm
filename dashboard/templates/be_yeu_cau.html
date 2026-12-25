@@ -1,5 +1,5 @@
 {% extends "nen.html" %}
-{% from "_ve.html" import bt %}
+{% from "_ve.html" import bt, nut_tep %}
 {% block ten %}Yêu cầu của em{% endblock %}
 {% macro ly_do_o(ma, dung) %}
 <fieldset class="chon chon-ly-do">
@@ -50,8 +50,8 @@
   {# Tự lấy câu trả lời mới mỗi 15 giây; không thay phần có ô nhập để khỏi mất chữ bé đang gõ. #}
   <div class="chong"><section class="the khung" id="nhan"><h2>Nhắn tin với {{ ten_ph }}</h2>
     <div id="ds-nhan">{% with toi_la_con = True, ten_kia = ten_ph %}{% include "_tro_chuyen.html" %}{% endwith %}</div>
-    <form class="gui-tin" method="post" action="/be/nhan"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="an-chu" for="chu">Nhắn cho {{ ten_ph }}</label>
-      <input id="chu" name="chu" maxlength="200" required autocomplete="off" placeholder="Nhắn cho {{ ten_ph }}"><button class="nut vang nho">{{ bt('gui') }}Gửi</button></form></section>
+    <form class="gui-tin" method="post" action="/be/nhan" enctype="multipart/form-data" data-tep><input type="hidden" name="csrf" value="{{ csrf }}"><label class="an-chu" for="chu">Nhắn cho {{ ten_ph }}</label>
+      <input id="chu" name="chu" maxlength="200" required autocomplete="off" placeholder="Nhắn cho {{ ten_ph }}"><button class="nut vang nho">{{ bt('gui') }}Gửi</button>{{ nut_tep() }}</form></section>
   <section class="the khung" id="da-gui" hx-get="/be/yeu-cau?trang={{ ds.trang }}" hx-select="#da-gui" hx-select-oob="#ds-nhan{% if dang_xin %}, #xin-gio{% endif %}" hx-swap="outerHTML" hx-trigger="every 15s">
     <h2>Em đã gửi</h2>
     {% for y in ds %}{% include "_yeu_cau_be.html" %}{% else %}<p class="mo">Em chưa gửi yêu cầu nào.</p>{% endfor %}

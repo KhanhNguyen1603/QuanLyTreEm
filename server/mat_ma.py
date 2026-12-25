@@ -47,15 +47,23 @@ def _khoa(viec):
 
 
 # ---------- mã hóa đọc lại được ----------
-def ma_hoa(chu, nhan):
+def ma_hoa_byte(du_lieu, nhan):
     """`nhan` là tên cột: chép bản mã sang cột khác thì giải mã sẽ hỏng."""
     so_mot_lan = os.urandom(12)
-    return so_mot_lan + AESGCM(_khoa("aes")).encrypt(so_mot_lan, chu.encode(), nhan.encode())
+    return so_mot_lan + AESGCM(_khoa("aes")).encrypt(so_mot_lan, du_lieu, nhan.encode())
+
+
+def ma_hoa(chu, nhan):
+    return ma_hoa_byte(chu.encode(), nhan)
 
 
 def giai_ma(goi, nhan):
+    return giai_ma_byte(goi, nhan).decode()
+
+
+def giai_ma_byte(goi, nhan):
     try:
-        return AESGCM(_khoa("aes")).decrypt(goi[:12], goi[12:], nhan.encode()).decode()
+        return AESGCM(_khoa("aes")).decrypt(goi[:12], goi[12:], nhan.encode())
     except InvalidTag:
         raise SaiKhoa(f"Không giải mã được {nhan}: sai OGK_KHOA hoặc dữ liệu đã bị sửa.") from None
 
@@ -75,6 +83,18 @@ class MaHoa(TypeDecorator):
 
     def process_result_value(self, value, dialect):
         return None if value is None else giai_ma(value, self.nhan)
+
+
+class MaHoaTep(MaHoa):
+    """Như MaHoa nhưng cho nội dung tệp (ảnh, giọng nói)."""
+
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return None if value is None else ma_hoa_byte(value, self.nhan)
+
+    def process_result_value(self, value, dialect):
+        return None if value is None else giai_ma_byte(value, self.nhan)
 
 
 # ---------- dấu vân: so khớp được, không đọc ngược được ----------

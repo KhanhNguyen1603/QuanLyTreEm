@@ -52,3 +52,11 @@
 {%- if h %}<img class="hinh-nhom" src="/static/hinh/{{ h }}" alt="" width="52" height="52">{% else %}<span class="hinh-nhom chu-cai" aria-hidden="true">{{ ten[:1] | upper }}</span>{% endif %}{% endmacro %}
 
 {% macro hinh_nhom(ma) %}<img class="hinh-nhom" src="/static/hinh/nhom-{{ ma }}.svg" alt="" width="52" height="52">{% endmacro %}
+{# Hàng nút thêm ảnh, chụp, ghi âm cho một form có data-tep. Phần chạy nằm ở static/tep.js. #}
+{% macro nut_tep(tieng=True) %}<div class="hang-tep"><label class="nut trang nho"><input type="file" name="anh" accept="image/*" class="an-chu">{{ bt('anh') }}Thêm ảnh</label>
+  <button type="button" class="nut trang nho can-cam chup" data-viec="chup">{{ bt('may-anh') }}Chụp ảnh</button>
+  {% if tieng %}<button type="button" class="nut trang nho can-cam" data-viec="ghi-am">{{ bt('mic') }}Ghi giọng nói</button><input type="file" name="tieng" accept="audio/*" hidden>{% endif %}</div>
+<div class="xem-tep" aria-live="polite"></div>{% endmacro %}
+{# Ảnh và giọng nói đã gửi #}
+{% macro tep_da_gui(ds, chu_anh) %}{% for f in ds %}{% if f.kind == 'anh' %}<a class="tep-anh" href="/tep/{{ f.id }}" target="_blank" rel="noopener"><img src="/tep/{{ f.id }}" alt="{{ chu_anh }}, bấm để xem to"></a>
+{%- else %}<audio class="tep-tieng" controls preload="none" src="/tep/{{ f.id }}"></audio>{% endif %}{% endfor %}{% endmacro %}

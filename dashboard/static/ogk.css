@@ -331,6 +331,12 @@ input[type=range]::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 4
 .tro-chuyen p { margin: 0; padding: .5rem .9rem; border-radius: 18px 18px 18px 6px; background: var(--troi-nhat); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .tro-chuyen small { display: block; font-weight: 500; color: var(--mo); font-size: .875rem; }
 .tro-chuyen .toi { align-self: flex-end; } .tro-chuyen .toi p { border-radius: 18px 18px 6px 18px; background: #fff0c2; }
 .gui-tin { display: flex; gap: .5rem; margin-top: .9rem; } .gui-tin input[id] { flex: 1; min-width: 0; } .gui-tin .nut { margin: 0; }
+.gui-tin { flex-wrap: wrap; } .hang-tep { display: flex; flex-wrap: wrap; gap: .5rem; flex: 0 0 100%; } .hang-tep .nut { cursor: pointer; margin: 0; } .xem-tep .bao-loi { margin: 0; } .hang-tep label { position: relative; } .hang-tep label:focus-within { outline: 3px solid #1c6a99; outline-offset: 2px; }
+.can-cam { display: none; } .co-cam .can-cam { display: inline-flex; } @media (pointer: coarse) { .co-cam .chup { display: none; } } /* điện thoại: "Thêm ảnh" đã có sẵn mục chụp */
+.xem-tep { flex: 0 0 100%; display: grid; gap: .6rem; } .xem-tep:empty { display: none; } .sap-gui { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--vien); }
+.sap-gui img, .sap-gui video { max-width: min(100%, 20rem); max-height: 15rem; border-radius: 12px; } .sap-gui audio, .tep-tieng { width: min(100%, 17rem); height: 2.75rem; } .dang-ghi strong { color: var(--do-chu); }
+.tep-anh { display: block; margin: .35rem 0; } .tep-anh img { display: block; max-width: min(100%, 16rem); max-height: 14rem; border-radius: 12px; } .tep-tieng { display: block; margin: .35rem 0; } .tep-gon { display: block; color: #1c6a99; }
+.nhiem-vu form.nop { flex: 0 0 100%; flex-wrap: wrap; align-items: center; } .nop small { flex: 0 0 100%; color: var(--mo); font-size: .9375rem; } .nop .hang-tep { flex: 0 1 auto; }
 .dang-dung { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; padding: .6rem .9rem; border-radius: 18px; background: var(--troi-nhat); }
 .dang-dung .hinh-nhom { width: 2.6rem; height: 2.6rem; } .dang-dung p { margin: 0; line-height: 1.35; } .dang-dung small { color: var(--mo); font-size: .9375rem; }
 .dong-tg { list-style: none; margin: .75rem 0 0; padding: 0 .5rem 0 0; max-height: 30rem; overflow-y: auto; }

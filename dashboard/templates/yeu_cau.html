@@ -1,5 +1,5 @@
 {% extends "nen.html" %}
-{% from "_ve.html" import bt %}
+{% from "_ve.html" import bt, nut_tep, tep_da_gui %}
 {% block ten %}Yêu cầu{% endblock %}
 {% block noi_dung %}
 <div class="chao"><h1>Yêu cầu và nhắn tin</h1></div>
@@ -7,15 +7,15 @@
   <h2>Trò chuyện với con</h2>
   {% if ds_con | length > 1 %}<nav class="vien-con" id="chon-tro-chuyen" aria-label="Chọn con">{% for k in ds_con %}<a href="/yeu-cau?con={{ k.id }}#nhan" {% if k.id == x.id %}class="dang" aria-current="page"{% endif %}><img src="/static/hinh/{{ k.avatar }}.svg" alt="" width="32" height="32">{{ k.name }}{% if chua_doc[k.id] %}<span class="so-cho">{{ chua_doc[k.id] }}</span>{% endif %}</a>{% endfor %}</nav>{% endif %}
   <div id="ds-nhan">{% with toi_la_con = False, con_hinh = x.avatar, ten_kia = x.name %}{% include "_tro_chuyen.html" %}{% endwith %}</div>
-  <form class="gui-tin" method="post" action="/nhan-con"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="con" value="{{ x.id }}">
+  <form class="gui-tin" method="post" action="/nhan-con" enctype="multipart/form-data" data-tep><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="con" value="{{ x.id }}">
     <label class="an-chu" for="chu">Nhắn cho {{ x.name }}</label><input id="chu" name="chu" maxlength="200" required autocomplete="off" placeholder="Nhắn cho {{ x.name }}, ví dụ: Ăn cơm nào con ơi!">
-    <button class="nut vang nho">{{ bt('gui') }}Gửi</button></form>
+    <button class="nut vang nho">{{ bt('gui') }}Gửi</button>{{ nut_tep() }}</form>
 </section>{% endif %}
 {% if ds_con %}<section class="the khung" id="nhiem-vu">
   <h2>Nhiệm vụ thưởng giờ</h2>
-  <p class="mo">Con làm xong thì bấm "Em làm xong". Bạn xem rồi mới thưởng.</p>
+  <p class="mo">Con làm xong thì bấm "Em làm xong", có thể kèm ảnh. Bạn xem rồi mới thưởng.</p>
   {% set cho = nhiem_vu | selectattr('status', 'in', ['open', 'done']) | list %}
-  {% if cho %}<ul class="nhiem-vu">{% for n in cho %}<li><img src="/static/hinh/{{ n.con.avatar }}.svg" alt="" width="36" height="36"><p>{{ n.text }}<small>{{ n.con.name }}, thưởng {{ n.minutes }} phút. {{ 'Con báo xong ' ~ luc(n.done_at) if n.status == 'done' else 'Con chưa làm xong' }}</small></p>
+  {% if cho %}<ul class="nhiem-vu">{% for n in cho %}<li><img src="/static/hinh/{{ n.con.avatar }}.svg" alt="" width="36" height="36"><p>{{ n.text }}<small>{{ n.con.name }}, thưởng {{ n.minutes }} phút. {{ 'Con báo xong ' ~ luc(n.done_at) if n.status == 'done' else 'Con chưa làm xong' }}{{ ', không kèm ảnh' if n.status == 'done' and not n.tep }}</small>{% if n.status == 'done' %}{{ tep_da_gui(n.tep, 'Ảnh con nộp') }}{% endif %}</p>
     <form method="post" action="/nhiem-vu/{{ n.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
       {% if n.status == 'done' %}<button class="nut xanh nho" name="viec" value="thuong">Thưởng {{ n.minutes }} phút</button><button class="nut trang nho" name="viec" value="lam_lai">Làm lại</button>
       {% else %}<button class="nut trang nho" name="viec" value="huy">Bỏ</button>{% endif %}</form></li>{% endfor %}</ul>{% endif %}

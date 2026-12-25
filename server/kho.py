@@ -24,6 +24,7 @@ from server.kho_thiet_bi import KhoThietBi
 HAN_PHIEN = timedelta(hours=12)
 SAI_TOI_DA, KHOA_TAM = 5, timedelta(minutes=15)
 GIU_NGAY = 90
+TEP_MOT_NGAY = 40  # ảnh và đoạn ghi âm một ngày của một con, tính cả hai chiều
 PHUT_THUONG = (5, 10, 15, 30, 45, 60)  # mức thưởng của một nhiệm vụ
 MOI_TRANG = 20  # số dòng một trang của danh sách dài
 
@@ -364,7 +365,7 @@ class Kho(KhoThietBi):
             nhom = self._giay_nhom(c, self.luat(child_id), nay)
             c.execute(delete(b.kept_usage).where(b.kept_usage.c.child_id == child_id))
             c.execute(insert(b.kept_usage).values(child_id=child_id, day=nay.date().isoformat(), used_sec=dung, granted_sec=cong, by_group=nhom))
-            for t in (b.events, b.requests, b.messages, b.tasks, b.enrollments):
+            for t in (b.events, b.requests, b.files, b.messages, b.tasks, b.enrollments):
                 c.execute(delete(t).where(t.c.child_id == child_id))
             self._thu_hoi(c, b.devices.c.child_id == child_id)
             c.execute(update(b.children).where(b.children.c.id == child_id).values(data_deleted_at=_iso(nay)))
@@ -694,15 +695,17 @@ class Kho(KhoThietBi):
         """Việc đang chờ đứng trước, rồi tới cái mới nhất. Nơi gọi phải kiểm con là của ai."""
         t = b.tasks.c
         with self.doc() as c:
-            return [_dong(r) for r in c.execute(select(b.tasks).where(t.child_id == child_id).order_by(
-                t.status != "done", t.status != "open", t.id.desc()).limit(so))]
+            return self._kem_tep(c, "task_id", [_dong(r) for r in c.execute(select(b.tasks).where(t.child_id == child_id).order_by(
+                t.status != "done", t.status != "open", t.id.desc()).limit(so))])
 
-    def bao_xong(self, child_id, id_):
-        """Con bấm "Em làm xong". Chỉ nhận nhiệm vụ của chính con đó."""
+    def bao_xong(self, child_id, id_, tep=()):
+        """Con bấm "Em làm xong", có thể kèm ảnh cho ba mẹ xem (Q40). Chỉ nhận nhiệm vụ của chính con đó. Nộp lại thì ảnh mới thay ảnh cũ."""
         t = b.tasks.c
         with self.ghi() as c:
             if not c.execute(update(b.tasks).where(t.id == id_, t.child_id == child_id, t.status == "open").values(status="done", done_at=_iso(self.nay))).rowcount:
                 raise KhongCo
+            c.execute(delete(b.files).where(b.files.c.task_id == id_))
+            self._them_tep(c, child_id, tep, task_id=id_)
 
     def cham_nhiem_vu(self, parent_id, id_, viec, ip):
         """`viec`: thuong (cộng giờ), lam_lai (trả về cho con), huy. Bấm hai lần không cộng giờ hai lần."""
@@ -752,32 +755,60 @@ class Kho(KhoThietBi):
             return self._phan_trang(c, select(b.requests).where(t.child_id == child_id).order_by(
                 (t.status != "pending"), t.created_at.desc(), t.id.desc()), trang)
 
+    # --- ảnh và giọng nói (Q35, Q40) ---
+    def _them_tep(self, c, child_id, tep, **cua):
+        t = b.files.c
+        if tep and c.scalar(select(func.count()).where(t.child_id == child_id, t.created_at >= f"{self.nay.date()}T00:00:00")) + len(tep) > TEP_MOT_NGAY:
+            raise DuLieuSai(f"Hôm nay đã gửi {TEP_MOT_NGAY} ảnh và đoạn ghi âm rồi. Mai gửi tiếp nhé.")
+        for loai, kieu, noi_dung in tep:
+            c.execute(insert(b.files).values(child_id=child_id, kind=loai, mime=kieu, data=noi_dung, created_at=_iso(self.nay), **cua))
+
+    def _kem_tep(self, c, cot, ds):
+        """Gắn `tep` = [{id, kind}] vào từng dòng. Không đọc nội dung tệp ở đây, kẻo phải giải mã hết mỗi lần mở trang."""
+        t, theo = b.files.c, {}
+        for r in c.execute(select(t.id, t.kind, t[cot].label("cua")).where(t[cot].in_([x["id"] for x in ds])).order_by(t.id)):
+            theo.setdefault(r.cua, []).append({"id": r.id, "kind": r.kind})
+        return [{**x, "tep": theo.get(x["id"], [])} for x in ds]
+
+    def xem_tep(self, account_id, id_):
+        """(kiểu, nội dung) của một tệp, chỉ khi người hỏi là phụ huynh của đứa trẻ đó hoặc chính trẻ."""
+        t, con = b.files.c, b.children.c
+        with self.doc() as c:
+            r = c.execute(select(t.mime, t.data).join(b.children, con.id == t.child_id).where(
+                t.id == id_, (con.parent_id == account_id) | (con.account_id == account_id))).first()
+        if not r:
+            raise KhongCo
+        return r.mime, r.data
+
     # --- ba mẹ nhắn cho con (Q35) ---
-    def nhan_con(self, parent_id, child_id, chu):
+    def nhan_con(self, parent_id, child_id, chu, tep=()):
         chu = " ".join(chu.split())
-        if not 1 <= len(chu) <= 200:
-            raise DuLieuSai("Bạn viết từ 1 đến 200 chữ cái.")
+        if len(chu) > 200 or not (chu or tep):
+            raise DuLieuSai("Bạn viết từ 1 đến 200 chữ cái, hoặc gửi ảnh, giọng nói.")
         with self.ghi() as c:
             self.mot_con(parent_id, child_id)
-            c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay)))
+            id_ = c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay))).inserted_primary_key[0]
+            self._them_tep(c, child_id, tep, message_id=id_)
             self._bao_may(child_id)
 
-    def con_nhan(self, child_id, chu):
+    def con_nhan(self, child_id, chu, tep=()):
         """Con nhắn cho ba mẹ. Id con lấy từ phiên đăng nhập."""
         chu = " ".join(chu.split())
-        if not 1 <= len(chu) <= 200:
-            raise DuLieuSai("Em viết từ 1 đến 200 chữ cái nhé.")
+        if len(chu) > 200 or not (chu or tep):
+            raise DuLieuSai("Em viết từ 1 đến 200 chữ cái, hoặc gửi ảnh, giọng nói nhé.")
         with self.ghi() as c:
             t = b.messages.c
             if c.scalar(select(func.count()).where(t.child_id == child_id, t.from_child, t.sent_at >= f"{self.nay.date()}T00:00:00")) >= 100:
                 raise DuLieuSai("Hôm nay em nhắn nhiều rồi. Mai mình nhắn tiếp nhé.")
-            c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay), from_child=True))
+            id_ = c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay), from_child=True)).inserted_primary_key[0]
+            self._them_tep(c, child_id, tep, message_id=id_)
 
     def chua_doc(self, child_id):
         """Tin của con mà ba mẹ chưa mở xem, cũ đứng trước."""
         t = b.messages.c
         with self.doc() as c:
-            return [_dong(r) for r in c.execute(select(b.messages).where(t.child_id == child_id, t.from_child, t.shown_at.is_(None)).order_by(t.id))]
+            return self._kem_tep(c, "message_id", [_dong(r) for r in c.execute(
+                select(b.messages).where(t.child_id == child_id, t.from_child, t.shown_at.is_(None)).order_by(t.id))])
 
     def da_doc(self, parent_id, child_id):
         t = b.messages.c
@@ -792,7 +823,7 @@ class Kho(KhoThietBi):
             lenh = select(b.messages).where(t.child_id == child_id).order_by(t.id.desc()).limit(so)
             if tu_ba_me:
                 lenh = lenh.where(~t.from_child)
-            return [_dong(r) for r in c.execute(lenh.where(t.sent_at >= f"{self.nay.date()}T00:00:00") if hom_nay else lenh)]
+            return self._kem_tep(c, "message_id", [_dong(r) for r in c.execute(lenh.where(t.sent_at >= f"{self.nay.date()}T00:00:00") if hom_nay else lenh)])
 
     def bi_chan_cua_be(self, child_id, so_ngay):
         """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở.
@@ -926,7 +957,7 @@ class Kho(KhoThietBi):
         nay = self.nay
         moc = _iso(nay - timedelta(days=GIU_NGAY))
         viec = {
-            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "messages": b.messages.c.sent_at < moc, "tasks": b.tasks.c.created_at < moc, "audit": b.audit.c.ts < moc,
+            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "files": b.files.c.created_at < moc, "messages": b.messages.c.sent_at < moc, "tasks": b.tasks.c.created_at < moc, "audit": b.audit.c.ts < moc,
             "admin_log": b.admin_log.c.ts < moc, "sessions": b.sessions.c.expires_at <= _iso(nay),
             "enrollments": b.enrollments.c.expires_at <= _iso(nay), "kept_usage": b.kept_usage.c.day < nay.date().isoformat(),
             "batches": b.batches.c.at < moc, "login_attempts": b.login_attempts.c.last_at < _iso(nay - timedelta(days=1)),

@@ -10,7 +10,7 @@
       {{- 'Tạm nghỉ tới ' ~ luc(t.nghi_den) if t.nghi_den else 'Đang khóa' if dang_khoa else 'Ngoài giờ cho phép' if t.trang_thai == 'ngoai_lich' else 'Hết giờ hôm nay' if t.trang_thai == 'het_gio' else 'Máy đang bật' if bat else 'Máy đang tắt' if t.may else 'Chưa ghép máy' -}}
     </span>
   </div>
-  {% if t.tin_con %}<div class="thoai"><p><strong>{{ t.con.name }} nhắn</strong> <span class="mo">{{ luc(t.tin_con[-1].sent_at) }}</span><br>“{{ t.tin_con[-1].text }}”{% if t.tin_con | length > 1 %} <span class="mo">và {{ t.tin_con | length - 1 }} tin nữa</span>{% endif %}</p>
+  {% if t.tin_con %}<div class="thoai"><p><strong>{{ t.con.name }} nhắn</strong> <span class="mo">{{ luc(t.tin_con[-1].sent_at) }}</span><br>{% if t.tin_con[-1].text %}“{{ t.tin_con[-1].text }}”{% endif %}{% if t.tin_con[-1].tep %} Có {{ ta_tep(t.tin_con[-1].tep) }}, bấm Trả lời để mở.{% endif %}{% if t.tin_con | length > 1 %} <span class="mo">và {{ t.tin_con | length - 1 }} tin nữa</span>{% endif %}</p>
     <div class="hang-nut"><a class="nut nho trang" href="/yeu-cau?con={{ id }}#nhan">Trả lời</a></div></div>{% endif %}
   {% for y in t.yeu_cau %}
   <div class="thoai">

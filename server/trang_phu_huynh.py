@@ -2,10 +2,10 @@
 
 from datetime import date, timedelta
 
-from fastapi import Form, Request
+from fastapi import File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from server import tinh
+from server import tep, tinh
 from server.chung import DuLieuSai, KhongCo
 from server.kho import PHUT_THUONG
 from server.trang_tai_khoan import loi_mat_khau
@@ -95,10 +95,11 @@ def gan(app, c):
         return c.ve_trang(request, f"/gio-dung?con={child_id}", "Đã bật nhắc nghỉ mắt." if viec == "bat" else "Đã tắt nhắc nghỉ mắt.")
 
     @app.post("/nhan-con")
-    def nhan_con(request: Request, con: int = Form(...), chu: str = Form(""), nguoi=phu_huynh):
+    def nhan_con(request: Request, con: int = Form(...), chu: str = Form(""), anh: UploadFile | None = File(None),
+                 tieng: UploadFile | None = File(None), nguoi=phu_huynh):
         ten = kho.mot_con(nguoi["id"], con)["name"]
         try:
-            kho.nhan_con(nguoi["id"], con, chu)
+            kho.nhan_con(nguoi["id"], con, chu, tep.nhan(anh, tieng))
         except DuLieuSai as loi:
             return c.ve_trang(request, f"/yeu-cau?con={con}#nhan", str(loi), True)
         return c.ve_trang(request, f"/yeu-cau?con={con}#nhan", f"Đã gửi cho {ten}.")

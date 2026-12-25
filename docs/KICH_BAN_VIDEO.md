@@ -19,6 +19,7 @@ Bản đầy đủ **9:15**. **Đề ghi video 5 đến 7 phút**, nên hỏi th
 - [ ] Máy con: đã cài (mục `1` của `OGK-CaiMayBe.exe`) nhưng **chưa ghép**. Lỡ ghép với tài khoản khác thì gỡ máy đó ở **Con và máy** của tài khoản kia.
 - [ ] Hai máy và điện thoại cùng dùng Wi-Fi phát từ một điện thoại.
 - [ ] Chủ máy con đồng ý cho cài. Tài khoản chính của họ đã **Sign out**, không phải Switch user.
+- [ ] Trên Desktop của `Be` có sẵn một ảnh căn phòng gọn gàng để nộp ở cảnh 8. Ảnh không có người.
 - [ ] Cả hai máy cài OBS, quay thử 10 giây, nghe lại tiếng.
 - [ ] Đọc to cả kịch bản một lần, bấm giờ.
 
@@ -182,8 +183,8 @@ Tài khoản bố mới nên chưa có lịch sử. Sau khi ghép, dùng máy co
 | 8.1 | 4:27 | Bấm **Nhắn cho ...** ở thẻ của con, gõ `Ăn cơm nào con ơi!`, **Gửi** | Giữ nguyên | **NGƯỜI 3 (BỐ)** | "Tới giờ cơm rồi, bố nhắn cho con." |
 | 8.2 | 4:36 | Giữ nguyên | Hiện khung tin nhắn của bố. Bấm **Trả lời**, gõ `Dạ, con xuống ngay`, **Gửi** | **NGƯỜI 4 (CON)** | "Dạ, con xuống ngay." |
 | 8.3 | 4:45 | **Giao nhiệm vụ mới**, gõ `Dọn phòng`, chọn **15 phút**, **Giao nhiệm vụ** | Hiện khung **Nhiệm vụ mới** | **NGƯỜI 3 (BỐ)** | "Con dọn phòng xong thì bố thưởng mười lăm phút nhé." |
-| 8.4 | 4:55 | Giữ nguyên | Bấm trái OGK để mở trang của em, bấm **Em làm xong** | **NGƯỜI 4 (CON)** | "Con dọn xong rồi ạ." |
-| 8.5 | 5:02 | Tải lại trang, bấm **Thưởng 15 phút** | Hiện khung "Giỏi lắm!..." | **NGƯỜI 3 (BỐ)** | "Bố xem lại rồi mới thưởng, OGK không tự cộng giờ." |
+| 8.4 | 4:55 | Giữ nguyên | Bấm trái OGK để mở trang của em, **Thêm ảnh** (hoặc **Chụp ảnh**), rồi **Em làm xong** | **NGƯỜI 4 (CON)** | "Con dọn xong rồi, con gửi ảnh cho bố xem." |
+| 8.5 | 5:02 | Tải lại trang, chỉ vào ảnh con nộp, bấm **Thưởng 15 phút** | Hiện khung "Giỏi lắm!..." | **NGƯỜI 3 (BỐ)** | "Bố xem lại rồi mới thưởng, OGK không tự cộng giờ." |
 
 **Đạt khi:** Hai bên nhận tin của nhau, giờ của con tăng sau khi thưởng.
 
@@ -356,7 +357,7 @@ Tài khoản bố mới nên chưa có lịch sử. Sau khi ghép, dùng máy co
 - **7.1** (3:45) "Con đang vẽ dở, con xin bố thêm mười lăm phút nhé."
 - **7.4** (4:14) "Có rồi! Con cảm ơn bố."
 - **8.2** (4:36) "Dạ, con xuống ngay."
-- **8.4** (4:55) "Con dọn xong rồi ạ."
+- **8.4** (4:55) "Con dọn xong rồi, con gửi ảnh cho bố xem."
 - **9.2** (5:21) "Con còn xem được bố đã đổi luật nào, lúc nào."
 - **9.3** (5:29) *(giải thích)* "OGK chỉ ghi tên trang, không ghi con xem gì trong đó. Dữ liệu tự xóa sau chín mươi ngày, và bố xóa sớm hơn được."
 - **10.2** (5:50) "Còn một phút, con lưu bài đã."
