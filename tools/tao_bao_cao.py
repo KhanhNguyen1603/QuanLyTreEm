@@ -497,7 +497,7 @@ def truong(doan, lenh, cho=""):
             r._r.append(e)
 
 
-def trang_cua_muc(tep, muc):
+def trang_cua_muc(tep, muc, *danh_muc):
     """Số trang của từng đề mục, đếm trên bản PDF do OnlyOffice đổi ra. Máy không có OnlyOffice thì trả rỗng, Word sẽ tự điền."""
     goc = Path("/opt/onlyoffice/desktopeditors/converter")
     chu = Path.home() / ".local/share/onlyoffice/desktopeditors/data/fonts"
@@ -512,21 +512,23 @@ def trang_cua_muc(tep, muc):
         if not pdf.exists():
             return {}
         trang = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
-    ra, tu = {}, 0
+    ra = {}
     gon = lambda s: re.sub(r"\s+", " ", s).strip()
     bat_dau = next(i for i, t in enumerate(trang) if any(gon(x) == gon(muc[0][1]) for x in t.splitlines()))
-    tu = bat_dau
-    for _, chu in muc:
-        for i in range(tu, len(trang)):
-            if any(gon(x) and gon(chu).startswith(gon(x)) and len(gon(x)) >= min(len(gon(chu)), 30) for x in trang[i].splitlines()):
-                ra[chu], tu = i + 1, i
-                break
+    khop = lambda dong, chu: dong and (chu.startswith(dong) and len(dong) >= min(len(chu), 30) or dong.startswith(chu))
+    for ds in (muc, *danh_muc):
+        tu = bat_dau
+        for _, chu in ds:
+            for i in range(tu, len(trang)):
+                if any(khop(gon(x), gon(chu)) for x in trang[i].splitlines()):
+                    ra[chu], tu = i + 1, i
+                    break
     return ra
 
 
-def muc_luc(tl, muc, trang):
+def muc_luc(tl, muc, trang, truong_word=True):
     """Mục lục có sẵn chữ và số trang, vẫn là trường của Word nên bấm Update Field là tính lại."""
-    from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
+    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from docx.shared import Cm, Pt, RGBColor
@@ -540,11 +542,12 @@ def muc_luc(tl, muc, trang):
 
     for n, (cap, chu) in enumerate(muc):
         p = tl.add_paragraph()
-        p.paragraph_format.left_indent = Cm(.8 if cap == 2 else 0)
+        p.paragraph_format.left_indent = Cm(.8 if cap == 2 and truong_word else 0)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_after, p.paragraph_format.space_before = Pt(0), Pt(2 if cap == 1 else 0)
         p.paragraph_format.line_spacing = 1.0
         p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-        if n == 0:
+        if n == 0 and truong_word:
             dau(p, "begin")
             lenh = p.add_run()._r
             e = OxmlElement("w:instrText")
@@ -556,7 +559,8 @@ def muc_luc(tl, muc, trang):
         r.bold, r.font.size = cap == 1, Pt(11 if cap == 1 else 10.5)
         if cap == 1:
             r.font.color.rgb = RGBColor.from_string(DAM[1:].upper())
-    dau(p, "end")
+    if truong_word:
+        dau(p, "end")
 
 
 def ve_bia(tl, bia):
@@ -643,6 +647,9 @@ def tao_docx(nguon, dich, trang=None):
     kieu1 = tl.styles["Heading 1"].element.get_or_add_pPr()
     kieu1.insert_element_before(vach, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:spacing", "w:ind", "w:jc", "w:outlineLvl")
     tl.styles["Normal"].paragraph_format.line_spacing = 1.25
+    tl.styles["Normal"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    for ten_kieu in ("Heading 1", "Heading 2", "Heading 3"):
+        tl.styles[ten_kieu].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
     tl.styles["Caption"].font.bold, tl.styles["Caption"].font.italic = False, True
     tl.styles["Caption"].paragraph_format.space_after = Pt(10)
     for ten_kieu in ("List Bullet", "List Number"):
@@ -661,23 +668,57 @@ def tao_docx(nguon, dich, trang=None):
                               "w:shd", "w:tabs", "w:spacing", "w:ind", "w:jc")
     ppr.insert_element_before(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="FFF4E6"/>'), "w:tabs", "w:spacing", "w:ind", "w:jc")
 
-    chu = nguon.read_text(encoding="utf-8")
-    bia, _, than = chu.partition("\n---\n")
+    def tieu_de(chu, co=19, truoc=0):  # tiêu đề phần đầu sách, không vào mục lục
+        p = tl.add_paragraph()
+        p.paragraph_format.space_before, p.paragraph_format.space_after, p.paragraph_format.keep_with_next = Pt(truoc), Pt(8), True
+        r = p.add_run(chu)
+        r.bold, r.font.size, r.font.color.rgb = True, Pt(co), xanh_dam
+
+    def do(chu):
+        ViecDocx(tl, nguon.parent).feed(markdown.markdown(chu, extensions=["tables", "fenced_code", "sane_lists"]))
+
+    # Bốn phần, cách nhau bằng ---: bìa, tóm tắt, từ viết tắt, thân bài
+    bia, tom_tat, viet_tat, than = nguon.read_text(encoding="utf-8").split("\n---\n")
+    muc = [(len(m[1]), m[2].strip()) for m in re.finditer(r"^(#{1,2}) (.+)$", than, re.M)]
+    hinh = [(2, m[1]) for m in re.finditer(r"^!\[(Hình [^\]]+)\]", than, re.M)]
+    bang = [(2, m[0]) for m in re.finditer(r"^Bảng \d+\.\d+\. .+$", than, re.M)]
+    ngan = lambda ds: [(c, re.match(r"(?:Hình|Bảng) \d+\.\d+\. [^.]+", t)[0]) for c, t in ds]  # danh mục chỉ ghi câu đầu của chú thích
     ve_bia(tl, bia)
     tl.add_page_break()
-    p = tl.add_paragraph()
-    p.paragraph_format.space_after = Pt(8)
-    r = p.add_run("Mục lục")
-    r.bold, r.font.size, r.font.color.rgb = True, Pt(19), xanh_dam
-    muc = [(len(m[1]), m[2].strip()) for m in re.finditer(r"^(#{1,2}) (.+)$", re.sub(r"```.*?```", "", than, flags=re.S), re.M)]
+    tieu_de("Tóm tắt")
+    do(tom_tat)
+    tl.add_page_break()
+    tieu_de("Mục lục")
     muc_luc(tl, muc, trang or {})
+    tl.add_page_break()
+    tieu_de("Danh mục hình", 15)
+    muc_luc(tl, ngan(hinh), trang or {}, truong_word=False)
+    tieu_de("Danh mục bảng", 15, 12)
+    muc_luc(tl, ngan(bang), trang or {}, truong_word=False)
+    tl.add_page_break()
+    tieu_de("Danh mục từ viết tắt", 15)
+    do(viet_tat)
     tl.add_page_break()
     cap_nhat = OxmlElement("w:updateFields")  # Word hỏi cập nhật mục lục ngay lúc mở
     cap_nhat.set(qn("w:val"), "true")
     cai_dat = tl.settings.element  # Word đòi các mục trong settings.xml đúng thứ tự
     cai_dat.find(qn("w:zoom")).set(qn("w:percent"), "100")
     cai_dat.find(qn("w:compat")).addprevious(cap_nhat)
-    ViecDocx(tl, nguon.parent).feed(markdown.markdown(than, extensions=["tables", "fenced_code", "sane_lists"]))
+    do(than)
+    nguon_dan = False
+    for p in tl.paragraphs:  # chú thích bảng nằm trên bảng và dính liền với bảng
+        if p.text == "Tài liệu tham khảo":
+            nguon_dan = True
+        elif nguon_dan:  # địa chỉ web dài mà căn đều hai bên thì chữ bị giãn
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        elif p.style.name == "Normal" and "\t" not in p.text and re.match(r"Bảng \d+\.\d+\. ", p.text):
+            so, _, con = p.text.partition(". ")
+            p.clear()
+            p.style = tl.styles["Caption"]
+            p.alignment, p.paragraph_format.keep_with_next = WD_ALIGN_PARAGRAPH.CENTER, True
+            p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(6), Pt(4)
+            p.add_run(so + ". ").bold = True
+            p.add_run(con)
     xam = RGBColor(0x5B, 0x6A, 0x84)
     dau, chan = s.header.paragraphs[0], s.footer.paragraphs[0]
     dau.alignment, chan.alignment = WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER
@@ -687,7 +728,7 @@ def tao_docx(nguon, dich, trang=None):
         r.font.size, r.font.color.rgb = Pt(10), xam
     tl.core_properties.title, tl.core_properties.author, tl.core_properties.language = "Báo cáo đồ án OGK", "Nhóm OGK", "vi-VN"
     tl.save(dich)
-    if trang is None and (so := trang_cua_muc(dich, muc)):  # dựng lần hai để mục lục có số trang
+    if trang is None and (so := trang_cua_muc(dich, muc, ngan(hinh), ngan(bang))):  # dựng lần hai để mục lục có số trang
         return tao_docx(nguon, dich, so)
     print("  xong", dich)
 

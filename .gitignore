@@ -32,6 +32,10 @@ venv/
 /build/
 *.spec
 
+# Tệp khóa của Word, OnlyOffice lúc đang mở tài liệu
+.~lock.*#
+~$*
+
 # Hệ điều hành & IDE
 .DS_Store
 Thumbs.db
