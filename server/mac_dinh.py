@@ -1,5 +1,7 @@
 """Luật mặc định cho trẻ 6-11 tuổi và danh sách luôn mở (NT6)."""
 
+import re
+
 # Sinh viên duyệt danh sách này (Q17). Tính cả tên miền con, ví dụ trang của trường nằm dưới hcm.edu.vn.
 LUON_MO = [
     {"name": "Tổng đài bảo vệ trẻ em 111", "domain": "tongdai111.vn"},
@@ -61,11 +63,20 @@ LOGO_APP = {t: logo for logo, ds in {
     "minecraft.svg": "minecraft|minecraft launcher", "roblox.svg": "roblox|roblox game client", "chess.svg": "cờ vua|chess|gnome chess", "teams.svg": "microsoft teams", "solitaire.svg": "solitaire", "steam.svg": "steam|steam client webhelper",
     "tiktok.svg": "tiktok", "discord.svg": "discord", "messenger.svg": "messenger", "telegram.svg": "telegram|telegram desktop", "instagram.svg": "instagram",
     "vlc.svg": "vlc|vlc media player", "spotify.svg": "spotify", "netflix.svg": "netflix", "zoom.svg": "zoom|zoom meetings|zoom workplace", "scratch.svg": "scratch",
+    "whatsapp.svg": "whatsapp|whatsapp desktop", "skype.svg": "skype", "viber.svg": "viber|rakuten viber", "wechat.svg": "wechat|weixin", "outlook.svg": "microsoft outlook|outlook",
+    "epic-games.svg": "epic games launcher|epicgameslauncher", "league-of-legends.svg": "league of legends|league of legends (tm) client", "tlauncher.svg": "tlauncher", "lunar-client.svg": "lunar client",
+    "terraria.svg": "terraria", "stardew-valley.svg": "stardew valley", "obs.svg": "obs studio|obs", "photoshop.svg": "adobe photoshop", "krita.svg": "krita", "blender.svg": "blender",
+    "gimp.svg": "gimp|gnu image manipulation program", "audacity.svg": "audacity", "vscode.svg": "visual studio code", "github.svg": "github desktop", "godot.svg": "godot engine", "7zip.svg": "7-zip|7-zip file manager",
+    "geogebra.svg": "geogebra|geogebra classic", "onedrive.svg": "microsoft onedrive|onedrive", "dropbox.svg": "dropbox", "notion.svg": "notion", "figma.svg": "figma", "trello.svg": "trello",
+    "itunes.svg": "itunes", "apple-music.svg": "apple music", "soundcloud.svg": "soundcloud", "teamviewer.svg": "teamviewer", "anydesk.svg": "anydesk",
 }.items() for t in ds.split("|")}
 LOGO_WEB = {t: logo for logo, ds in {
     "google.svg": "google.com google.com.vn", "youtube.svg": "youtube.com youtubekids.com", "tiktok.svg": "tiktok.com", "facebook.svg": "facebook.com", "messenger.svg": "messenger.com",
     "wikipedia.svg": "wikipedia.org", "discord.svg": "discord.com", "instagram.svg": "instagram.com", "telegram.svg": "telegram.org", "roblox.svg": "roblox.com", "minecraft.svg": "minecraft.net",
-    "netflix.svg": "netflix.com", "spotify.svg": "spotify.com", "zoom.svg": "zoom.us", "duolingo.svg": "duolingo.com", "steam.svg": "steampowered.com",
+    "netflix.svg": "netflix.com", "spotify.svg": "spotify.com", "zoom.svg": "zoom.us", "duolingo.svg": "duolingo.com", "steam.svg": "steampowered.com steamcommunity.com",
+    "whatsapp.svg": "whatsapp.com", "viber.svg": "viber.com", "wechat.svg": "wechat.com", "x.svg": "x.com twitter.com", "reddit.svg": "reddit.com", "github.svg": "github.com",
+    "epic-games.svg": "epicgames.com", "league-of-legends.svg": "leagueoflegends.com", "geogebra.svg": "geogebra.org", "soundcloud.svg": "soundcloud.com", "vimeo.svg": "vimeo.com",
+    "amazon.svg": "amazon.com", "duckduckgo.svg": "duckduckgo.com", "figma.svg": "figma.com", "notion.svg": "notion.so notion.com", "trello.svg": "trello.com", "dropbox.svg": "dropbox.com",
 }.items() for t in ds.split()}
 # Windows và trình duyệt tự gọi các tên này, bé không hề mở. Vẫn ghi và vẫn đếm, chỉ gộp thành một dòng.
 MIEN_NEN = set("""microsoft.com windowsupdate.com windows.com windows.net msftconnecttest.com msftncsi.com msedge.net azureedge.net azurefd.net azure.com
@@ -77,7 +88,8 @@ MIEN_NEN = set("""microsoft.com windowsupdate.com windows.com windows.net msftco
 
 def hinh_app(ten, nhom):
     """Hình của một ứng dụng: logo thật, không có thì hình của nhóm, chưa có nhóm thì None (dùng chữ cái đầu)."""
-    logo = LOGO_APP.get(ten.lower())
+    ten = ten.lower().strip()
+    logo = LOGO_APP.get(ten) or LOGO_APP.get(re.sub(r"[\s(]+(v?\d[\d.]*|64-bit|32-bit|x64)\)?$", "", ten))  # "Krita 5.2" cũng là Krita
     return f"logo/{logo}" if logo else None if nhom == "chua_phan_loai" else f"nhom-{nhom}.svg"
 
 

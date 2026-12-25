@@ -183,14 +183,14 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 ### Q8. Lọc web cả máy hay chỉ khi bé ngồi trước máy
 - **Tạm chọn:** chỉ khi tài khoản của bé đang ở màn hình. Người khác dùng máy thì không lọc và không ghi lại gì.
 - **Bị loại:** lọc cả máy, vì ghi lại cả trang web của ba mẹ là thu thập quá mức cần thiết.
-- **Rủi ro:** bé dùng tài khoản Windows khác thì không bị lọc, phải nêu ở M3.
+- **Rủi ro:** bé dùng tài khoản Windows khác thì không bị lọc, phải nêu ở M3. Ngược lại, tài khoản khác còn đăng nhập phía sau (Switch user) thì truy vấn DNS của nó bị tính cho bé, vì DNS dùng chung cả máy. Nên Sign out trước khi đưa máy cho bé.
 - **Đổi ở đâu:** `hoi_ten_mien` trong `agent/dieu_phoi.py`.
 
 ### Q22. Trang bị chặn thì trả lời DNS thế nào
-- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Cùng một trang thì hai phút mới hiện cửa sổ lại, vì nhiều trang tự nhúng nút của mạng xã hội; trong lúc đó bé mở lại thì có khung nhắc nhỏ tự đóng.
+- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Mỗi trang hiện cửa sổ lớn một lần trong ngày, sau đó nhắc bằng khung nhỏ tự đóng và thưa dần (15 giây, 1, 4, 16 phút, rồi một giờ). Sửa ngày 25/12/2026: trước đó hai phút hiện lại một lần, sinh viên cài trên máy thật thấy cửa sổ facebook.com và zalo.me bật liên tục dù bé không mở.
 - **Bị loại:** trả về một trang chặn riêng của OGK, vì trang HTTPS sẽ báo lỗi chứng chỉ, trông như bị tấn công.
 - **Nhược điểm:** trình duyệt ghi "không tìm thấy trang", bé phải nhìn cửa sổ OGK mới biết lý do. Có thể hiện cửa sổ cho một trang bé không tự mở.
-- **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.
+- **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `_bao_chan_trang` trong `agent/dieu_phoi.py`.
 
 ### Q23. Dữ liệu của server trên Windows để ở đâu
 - **Tạm chọn:** `%LOCALAPPDATA%\OGKServer`, luôn ở ổ C:, tài khoản của bé không đọc được.
@@ -256,5 +256,5 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Vấn đề:** DNS không phân biệt được bé tự mở trang hay trang khác nhúng nó. Trang thử có nhúng facebook và tiktok làm cửa sổ bật lên và giành bàn phím sau 1,1 giây. Trang chủ tuoitre.vn và vnexpress.net không gọi trang nào bị chặn nên không bật.
 - **Đo ở máy ảo Windows 11, bé vừa dùng khay rồi quay lại gõ:** trước khi sửa bị cướp bàn phím 8/8 lượt, sau khi sửa 0/8.
 - **Bị loại:** B, khung nhỏ tự đóng sau 15 giây (bé có thể lỡ mất lý do); C, không bật gì (bé không biết vì sao, dễ trái NT4).
-- **Nhược điểm còn lại:** trang có nhúng vẫn làm bật cửa sổ lớn, tối đa hai phút một lần cho mỗi tên miền.
-- **Đổi ở đâu:** `CuaSo.hien` trong `agent/khay/cua_so.py`, `giu_ban_phim` trong `agent/may_windows.py`, `BAO_CHAN_LAI` trong `agent/dieu_phoi.py`.
+- **Nhược điểm còn lại:** trang có nhúng vẫn làm bật cửa sổ lớn, một lần mỗi ngày cho mỗi tên miền (xem Q22).
+- **Đổi ở đâu:** `CuaSo.hien` trong `agent/khay/cua_so.py`, `giu_ban_phim` trong `agent/may_windows.py`, `_bao_chan_trang` trong `agent/dieu_phoi.py`.

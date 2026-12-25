@@ -43,6 +43,7 @@ def test_moi_hinh_deu_co_that_va_ten_la_thi_dung_chu_cai():
     assert all((GIAO_DIEN / "static" / "hinh" / h).is_file() for h in hinh)
     assert mac_dinh.hinh_app("Phần mềm lạ", "chua_phan_loai") is None and mac_dinh.hinh_app("Trò lạ", "tro_choi") == "nhom-tro_choi.svg"
     assert mac_dinh.hinh_web("trang-la.example", "chua_phan_loai") == "web-khac.svg"
+    assert mac_dinh.hinh_app("Krita 5.2.6", "giai_tri") == "logo/krita.svg" and mac_dinh.hinh_app("7-Zip", "giao_duc") == "logo/7zip.svg"  # tên kèm phiên bản
 
 
 # ---------- quyền ----------

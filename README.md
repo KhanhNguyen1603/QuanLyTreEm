@@ -51,6 +51,8 @@ Windows có thể hiện "Windows protected your PC", vì tệp của nhóm chư
 5. So **dấu vân CA** với dòng server đã in. Giống nhau thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
 6. Đăng nhập Windows bằng tài khoản `Be`. Lời chào hiện ở góc màn hình.
 
+Tài khoản của người lớn thì chọn **Sign out**, đừng chọn Switch user. DNS dùng chung cả máy, nên ứng dụng còn chạy phía sau sẽ bị tính cho trẻ.
+
 ### Cách B: chạy từ mã nguồn
 Cài **Python từ [python.org](https://www.python.org/downloads/windows/)**, đánh dấu *Add python.exe to PATH*. Bản trong Microsoft Store không dùng được.
 

@@ -39,8 +39,8 @@ CHO_KHOA = 6         # khay không khóa được máy sau chừng này giây th
 LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
 DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
 GHI_LAI = 60         # cùng một tên miền thì mỗi phút ghi nhiều nhất một lần
-BAO_CHAN_LAI = 120   # và hai phút mới hiện lại cửa sổ "đã chặn"
-NHAC_LAI = 15        # trong hai phút đó bé mở lại thì nhắc bằng khung nhỏ, cách nhau ít nhất chừng này giây
+NHAC_LAI = 15        # trang đã hiện cửa sổ lý do rồi thì nhắc bằng khung nhỏ, lần đầu cách ít nhất chừng này giây, rồi thưa dần
+NHAC_THUA_NHAT = 3600
 IM_LANG = 3          # im chừng này giây rồi hỏi lại mới tính là bé mở lại; hỏi dồn dập là do trang khác nhúng tên này
 BAO_APP_LAI = 10     # mở lại ứng dụng bị chặn thì gần như lần nào cũng phải giải thích
 LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
@@ -405,14 +405,18 @@ class DieuPhoi:
         return q
 
     def _bao_chan_trang(self, ten, mono):
-        """NT4: lần đầu hiện cửa sổ lý do. Bé mở lại trong hai phút thì nhắc bằng khung nhỏ."""
-        self._chan_trang = {k: v for k, v in self._chan_trang.items() if mono - v["lon"] < BAO_CHAN_LAI}
+        """NT4: lần đầu trong ngày hiện cửa sổ lý do, các lần sau nhắc bằng khung nhỏ.
+
+        Trình duyệt hay tự gọi facebook.com, zalo.me (nút nhúng, thông báo web) mà DNS không phân biệt được với việc bé mở.
+        Vì vậy mỗi lần nhắc thì lần sau phải chờ lâu gấp bốn, tối đa một giờ."""
+        ngay = self.nay().date()
         x = self._chan_trang.get(ten)
-        if not x:
-            self._chan_trang[ten] = {"lon": mono, "nhac": mono, "hoi": mono}
+        if not x or x["ngay"] != ngay:
+            self._chan_trang = {k: v for k, v in self._chan_trang.items() if v["ngay"] == ngay}
+            self._chan_trang[ten] = {"ngay": ngay, "nhac": mono, "cho": NHAC_LAI, "hoi": mono}
             return self._gui("mo", "bi_chan", {"ten": ten})
-        if mono - x["hoi"] >= IM_LANG and mono - x["nhac"] >= NHAC_LAI:
-            x["nhac"] = mono
+        if mono - x["hoi"] >= IM_LANG and mono - x["nhac"] >= x["cho"]:
+            x["nhac"], x["cho"] = mono, min(x["cho"] * 4, NHAC_THUA_NHAT)
             self._gui("mo", "nhac_chan", {"ten": ten})
         x["hoi"] = mono
 

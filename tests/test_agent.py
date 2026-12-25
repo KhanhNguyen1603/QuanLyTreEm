@@ -230,10 +230,21 @@ def test_chan_trang_thi_hien_ly_do_nhung_khong_hien_don_dap(be):
     assert [v[3] for v in be.lan("mo", "bi_chan")] == [{"ten": "example.com"}]
     assert [e["subject"] for e in be.su_kien("blocked_domain")] == ["example.com"]
     assert [e["subject"] for e in be.su_kien("domain_query")] == ["example.org"]
-    be.chay(120)
+    be.may.troi(24 * 3600)
+    be.chay()
     be.dp.hoi_ten_mien("example.com")
     be.chay()
-    assert len(be.lan("mo", "bi_chan")) == 2
+    assert len(be.lan("mo", "bi_chan")) == 2  # sang ngày mới thì giải thích lại từ đầu
+
+
+def test_trinh_duyet_tu_goi_trang_bi_chan_ca_buoi_thi_khong_lam_phien_be(be):
+    """Lỗi gặp trên máy thật: bé không mở facebook hay zalo mà cửa sổ cứ bật hai phút một lần."""
+    be.chay(10)
+    for _ in range(120):  # hai giờ, mỗi phút một lần
+        be.dp.hoi_ten_mien("example.com")
+        be.may.troi(60)
+        be.chay()
+    assert len(be.lan("mo", "bi_chan")) == 1 and 3 <= len(be.lan("mo", "nhac_chan")) <= 5
 
 
 def test_trinh_duyet_tu_thu_doh_thi_chan_ma_khong_lam_phien_be(be):
