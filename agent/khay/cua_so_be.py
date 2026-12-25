@@ -232,6 +232,20 @@ class TraLoi(ThongBao):
         return self.khung_bao(c, t, *nd.tra_loi(self.y, t["ten_ph"]), ("Đã biết", self.destroy, True))
 
 
+class LoiNhan(ThongBao):
+    """Ba mẹ nhắn cho con (Q35). Để yên tới khi con bấm, kẻo lỡ mất."""
+
+    GIAY = 0
+
+    def bat_dau(self, ds=()):
+        self.ds = ds or [["18:30", "Ăn cơm nào con ơi!"]]  # để xem thử
+        super().bat_dau()
+
+    def ve(self, c, t):
+        chu = self.ds[0][1] if len(self.ds) == 1 else "\n".join(f"{luc}  {chu}" for luc, chu in self.ds)
+        return self.khung_bao(c, t, f"{t['ten_ph']} nhắn em", chu, ("Em biết rồi", self.destroy, True))
+
+
 class CanhBao(ThongBao):
     def bat_dau(self, phut=10):
         self.phut = phut

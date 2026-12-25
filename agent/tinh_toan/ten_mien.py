@@ -54,9 +54,10 @@ def bang_phan_loai():
         return {d["ten_mien"]: d["nhom"] for d in csv.DictReader(f)}
 
 
-def nhom_cua(ten):
-    bang = bang_phan_loai()
-    return next((bang[t] for t in cac_cha(ten) if t in bang), "chua_phan_loai")
+def nhom_cua(ten, rieng=None):
+    """Nhóm của một tên miền. `rieng` là {tên miền: nhóm} ba mẹ tự xếp; tên cụ thể hơn thì thắng, cùng tên thì theo ba mẹ."""
+    bang, rieng = bang_phan_loai(), rieng or {}
+    return next((rieng.get(t) or bang[t] for t in cac_cha(ten) if t in rieng or t in bang), "chua_phan_loai")
 
 
 def _safesearch(ten):
@@ -70,7 +71,9 @@ def _safesearch(ten):
 class BoLoc:
     def __init__(self, luat, luon_mo, cho_phat_trien=()):
         """`cho_phat_trien`: tên miền Claude Code cần khi nhóm đang làm, để trống ở bản nộp."""
-        self.rieng = {d["domain"]: d["action"] for d in luat["domains"]}
+        # Mục có `theo_nhom` chỉ để bản agent cũ, chưa biết web_groups, vẫn chặn đúng
+        self.rieng = {d["domain"]: d["action"] for d in luat["domains"] if not d.get("theo_nhom")}
+        self.nhom_rieng = luat.get("web_groups") or {}
         self.nhom, self.luat = luat["categories"], luat
         self.luon_mo = {m["domain"] for m in luon_mo}
         self.phat_trien = set(cho_phat_trien)
@@ -78,7 +81,7 @@ class BoLoc:
     def hoi(self, ten):
         """{cho, ly_do, nhom, ghi, doi_sang}. `ghi` là tên đưa vào sự kiện, `doi_sang` là bản tìm kiếm an toàn."""
         ten = sach(ten)
-        cha, nhom = cac_cha(ten), nhom_cua(ten)
+        cha, nhom = cac_cha(ten), nhom_cua(ten, self.nhom_rieng)
 
         def tra(cho, ly_do=None, doi_sang=None, het_gio=False):
             return {"cho": cho, "ly_do": ly_do, "nhom": nhom, "ghi": cap_hai(ten), "doi_sang": doi_sang, "het_gio": het_gio}

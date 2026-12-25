@@ -25,7 +25,7 @@ def gan(app, c):
         ph, id_, ten_ph = ho_so(nguoi)
         yeu_cau = sorted(kho.yeu_cau_cua_be(id_), key=lambda y: (y["created_at"], y["id"]))  # cái chờ từ hôm trước không che cái hôm nay
         return ve(request, "be_hom_nay.html", nguoi, t=kho.tinh_hinh(ph, id_), b=kho.bao_cao(ph, id_, kho.nay.date()),
-                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[-1:])
+                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[-1:], nhan=kho.loi_nhan(id_, 3, True))
 
     @app.get("/be/tuan", response_class=HTMLResponse)
     def tuan(request: Request, ngay: date | None = None, nguoi=be):
@@ -43,7 +43,7 @@ def gan(app, c):
     # ---------- yêu cầu (NT3) ----------
     def ve_yeu_cau(request, nguoi, ma=200, trang=1, **kem):
         ph, id_, ten_ph = ho_so(nguoi)
-        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO,
+        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO, nhan=kho.loi_nhan(id_),
                   co_may=bool(kho.may_cua_con(id_)),
                   dang_xin=tinh.dang_xin(kho.yeu_cau_cua_be(id_), kho.nay.isoformat()),
                   chan=kho.bi_chan_cua_be(id_, 7), **kem)

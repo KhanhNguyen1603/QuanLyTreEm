@@ -113,5 +113,5 @@ def test_trang_cua_me_tu_cap_nhat(me):
     """Con xin giờ mà mẹ đang mở sẵn trang thì phải tự hiện. Nút bấm bên trong không được thừa hưởng cách lấy số mới."""
     for duong, khung in (("/tong-quan", "cac-con"), ("/yeu-cau", "ds-yeu-cau")):
         the = re.search(f'<div [^>]*id="{khung}"[^>]*>', me.get(duong).text).group()
-        for can in (f'hx-get="{duong}', f'hx-select="#{khung}"', "every 15s", 'hx-disinherit="*"', 'hx-select-oob="#so-cho"'):
+        for can in (f'hx-get="{duong}', f'hx-select="#{khung}"', "every 15s", 'hx-disinherit="*"', 'hx-select-oob="#so-cho'):
             assert can in the, (duong, can)

@@ -113,11 +113,13 @@ MIEN_PHU = set("""fbcdn.net fb.com cdninstagram.com tiktokcdn.com tiktokv.com tw
 
 
 def trong_nhom(nhom, luat):
-    """(tên ứng dụng, tên trang web) thuộc một nhóm, gồm cả ứng dụng đã thấy trên máy của trẻ."""
+    """(tên ứng dụng, tên trang web) thuộc một nhóm, gồm cả ứng dụng đã thấy trên máy của trẻ. Trang ba mẹ tự xếp đứng đầu."""
     app = TEN_TRONG_NHOM.get(nhom, "").split("|") if nhom in TEN_TRONG_NHOM else []
     co = {a.lower() for a in app}
     app += sorted({a["name"] for a in luat["apps"] if a["category"] == nhom and a["name"].lower() not in co and not la_he_thong(a["name"])})
-    return app, [t for t, n in bang_phan_loai().items() if n == nhom and t not in MIEN_PHU and not t.endswith(".example")]
+    rieng = luat.get("web_groups") or {}
+    return app, sorted(t for t, n in rieng.items() if n == nhom) + [
+        t for t, n in bang_phan_loai().items() if n == nhom and t not in rieng and t not in MIEN_PHU and not t.endswith(".example")]
 
 
 def nhom_app(exe):

@@ -1,9 +1,16 @@
-{# Trong nhóm `ma` có những gì. Dùng chung cho web ba mẹ và web của trẻ. #}
+{# Trong nhóm `ma` có những gì. Dùng chung cho web ba mẹ (thêm bớt được) và web của trẻ (chỉ xem). #}
 {% from "_ve.html" import hinh_ten %}{% set app, web = trong_nhom(ma, luat) %}
-<details class="co-gi"><summary>Xem có gì{% if app or web %} <small>{{ app | length }} ứng dụng, {{ web | length }} trang web</small>{% endif %}</summary>
+{% macro form_nhom(viec, lop) %}<form class="{{ lop }}" method="post" action="/con/{{ x.id }}/nhom-web/{{ viec }}" hx-post="/con/{{ x.id }}/nhom-web/{{ viec }}" hx-target="#gi-{{ ma }}" hx-select="#gi-{{ ma }}" hx-select-oob="#web" hx-swap="outerHTML"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="nhom" value="{{ ma }}">{{ caller() }}</form>{% endmacro %}
+<details class="co-gi" id="gi-{{ ma }}"{% if mo_nhom == ma %} open{% endif %}><summary>Xem có gì{% if app or web %} <small>{% if app %}{{ app | length }} ứng dụng, {% endif %}{{ web | length }} trang web</small>{% endif %}</summary>
+  {% if mo_nhom == ma and tin_nhom %}<p class="tin" role="status">{{ tin_nhom }}</p>{% endif %}
   {% if ma == 'chua_phan_loai' %}<p>Ứng dụng và trang web OGK chưa biết thuộc nhóm nào. Vẫn mở được, có ghi lại để {{ 'ba mẹ xem' if cho_be else 'bạn xem và chặn nếu cần' }}.</p>
-  {% elif ma == 'khong_phu_hop' %}<p>{{ 'Những trang dành cho người lớn. Em lỡ gặp thì tắt đi và kể với ba mẹ nhé.' if cho_be else 'Bản này chỉ có tên miền thử nghiệm, chưa có danh sách trang thật. Trang nào cần chặn, bạn thêm ở mục Trang web riêng.' }}</p>{% endif %}
-  {% for ten_loai, ds, la_web in (('Ứng dụng', app, False), ('Trang web', web, True)) if ds %}<h3>{{ ten_loai }}</h3>
-  <ul>{% for t in ds %}<li>{{ hinh_ten(t, ma, la_web) }}{{ t }}</li>{% endfor %}</ul>{% endfor %}
-  {% if web %}<p class="mo">Tính cả trang con, ví dụ m.{{ web[0] }}. Trang không có ở đây thì chưa thuộc nhóm này.</p>{% endif %}
+  {% elif ma == 'khong_phu_hop' %}<p>{{ 'Những trang dành cho người lớn. Em lỡ gặp thì tắt đi và kể với ba mẹ nhé.' if cho_be else 'OGK chỉ có sẵn tên miền thử nghiệm, chưa có danh sách trang thật. Trang nào không hợp với con, bạn thêm vào đây.' }}</p>{% endif %}
+  {% if not cho_be and ma != 'chua_phan_loai' %}{% call form_nhom('them', 'them-web') %}
+    <label class="an-chu" for="them-{{ ma }}">Thêm trang vào nhóm {{ ten }}</label><input id="them-{{ ma }}" name="muc" required maxlength="2000" placeholder="Thêm trang vào nhóm này" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <button class="nut vang nho">Thêm</button>{% endcall %}{% endif %}
+  {% if app %}<h3>Ứng dụng</h3><ul>{% for t in app %}<li>{{ hinh_ten(t, ma) }}{{ t }}</li>{% endfor %}</ul>{% endif %}
+  {% if web and not (cho_be and ma == 'khong_phu_hop') %}<h3>{{ 'Trang bạn đã bỏ ra khỏi nhóm' if ma == 'chua_phan_loai' and not cho_be else 'Trang web' }}</h3>
+  <ul>{% for t in web %}<li{% if t in luat.web_groups %} class="rieng"{% endif %}>{{ hinh_ten(t, ma, True) }}{{ t }}
+    {%- if not cho_be %}{% call form_nhom('bo', 'bo-ra') %}<input type="hidden" name="muc" value="{{ t }}"><button aria-label="{{ 'Trả %s về nhóm cũ' % t if ma == 'chua_phan_loai' else 'Bỏ %s khỏi nhóm %s' % (t, ten) }}">{{ '↩' if ma == 'chua_phan_loai' else '×' }}</button>{% endcall %}{% endif %}</li>{% endfor %}</ul>
+  <p class="mo">Tính cả trang con, ví dụ m.{{ web[0] }}.{% if not cho_be and ma != 'chua_phan_loai' %} Bấm × để bỏ một trang ra khỏi nhóm.{% endif %}</p>{% endif %}
 </details>

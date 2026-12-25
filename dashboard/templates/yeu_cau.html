@@ -1,8 +1,19 @@
 {% extends "nen.html" %}
+{% from "_ve.html" import bt %}
 {% block ten %}Yêu cầu{% endblock %}
 {% block noi_dung %}
-<div class="chao"><h1>Yêu cầu của con</h1></div>
-<div id="ds-yeu-cau" hx-get="/yeu-cau?trang={{ da_xong.trang }}" hx-select="#ds-yeu-cau" hx-select-oob="#so-cho" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">
+<div class="chao"><h1>Yêu cầu và nhắn tin</h1></div>
+{% if ds_con %}<section class="the khung" id="nhan">
+  <h2>Nhắn cho con</h2>
+  <form method="post" action="/nhan-con"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if ds_con | length > 1 %}<fieldset class="chon"><legend>Nhắn ai?</legend><div>{% for x in ds_con %}<label><input type="radio" name="con" value="{{ x.id }}" required {{ 'checked' if x.id == con or (not con and loop.first) }}><span>{{ x.name }}</span></label>{% endfor %}</div></fieldset>
+    {% else %}<input type="hidden" name="con" value="{{ ds_con[0].id }}">{% endif %}
+    <label for="chu">Tin nhắn hoặc điều bạn muốn con làm</label><textarea id="chu" name="chu" rows="2" maxlength="200" required placeholder="Ăn cơm nào con ơi!"></textarea>
+    <button class="nut vang nho">{{ bt('gui') }}Gửi</button></form>
+  <div id="ds-nhan">{% if nhan %}<ul class="nhan-ds">{% for n in nhan %}<li><img src="/static/hinh/{{ n.con.avatar }}.svg" alt="" width="32" height="32"><p>{{ n.text }}<small>Cho {{ n.con.name }}, {{ luc(n.sent_at) }}. {{ 'Đã hiện trên máy con' if n.shown_at else 'Đang gửi tới máy con' }}</small></p></li>{% endfor %}</ul>{% endif %}</div>
+</section>{% endif %}
+<h2 class="tach">Yêu cầu của con</h2>
+<div id="ds-yeu-cau" hx-get="/yeu-cau?trang={{ da_xong.trang }}" hx-select="#ds-yeu-cau" hx-select-oob="#so-cho, #ds-nhan" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">
 {% if dang_cho %}<div class="luoi">{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% else %}<div class="the trong"><img src="/static/hinh/gau.svg" alt="" width="110" height="106"><p>Không có yêu cầu nào đang chờ.</p></div>{% endif %}
 {% if da_xong %}

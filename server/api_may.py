@@ -48,6 +48,7 @@ class Nhip(BaseModel):
     trang_thai: Literal["mo", "khoa", "ngoai_lich", "het_gio"]
     da_dung: Annotated[int, Field(ge=0, le=86400)]
     policy_version: Annotated[int, Field(ge=-1, lt=2**31)]  # -1: vừa ghép, chưa có luật
+    nhan_den: Annotated[int, Field(ge=0, lt=2**53)] = 0  # lời nhắn mới nhất đã hiện cho con
 
 
 class SuKien(BaseModel):

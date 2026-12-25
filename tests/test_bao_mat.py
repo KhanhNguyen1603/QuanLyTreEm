@@ -172,7 +172,7 @@ def duong_co_id(app):
         if isinstance(r, APIRoute) and "{" in r.path:
             for lenh in (("khoa", "mo-khoa", "cong-gio", "bot-gio") if "/con/" in r.path else ("khoa", "mo")) if "{lenh}" in r.path else ("",):
                 for loai in ("nhom", "app", "web") if "{loai}" in r.path else ("",):
-                    duong = re.sub(r"\{(child_id|device_id)\}", "1", r.path).replace("{id_}", "5").replace("{account_id}", "1")
+                    duong = re.sub(r"\{(child_id|device_id)\}", "1", r.path).replace("{id_}", "5").replace("{account_id}", "1").replace("{viec}", "them")
                     ds.append((next(iter(r.methods)), duong.replace("{lenh}", lenh).replace("{loai}", loai)))
     assert len(ds) >= 14
     return ds
@@ -196,7 +196,7 @@ def test_nguoi_ngoai_khong_dung_duoc_vao_con_cua_me_lan(app, kho, email, ma):
 @pytest.mark.parametrize("ham,them", [
     ("mot_con", ()), ("tinh_hinh", ()), ("bao_cao", ()), ("nhat_ky", ()), ("dat_gio", (0, 0, ["0" * 48] * 7, "")),
     ("dat_nhom", ("tro_choi", False, "")), ("dat_ung_dung", ("x", False, "")), ("dat_ten_mien", ("a.example", False, "")),
-    ("bo_ten_mien", ("tiktok.com", "")), ("cong_gio", (15, "")), ("bot_gio", (15, "")), ("dat_khoa", (True, "")), ("doi_hinh", ("meo", {"meo": "Mèo"}, "")), ("tao_ma_ghep", ("",)),
+    ("bo_ten_mien", ("tiktok.com", "")), ("cong_gio", (15, "")), ("bot_gio", (15, "")), ("dat_khoa", (True, "")), ("doi_hinh", ("meo", {"meo": "Mèo"}, "")), ("dat_nhom_web", ("a.example", "tro_choi", True, "")), ("nhan_con", ("x",)), ("tao_ma_ghep", ("",)),
     ("dat_lai_mat_khau_con", ("x" * 10, "")), ("xoa_du_lieu", ("",))])
 def test_kho_tu_kiem_quyen_khong_trong_vao_trang_web(kho, ham, them):
     from server.chung import KhongCo

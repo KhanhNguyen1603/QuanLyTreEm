@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import and_, delete, func, insert, or_, select, update
 
 from agent.tinh_toan import luat_gio
-from agent.tinh_toan.ten_mien import BoLoc, la_doh
+from agent.tinh_toan.ten_mien import BoLoc, cap_hai, la_doh, nhom_cua
 from server import bang as b
 from server import co_so, mac_dinh, mat_ma, tinh
 from server.chung import DuLieuSai, KhongCo, sach_email, sach_ma, sach_ten_mien, tao_ma
@@ -337,7 +337,7 @@ class Kho(KhoThietBi):
             nhom = self._giay_nhom(c, self.luat(child_id), nay)
             c.execute(delete(b.kept_usage).where(b.kept_usage.c.child_id == child_id))
             c.execute(insert(b.kept_usage).values(child_id=child_id, day=nay.date().isoformat(), used_sec=dung, granted_sec=cong, by_group=nhom))
-            for t in (b.events, b.requests, b.enrollments):
+            for t in (b.events, b.requests, b.messages, b.enrollments):
                 c.execute(delete(t).where(t.c.child_id == child_id))
             self._thu_hoi(c, b.devices.c.child_id == child_id)
             c.execute(update(b.children).where(b.children.c.id == child_id).values(data_deleted_at=_iso(nay)))
@@ -386,7 +386,7 @@ class Kho(KhoThietBi):
                 xem = m["online"] and m["state"] in (None, "mo")
                 m["app"], m["trang"], m["trang_luc"] = tinh.dang_dung(ev, m, may_tu_goi) if xem else (None, None, None)
             t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
-            return {"con": con, "may": may, "nhom_app": {a["name"]: a["category"] for a in luat["apps"]}, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
+            return {"con": con, "may": may, "nhom_app": {a["name"]: a["category"] for a in luat["apps"]}, "web_groups": luat["web_groups"], "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
                     "nhom": tinh.gio_nhom(luat, self._giay_nhom(c, luat, nay)),
                     "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 
@@ -407,7 +407,7 @@ class Kho(KhoThietBi):
         tong = sum(t["phut"] for t in tuan if tu <= t["ngay"] <= den)
         gio = tinh.theo_gio(ev, child_id, ngay) if ngay else None
         app = tinh.dem(ev, child_id, tu, den, {"app_stop"}, "phut", 10**6)
-        return {"con": con, "nhom_app": nhom, "tuan": tuan, "gio": gio and [(i, gio[i]) for i in tinh.khung_gio(gio)], "tong": tong,
+        return {"con": con, "nhom_app": nhom, "web_groups": luat["web_groups"], "tuan": tuan, "gio": gio and [(i, gio[i]) for i in tinh.khung_gio(gio)], "tong": tong,
                 "trung_binh": tong // len(tuan), "bi_chan": chan[:10], "so_lan_chan": sum(s for _, s in chan),
                 "chan_nen": sum(s for ten, s in chan_het if la_doh(ten)),
                 "ung_dung": [(ten, p, nhom.get(ten, "chua_phan_loai")) for ten, p in app if p and not mac_dinh.la_he_thong(ten)][:10],
@@ -557,6 +557,35 @@ class Kho(KhoThietBi):
                 self._doi_luat(c, parent_id, child_id, "domains", f"{chu[cu['action']]} {ten}" if cu else "", f"{chu[moi]} {ten}", ip)
             return ten
 
+    def dat_nhom_web(self, parent_id, child_id, ten, nhom, them, ip):
+        """Thêm trang vào một nhóm, hoặc bỏ ra (về nhóm có sẵn của nó, không có thì thành chưa phân loại). Trả tên miền đã làm sạch."""
+        with self.ghi() as c:
+            luat, ten = self._luat_cua_con(parent_id, child_id), sach_ten_mien(ten)
+            if nhom not in tinh.TEN_NHOM:
+                raise KhongCo
+            if any(ten == m["domain"] or ten.endswith("." + m["domain"]) or m["domain"].endswith("." + ten) for m in self.luon_mo()):
+                raise DuLieuSai("Trang này luôn được mở để con an toàn, không xếp vào nhóm nào.")
+            rieng, goc = luat["web_groups"], nhom_cua(ten)
+            cu, moi = nhom_cua(ten, rieng), nhom if them else goc if goc != nhom else "chua_phan_loai"
+            if cu != moi:
+                sau = {k: v for k, v in rieng.items() if k != ten}
+                if nhom_cua(ten, sau) != moi:
+                    sau[ten] = moi
+                if len(sau) > 500:
+                    raise DuLieuSai("Đã có 500 trang tự xếp. Bạn bỏ bớt rồi thêm tiếp.")
+                self._doi_luat(c, parent_id, child_id, "categories", f"{ten}: {tinh.TEN_NHOM[cu]}", f"{ten}: {tinh.TEN_NHOM[moi]}", ip, web_groups=sau)
+            return ten
+
+    def web_da_dung(self, child_id, toi_da=20):
+        """[(tên miền, số lượt, đang được mở không)] của 7 ngày qua, gồm cả lần bị chặn. Bỏ trang máy tự gọi và trang luôn mở; trang đã có luật riêng thì nằm ở danh sách kia."""
+        with self.doc() as c:
+            luat, nay = self.luat(child_id), self.nay.date()
+            ev = self._su_kien(c, child_id, nay - timedelta(days=6))
+        loc, bo = BoLoc(luat, self.luon_mo()), {d["domain"] for d in luat["domains"]} | {cap_hai(m["domain"]) for m in self.luon_mo()}
+        ds = [(ten, so) for ten, so in tinh.dem(ev, child_id, nay - timedelta(days=6), nay, {"domain_query", "blocked_domain"}, toi_da=10**6)
+              if ten not in bo and not may_tu_goi("domain_query", ten)]
+        return [(ten, so, loc.hoi(ten)["cho"]) for ten, so in ds[:toi_da]]
+
     def bo_ten_mien(self, parent_id, child_id, ten, ip):
         with self.ghi() as c:
             luat, t = self._luat_cua_con(parent_id, child_id), b.policy_domains
@@ -628,6 +657,23 @@ class Kho(KhoThietBi):
         with self.doc() as c:
             return self._phan_trang(c, select(b.requests).where(t.child_id == child_id).order_by(
                 (t.status != "pending"), t.created_at.desc(), t.id.desc()), trang)
+
+    # --- ba mẹ nhắn cho con (Q35) ---
+    def nhan_con(self, parent_id, child_id, chu):
+        chu = " ".join(chu.split())
+        if not 1 <= len(chu) <= 200:
+            raise DuLieuSai("Bạn viết từ 1 đến 200 chữ cái.")
+        with self.ghi() as c:
+            self.mot_con(parent_id, child_id)
+            c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay)))
+            self._bao_may(child_id)
+
+    def loi_nhan(self, child_id, so=10, hom_nay=False):
+        """Lời nhắn của một con, mới nhất đứng trước. Nơi gọi phải kiểm con là của ai."""
+        t = b.messages.c
+        with self.doc() as c:
+            lenh = select(b.messages).where(t.child_id == child_id).order_by(t.id.desc()).limit(so)
+            return [_dong(r) for r in c.execute(lenh.where(t.sent_at >= f"{self.nay.date()}T00:00:00") if hom_nay else lenh)]
 
     def bi_chan_cua_be(self, child_id, so_ngay):
         """Thứ bị chặn trong mấy ngày gần đây: [{ten, luot, ly_do, da_bao}]. `ly_do` là None nếu nay đã được mở.
@@ -761,7 +807,7 @@ class Kho(KhoThietBi):
         nay = self.nay
         moc = _iso(nay - timedelta(days=GIU_NGAY))
         viec = {
-            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "audit": b.audit.c.ts < moc,
+            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "messages": b.messages.c.sent_at < moc, "audit": b.audit.c.ts < moc,
             "admin_log": b.admin_log.c.ts < moc, "sessions": b.sessions.c.expires_at <= _iso(nay),
             "enrollments": b.enrollments.c.expires_at <= _iso(nay), "kept_usage": b.kept_usage.c.day < nay.date().isoformat(),
             "batches": b.batches.c.at < moc, "login_attempts": b.login_attempts.c.last_at < _iso(nay - timedelta(days=1)),

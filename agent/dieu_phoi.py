@@ -528,7 +528,8 @@ class DieuPhoi:
             nay = self.nay()
             ngay = nay.date()
             t = tinh_trang(self.luat, nay, self._da_dung(ngay), self._cong(ngay), self._khoa(nay))
-            return {"trang_thai": t["trang_thai"], "da_dung": min(86400, int(self.dem.da_dung(ngay))), "policy_version": self.luat["version"]}
+            return {"trang_thai": t["trang_thai"], "da_dung": min(86400, int(self.dem.da_dung(ngay))), "policy_version": self.luat["version"],
+                    "nhan_den": self.kho.doc("da_nhan", 0)}
 
     def ap_nhip(self, y):
         """Theo đúng trạng thái server vừa đưa. Trả True nếu phải lấy luật mới."""
@@ -549,6 +550,10 @@ class DieuPhoi:
             self.kho.dat("cong", y["cong"])
             self.kho.dat("yeu_cau_cho", y["cho"])
             self.kho.dat("lien_lac", y["gio"])
+            moi = [n for n in y.get("nhan", []) if n["id"] > self.kho.doc("da_nhan", 0)]
+            if moi and self.phien and self.khay_hien:  # con chưa đăng nhập thì để dành tới nhịp sau
+                self.kho.dat("da_nhan", moi[-1]["id"])
+                self._gui("mo", "loi_nhan", {"ds": [[n["luc"][11:16], n["chu"]] for n in moi[-3:]]})
             if y.get("hinh") and y["hinh"] != self.cau_hinh.get("hinh_moi"):  # ba mẹ đổi bạn đồng hành trên web
                 self.cau_hinh = {**self.cau_hinh, "hinh_moi": y["hinh"]}
                 self.kho.dat("cau_hinh", self.cau_hinh)

@@ -141,7 +141,7 @@ def test_ban_moi_cua_ung_dung_theo_lua_chon_cu_va_bat_tat_ca_hai(kho, me, may):
     may.gui(ung_dung=[app_("Đua xe", "DuaXe.exe", "ban 2"), app_("Đua xe", "duaxe.exe", "ban 3")])
     assert dong(kho, "ban 2")["action"] == dong(kho, "ban 3")["action"] == "block"
     me.post("/con/1/app", data={"muc": bam("ban 1"), "cho": "true"})
-    assert dong(kho, "ban 3")["action"] == "allow" and re.sub(r'<details class="co-gi">.*?</details>', "", me.get("/ung-dung?con=1").text, flags=re.S).count("Đua xe") == 2  # khác tên tệp thì hai dòng
+    assert dong(kho, "ban 3")["action"] == "allow" and re.sub(r'<details class="co-gi".*?</details>', "", me.get("/ung-dung?con=1").text, flags=re.S).count("Đua xe") == 2  # khác tên tệp thì hai dòng
 
 
 def test_chan_ca_nhom_thi_ung_dung_trong_nhom_cung_bi_chan(kho, me):

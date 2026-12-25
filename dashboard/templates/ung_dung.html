@@ -16,9 +16,16 @@
       {% endfor %}
     </ul>
   </section>
+  <section class="the khung">
+    <h2>Luôn được mở</h2>
+    <p class="mo">Để con an toàn, không ai chặn được các trang này.</p>
+    <ul class="muc-ds">{% for m in luon_mo %}<li><span>{{ m.name }} <small>{{ m.domain }}</small></span><span class="nhan xanh">Luôn mở</span></li>{% endfor %}</ul>
+  </section>
+</div>
+<div class="chong">
   <section class="the khung" id="web">
-    <h2>Trang web riêng</h2>
-    <p class="mo">Mạnh hơn luật của nhóm, tính cả trang con.</p>
+    <h2>Trang web của {{ x.name }}</h2>
+    <p class="mo">Chọn ở đây thì mạnh hơn luật của nhóm, tính cả trang con.</p>
     <form class="them-web" method="post" action="/con/{{ x.id }}/web"><input type="hidden" name="csrf" value="{{ csrf }}">
       <label for="muc" class="an-chu">Tên trang</label>
       <input id="muc" name="muc" required maxlength="2000" placeholder="friv.com" autocapitalize="none" autocomplete="off" spellcheck="false">
@@ -27,17 +34,17 @@
     </form>
     <ul class="muc-ds">
       {% for d in luat.domains | sort(attribute='domain') %}
-      <li>{{ hinh_ten(d.domain, nhom_web(d.domain), True) }}<span class="ten-mien chinh">{{ d.domain }} <small>{{ TEN_NHOM[nhom_web(d.domain)] }}</small></span>{% with loai='web', muc=d.domain, cho=(d.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}
+      <li>{{ hinh_ten(d.domain, nhom_web(d.domain, luat.web_groups), True) }}<span class="ten-mien chinh">{{ d.domain }} <small>{{ TEN_NHOM[nhom_web(d.domain, luat.web_groups)] }}</small></span>{% with loai='web', muc=d.domain, cho=(d.action == 'allow') %}{% include "_cong_tac.html" %}{% endwith %}
         <form method="post" action="/con/{{ x.id }}/web/bo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="muc" value="{{ d.domain }}"><button class="nut-hinh" aria-label="Bỏ {{ d.domain }} khỏi danh sách">{{ bt('xoa') }}</button></form></li>
+      {% endfor %}
+    </ul>
+    <h3 class="muc-nho">Đã mở trong 7 ngày qua</h3>
+    <ul class="muc-ds cuon">
+      {% for ten, so, cho in web_dung %}<li>{{ hinh_ten(ten, nhom_web(ten, luat.web_groups), True) }}<span class="ten-mien chinh">{{ ten }} <small>{{ TEN_NHOM[nhom_web(ten, luat.web_groups)] }}, {{ so }} lượt</small></span>{% with loai='web', muc=ten %}{% include "_cong_tac.html" %}{% endwith %}</li>
       {% else %}<li class="mo">Chưa có trang nào.</li>{% endfor %}
     </ul>
+    <p class="chu-thich">Có trang do trình duyệt tự gọi chứ con không mở.</p>
   </section>
-  <section class="the khung">
-    <h2>Luôn được mở</h2>
-    <p class="mo">Để con an toàn, không ai chặn được các trang này.</p>
-    <ul class="muc-ds">{% for m in luon_mo %}<li><span>{{ m.name }} <small>{{ m.domain }}</small></span><span class="nhan xanh">Luôn mở</span></li>{% endfor %}</ul>
-  </section>
-</div>
   <section class="the khung">
     <h2>Ứng dụng trên máy của {{ x.name }}</h2>
     <p class="mo">Đổi tên tệp vẫn bị nhận ra.</p>
@@ -47,6 +54,7 @@
       {% else %}<li class="mo">Chưa có ứng dụng nào. Ghép máy của {{ x.name }} thì danh sách tự hiện ra.</li>{% endfor %}
     </ul>
   </section>
+</div>
 </div>
 {% endif %}
 {% endblock %}

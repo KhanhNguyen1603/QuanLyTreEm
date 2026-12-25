@@ -4,6 +4,7 @@ import re
 import pytest
 from sqlalchemy import insert, update
 
+from agent.tinh_toan.ten_mien import BoLoc
 from demo.du_lieu_gia import LOAI_SU_KIEN
 from server import bang, mac_dinh, tinh
 from server.app import GIAO_DIEN
@@ -37,6 +38,47 @@ def test_xem_duoc_trong_nhom_co_gi_o_ca_hai_web(kho, me, an):
     for trang in (me.get("/ung-dung?con=1").text, an.get("/be/luat").text):
         assert trang.count('class="co-gi"') == len(tinh.TEN_NHOM) and "zalo.me" in trang and "poki.com" in trang
     assert "chưa có danh sách trang thật" in me.get("/ung-dung?con=1").text
+
+
+def test_me_them_va_bo_trang_trong_nhom(kho, me, an):
+    def lam(viec, nhom, ten):
+        return me.post(f"/con/1/nhom-web/{viec}", data={"nhom": nhom, "muc": ten}, headers=HTMX).text
+    loc = lambda ten: BoLoc(kho.luat(1), kho.luon_mo()).hoi(ten)
+    assert "Đã thêm game-moi.example vào nhóm Mạng xã hội" in lam("them", "mang_xa_hoi", "https://www.game-moi.example/choi?x=1").replace("www.", "")
+    ten = next(iter(kho.luat(1)["web_groups"]))
+    assert loc("m." + ten)["ly_do"] == "thuộc nhóm Mạng xã hội" and ten in an.get("/be/luat").text  # nhóm đang chặn nên trang mới bị chặn theo
+    lam("bo", "mang_xa_hoi", ten)
+    assert kho.luat(1)["web_groups"] == {} and loc(ten)["cho"]
+    # bỏ một trang có sẵn ra khỏi nhóm, rồi trả lại
+    assert not loc("zalo.me")["cho"]
+    lam("bo", "mang_xa_hoi", "zalo.me")
+    assert loc("chat.zalo.me")["cho"] and "zalo.me" in mac_dinh.trong_nhom("chua_phan_loai", kho.luat(1))[1]
+    lam("bo", "chua_phan_loai", "zalo.me")
+    assert kho.luat(1)["web_groups"] == {} and not loc("zalo.me")["cho"]
+    assert "luôn được mở" in lam("them", "tro_choi", "moet.gov.vn") and kho.luat(1)["web_groups"] == {}
+    assert "zalo.me: " in me.get("/audit").text
+    assert an.post("/con/1/nhom-web/them", data={"nhom": "tro_choi", "muc": "a.example"}).status_code in (303, 403, 404) and kho.luat(1)["web_groups"] == {}
+
+
+def test_trang_da_mo_hien_ra_de_ba_me_chon(kho, me):
+    ds = {ten: cho for ten, _, cho in kho.web_da_dung(1)}
+    assert ds["youtube.com"] and "tiktok.com" not in ds and not set(ds) & mac_dinh.MIEN_NEN  # tiktok.com đã có luật riêng
+    trang = me.get("/ung-dung?con=1").text
+    assert "Đã mở trong 7 ngày qua" in trang and 'id="ct-web-youtube.com-0"' in trang
+    me.post("/con/1/web", data={"muc": "youtube.com", "cho": "false"}, headers=HTMX)
+    assert "youtube.com" not in {t for t, _, _ in kho.web_da_dung(1)} and not BoLoc(kho.luat(1), kho.luon_mo()).hoi("m.youtube.com")["cho"]
+
+
+def test_ba_me_nhan_cho_con(kho, me, an, binh):
+    me.post("/nhan-con", data={"con": 1, "chu": "Tắt máy <b>ăn cơm</b> nhé"})
+    for trang in (an.get("/be").text, an.get("/be/yeu-cau").text, me.get("/yeu-cau").text):
+        assert "Tắt máy &lt;b&gt;ăn cơm&lt;/b&gt; nhé" in trang
+    assert "ăn cơm" not in binh.get("/be").text and "Đang gửi tới máy con" in me.get("/yeu-cau").text
+    for sai in ("", "   ", "x" * 201):
+        me.post("/nhan-con", data={"con": 1, "chu": sai})
+    assert an.post("/nhan-con", data={"con": 2, "chu": "x"}).status_code != 200 and len(kho.loi_nhan(1)) == 1 and not kho.loi_nhan(2)
+    kho.xoa_du_lieu(1, 1, "")
+    assert not kho.loi_nhan(1)
 
 
 def test_doi_ban_dong_hanh(kho, me, an):
@@ -108,7 +150,7 @@ def test_trang_cua_be_chi_danh_cho_be(app, me, an):
 
 def test_be_khong_thay_gi_cua_anh_em(an, binh):
     chu_an = "".join(an.get(d + duoi).text for d in TRANG for duoi in ("", "?con=2", "?child_id=2"))
-    chu_an = re.sub(r'<details class="co-gi">.*?</details>', "", chu_an, flags=re.S)  # danh sách trang của từng nhóm, nhà nào cũng như nhau
+    chu_an = re.sub(r'<details class="co-gi".*?</details>', "", chu_an, flags=re.S)  # danh sách trang của từng nhóm, nhà nào cũng như nhau
     for cua_binh in ("Bình", "Laptop", "kimdong.com.vn", "Muộn rồi, mai con chơi tiếp"):
         assert cua_binh not in chu_an
     assert "kimdong.com.vn" in binh.get("/be").text

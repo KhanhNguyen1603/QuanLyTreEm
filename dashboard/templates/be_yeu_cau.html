@@ -48,10 +48,11 @@
     </section>
   </div>
   {# Tự lấy câu trả lời mới mỗi 15 giây; không thay phần có ô nhập để khỏi mất chữ bé đang gõ. #}
+  <div class="chong">{% if nhan %}<section class="the khung"><h2>{{ ten_ph }} nhắn em</h2>{% include "_nhan_be.html" %}</section>{% endif %}
   <section class="the khung" id="da-gui" hx-get="/be/yeu-cau?trang={{ ds.trang }}" hx-select="#da-gui" {% if dang_xin %}hx-select-oob="#xin-gio"{% endif %} hx-swap="outerHTML" hx-trigger="every 15s">
     <h2>Em đã gửi</h2>
     {% for y in ds %}{% include "_yeu_cau_be.html" %}{% else %}<p class="mo">Em chưa gửi yêu cầu nào.</p>{% endfor %}
     {% with ds_trang = ds, duong = '/be/yeu-cau?', neo = '#da-gui' %}{% include "_trang.html" %}{% endwith %}
-  </section>
+  </section></div>
 </div>
 {% endblock %}

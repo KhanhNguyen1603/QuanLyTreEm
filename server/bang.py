@@ -64,6 +64,7 @@ policies = Table(
     Column("schedule", JSON, nullable=False),
     Column("categories", JSON, nullable=False),
     Column("limits", JSON, nullable=False, server_default="{}"),  # {nhóm: số phút một ngày}, không có là không giới hạn (Q29)
+    Column("web_groups", JSON, nullable=False, server_default="{}"),  # {tên miền: nhóm} ba mẹ tự xếp, thắng bảng phan_loai.csv (Q34)
 )
 policy_apps = Table(
     "policy_apps", meta,
@@ -107,6 +108,15 @@ kept_usage = Table(  # Q15: số giây đã dùng và được cộng hôm nay, 
     Column("used_sec", Integer, nullable=False),
     Column("granted_sec", Integer, nullable=False),
     Column("by_group", JSON, nullable=False, server_default="{}"),
+)
+messages = Table(  # ba mẹ nhắn cho con (Q35)
+    "messages", meta,
+    Column("id", Integer, primary_key=True),
+    _con(index=True),
+    Column("text", MaHoa("messages.text"), nullable=False),
+    Column("sent_at", String, nullable=False),
+    Column("shown_at", String),  # lúc máy của con báo đã hiện
+    sqlite_autoincrement=True,  # máy của con nhớ số lớn nhất đã hiện, nên không dùng lại id cũ
 )
 requests = Table(
     "requests", meta,

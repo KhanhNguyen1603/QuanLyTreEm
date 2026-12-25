@@ -15,7 +15,7 @@ MUC = [  # (việc, chữ). Mục đầu cũng là việc của bấm trái.
     ("ghi_nhan", "Ứng dụng này ghi nhận gì về em"),
 ]
 
-XEM_THU = [("khoi_dong", "Thông báo khởi động"), ("bi_chan", "Bị chặn"), ("nhac_chan", "Mở lại trang bị chặn"), ("canh_bao_10", "Còn 10 phút"), ("canh_bao_5", "Còn 5 phút"),
+XEM_THU = [("khoi_dong", "Thông báo khởi động"), ("bi_chan", "Bị chặn"), ("nhac_chan", "Mở lại trang bị chặn"), ("loi_nhan", "Ba mẹ nhắn"), ("canh_bao_10", "Còn 10 phút"), ("canh_bao_5", "Còn 5 phút"),
            ("canh_bao_1", "Còn 1 phút"), ("dem_nguoc", "Đếm ngược 60 giây"), ("ghep_doi", "Ghép đôi (cho ba mẹ)")]
 
 

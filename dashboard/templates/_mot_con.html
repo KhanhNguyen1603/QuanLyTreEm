@@ -26,7 +26,7 @@
   </div>
   {% endfor %}
   {% for m in t.may if m.app or m.trang %}<div class="dang-dung">
-    {%- if m.app %}{{ hinh_ten(m.app, t.nhom_app.get(m.app, 'chua_phan_loai')) }}{% else %}{{ hinh_ten(m.trang, nhom_web(m.trang), True) }}{% endif %}
+    {%- if m.app %}{{ hinh_ten(m.app, t.nhom_app.get(m.app, 'chua_phan_loai')) }}{% else %}{{ hinh_ten(m.trang, nhom_web(m.trang, t.web_groups), True) }}{% endif %}
     <p>{% if m.app %}Đang dùng <b>{{ m.app }}</b>{% endif %}{% if m.app and m.trang %}<br>{% endif %}
       {%- if m.trang %}<small>Trang gần nhất: <span class="ten-mien">{{ m.trang }}</span>, {{ luc(m.trang_luc) }}</small>{% endif %}</p></div>{% endfor %}
   <div class="con-so">
@@ -49,6 +49,7 @@
     {{ nut('mo-khoa', 'Mở khóa', 'mo-khoa', 'xanh', not dang_khoa) }}
     {{ nut('khoa', 'Khóa ngay', 'khoa', 'do', dang_khoa or not t.may) }}
   </div>
+  <a class="nut trang rong nhan-con" href="/yeu-cau?con={{ id }}#nhan">{{ bt('gui') }}Nhắn cho {{ t.con.name }}</a>
   <p class="tin" role="status">{{ tin or '' }}</p>
   <ul class="may">
     {% for m in t.may %}<li class="{{ 'bat' if m.online }}">{{ bt('may') }}<span>{{ m.name }}<br><small>{% if m.online %}đang bật{% if m.state == 'khoa' %}, đã khóa{% endif %}{% if m.dung is not none %}, đã dùng {{ m.dung | phut }}{% endif %}{% if m.luat_moi is not none %}<br>{{ 'đã nhận luật mới nhất' if m.luat_moi else 'chưa nhận luật mới' }}{% endif %}{% else %}tắt hoặc mất mạng từ {{ luc(m.last_seen) }}{% endif %}</small></span></li>{% endfor %}

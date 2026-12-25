@@ -55,9 +55,19 @@ def gan(app, c):
 
     # ---------- Yêu cầu ----------
     @app.get("/yeu-cau", response_class=HTMLResponse)
-    def trang_yeu_cau(request: Request, trang: int = 1, nguoi=phu_huynh):
-        return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True),
-                  da_xong=kho.yeu_cau(nguoi["id"], False, trang))
+    def trang_yeu_cau(request: Request, trang: int = 1, con: int | None = None, nguoi=phu_huynh):
+        ds = kho.con_cua(nguoi["id"])
+        return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True), da_xong=kho.yeu_cau(nguoi["id"], False, trang),
+                  ds_con=ds, con=con, nhan=sorted(({**n, "con": x} for x in ds for n in kho.loi_nhan(x["id"])), key=lambda n: -n["id"])[:10])
+
+    @app.post("/nhan-con")
+    def nhan_con(request: Request, con: int = Form(...), chu: str = Form(""), nguoi=phu_huynh):
+        ten = kho.mot_con(nguoi["id"], con)["name"]
+        try:
+            kho.nhan_con(nguoi["id"], con, chu)
+        except DuLieuSai as loi:
+            return c.ve_trang(request, f"/yeu-cau?con={con}#nhan", str(loi), True)
+        return c.ve_trang(request, f"/yeu-cau?con={con}#nhan", f"Đã gửi cho {ten}.")
 
     @app.post("/yeu-cau/{id_}")
     def tra_loi(request: Request, id_: int, quyet_dinh: str = Form(...), phut: int = Form(15),
@@ -109,7 +119,7 @@ def gan(app, c):
     def ung_dung(request: Request, con: int | None = None, nguoi=phu_huynh):
         ds, x = chon_con(nguoi, con)
         return ve(request, "ung_dung.html", nguoi, ds=ds, x=x, luat=kho.luat(x["id"]) if x else None,
-                  apps=kho.ds_ung_dung(x["id"]) if x else [], luon_mo=kho.luon_mo())
+                  apps=kho.ds_ung_dung(x["id"]) if x else [], luon_mo=kho.luon_mo(), web_dung=kho.web_da_dung(x["id"]) if x else [])
 
     @app.post("/con/{child_id}/gioi-han")
     def gioi_han(request: Request, child_id: int, muc: str = Form(...), phut: int = Form(...), nguoi=phu_huynh):
@@ -121,6 +131,21 @@ def gan(app, c):
         if c.la_htmx(request):
             return ve(request, "_gio_nhom.html", nguoi, x={"id": child_id}, muc=muc, ten=tinh.TEN_NHOM[muc], luat=kho.luat(child_id), doi_xong=True)
         return RedirectResponse(duong, 303)
+
+    @app.post("/con/{child_id}/nhom-web/{viec}")
+    def nhom_web(request: Request, child_id: int, viec: str, nhom: str = Form(...), muc: str = Form(...), nguoi=phu_huynh):
+        if viec not in ("them", "bo"):
+            raise KhongCo
+        loi = False
+        try:
+            ten = kho.dat_nhom_web(nguoi["id"], child_id, muc, nhom, viec == "them", ip(request))
+            tin = f"Đã thêm {ten} vào nhóm {tinh.TEN_NHOM[nhom]}." if viec == "them" else f"Đã trả {ten} về nhóm cũ." if nhom == "chua_phan_loai" else f"Đã bỏ {ten} khỏi nhóm {tinh.TEN_NHOM[nhom]}."
+        except DuLieuSai as sai:
+            tin, loi = str(sai), True
+        if c.la_htmx(request):  # vẽ cả trang, trình duyệt tự lấy đúng ô của nhóm và danh sách trang riêng
+            return ve(request, "ung_dung.html", nguoi, ds=kho.con_cua(nguoi["id"]), x=kho.mot_con(nguoi["id"], child_id), luat=kho.luat(child_id),
+                      apps=kho.ds_ung_dung(child_id), luon_mo=kho.luon_mo(), web_dung=kho.web_da_dung(child_id), mo_nhom=nhom, tin_nhom=tin)
+        return c.ve_trang(request, f"/ung-dung?con={child_id}#theo-nhom", tin, loi)
 
     @app.post("/con/{child_id}/{loai}")
     def bat_tat(request: Request, child_id: int, loai: str, muc: str = Form(...), cho: bool = Form(...), nguoi=phu_huynh):

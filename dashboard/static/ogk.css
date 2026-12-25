@@ -313,8 +313,15 @@ input[type=range]::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 4
 .muc-ds .co-gi summary small { display: inline; font-weight: 500; } .co-gi h3 { margin: .8rem 0 .3rem; font: 700 1.0625rem var(--tieu-de); } .co-gi p { margin: .6rem 0 0; }
 .co-gi ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 15rem; overflow-y: auto; }
 .muc-ds .co-gi ul li { display: inline-flex; gap: .4rem; min-height: 0; padding: .3rem .7rem .3rem .4rem; border: 0; border-radius: 99px; background: #f1f6fa; font-weight: 600; font-size: .9375rem; }
+.muc-ds .co-gi ul li.rieng { background: #fff3cf; } .muc-ds .co-gi li:has(.bo-ra) { padding-right: .15rem; } .bo-ra { display: flex; }
+.bo-ra button { width: 1.9rem; height: 1.9rem; border: 0; border-radius: 50%; background: none; color: var(--mo); font: 700 1.15rem/1 Nunito, sans-serif; cursor: pointer; } .bo-ra button:hover { background: var(--do-nhat); color: var(--do-chu); }
+.co-gi .them-web { margin-top: .75rem; } .co-gi .tin { font-weight: 700; }
 .muc-ds .co-gi .hinh-nhom { display: grid; width: 1.6rem; height: 1.6rem; } .co-gi .chu-cai { font-size: .9rem; }
 .hinh-doi { width: 1.6rem; height: 1.6rem; object-fit: contain; flex: none; }
+.cuon { max-height: 32rem; overflow-y: auto; padding-right: .4rem; }
+.nhan-ds { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; } .nhan-ds li { display: flex; align-items: center; gap: .6rem; }
+.nhan-ds p { margin: 0; padding: .55rem .9rem; border-radius: 18px; background: var(--troi-nhat); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .nhan-ds small { display: block; font-weight: 500; color: var(--mo); font-size: .9375rem; }
+.nhan-con { margin: .5rem 0 0; }
 .dang-dung { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; padding: .6rem .9rem; border-radius: 18px; background: var(--troi-nhat); }
 .dang-dung .hinh-nhom { width: 2.6rem; height: 2.6rem; } .dang-dung p { margin: 0; line-height: 1.35; } .dang-dung small { color: var(--mo); font-size: .9375rem; }
 .dong-tg { list-style: none; margin: .75rem 0 0; padding: 0 .5rem 0 0; max-height: 30rem; overflow-y: auto; }

@@ -21,6 +21,7 @@
     {% if t.may %}<a class="nut vang rong" href="/be/yeu-cau">{{ bt('cong') }}Xin thêm giờ</a>{% endif %}
   </section>
   <div class="chong">
+    {% if nhan %}<section class="the khung"><h2>{{ ten_ph }} nhắn em</h2>{% include "_nhan_be.html" %}</section>{% endif %}
     {% for y in yeu_cau %}<section class="the khung"><h2>Yêu cầu mới nhất</h2>{% include "_yeu_cau_be.html" %}
       <p class="giua"><a href="/be/yeu-cau">Xem tất cả yêu cầu</a></p></section>{% endfor %}
     {% if t.nhom %}<section class="the khung">
@@ -45,7 +46,7 @@
     </section>
     {% if b.ten_mien or b.mien_nen %}<section class="the khung">
       <h2>Trang web em đã mở</h2>
-      <ul class="be-app be-trang">{% for ten, luot in b.ten_mien %}{% set nhom = nhom_web(ten) %}<li>{{ hinh_ten(ten, nhom, True) }}<div><p><b class="ten-mien">{{ ten }} <small>{{ TEN_NHOM[nhom] }}</small></b><span>{{ luot }} lượt</span></p></div></li>{% endfor %}</ul>
+      <ul class="be-app be-trang">{% for ten, luot in b.ten_mien %}{% set nhom = nhom_web(ten, b.web_groups) %}<li>{{ hinh_ten(ten, nhom, True) }}<div><p><b class="ten-mien">{{ ten }} <small>{{ TEN_NHOM[nhom] }}</small></b><span>{{ luot }} lượt</span></p></div></li>{% endfor %}</ul>
       {% if b.mien_nen %}<p class="chu-thich">{{ 'Còn' if b.ten_mien else 'Có' }} {{ b.mien_nen }} lượt do Windows và trình duyệt tự gọi, không phải em mở.</p>{% endif %}
     </section>{% endif %}
     {% if chan %}<section class="the khung">

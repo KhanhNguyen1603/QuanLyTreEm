@@ -442,6 +442,16 @@ def test_khoa_mo_cong_gio_doi_luat_deu_toi_may_duoi_5_giay(nha):
     doi(lambda: not dp.hoi_ten_mien("www.example.org")["cho"])
 
 
+def test_ba_me_nhan_thi_hien_mot_lan_tren_may_con(nha):
+    k = nha.sv.kho
+    k.nhan_con(nha.me, nha.con, "Ăn cơm nào  con ơi!")
+    doi(lambda: any("Ăn cơm nào con ơi!" in x for x in nha.bao))
+    nha.g.noi.gui_ngay()
+    doi(lambda: k.loi_nhan(nha.con)[0]["shown_at"])
+    nha.g.noi.gui_ngay()
+    assert sum("Ăn cơm nào con ơi!" in x for x in nha.bao) == 1
+
+
 def test_xin_gio_me_duyet_be_thay_cau_tra_loi(nha):
     k, dp = nha.sv.kho, nha.g.dp
     nha.g.lenh("xin 30")

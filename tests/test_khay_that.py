@@ -172,6 +172,10 @@ def mo_lai_trang_bi_chan(n):
     trang_bi_chan(n)
 
 
+def ba_me_nhan(n):
+    n.dp._gui("mo", "loi_nhan", {"ds": [["18:30", "Ăn cơm nào con ơi!"]]})
+
+
 VIEC = {  # tên: (cách làm dịch vụ giao việc đó, cửa sổ phải mở, chữ phải thấy)
     "trang bị chặn": (trang_bi_chan, "bi_chan", "example.com"),
     "mở lại trang bị chặn": (mo_lai_trang_bi_chan, "nhac_chan", "example.com"),
@@ -183,6 +187,7 @@ VIEC = {  # tên: (cách làm dịch vụ giao việc đó, cửa sổ phải m�
     "trò chơi còn 5 phút": (nhom_con(5), "canh_bao_nhom", "Trò chơi còn 5 phút"),
     "trò chơi hết giờ": (nhom_con(0), "bi_chan", "Đã hết 45 phút Trò chơi hôm nay"),
     "ba mẹ cho thêm giờ": (ba_me_tra_loi, "tra_loi", "15 phút"),
+    "ba mẹ nhắn": (ba_me_nhan, "loi_nhan", "Ăn cơm nào con ơi!"),
     "ba mẹ trả lời báo nhầm": (ba_me_tra_loi_bao_nham, "tra_loi", "example.com"),
 }
 
@@ -204,7 +209,7 @@ def test_viec_nao_dich_vu_giao_cung_co_trong_bang_thu():
     from pathlib import Path
     ma = Path(chinh.__file__).parent.parent.joinpath("dieu_phoi.py").read_text(encoding="utf-8")
     giao = set(re.findall(r'_gui\("mo", f?"(\w+?)(?:_\{.*?\})?"', ma))
-    assert giao == {"dem_nguoc", "canh_bao", "canh_bao_nhom", "con_gio", "tra_loi", "bi_chan", "nhac_chan"}
+    assert giao == {"dem_nguoc", "canh_bao", "canh_bao_nhom", "con_gio", "tra_loi", "bi_chan", "nhac_chan", "loi_nhan"}
     assert giao - {"con_gio"} <= {re.sub(r"_\d+$", "", c) for _, c, _ in VIEC.values()}  # con_gio thử ở test khóa máy
 
 

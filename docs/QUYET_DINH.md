@@ -275,3 +275,15 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Bị loại:** cho bớt về 0, vì máy khóa ngay lúc trẻ đang làm dở; việc đó đã có Khóa ngay.
 - **Lưu ý:** ghi bằng sự kiện `override_granted` với `duration_sec` âm, vì đề chỉ cho chín loại sự kiện.
 - **Đổi ở đâu:** `bot_gio` trong `server/kho.py`, `tru_lan_bot` trong `server/tinh.py`.
+
+### Q34. Ba mẹ thêm, bỏ trang web trong từng nhóm
+- **Chọn:** mỗi bộ luật có thêm bảng `web_groups` {tên miền: nhóm}, thắng bảng `phan_loai.csv`. Bỏ một trang có sẵn thì nó thành "chưa phân loại".
+- **Ai chốt:** sinh viên yêu cầu; cách làm do AI chọn.
+- **Tương thích:** gói luật kèm thêm mục `theo_nhom` trong `domains`, để agent bản cũ vẫn chặn đúng. Số phút của nhóm thì chỉ agent từ bản 1.3 mới tính cho trang tự thêm.
+- **Đổi ở đâu:** `dat_nhom_web` trong `server/kho.py`, `nhom_cua` trong `agent/tinh_toan/ten_mien.py`.
+
+### Q35. Ba mẹ nhắn cho con
+- **Chọn:** chỉ nhắn chữ, tối đa 200 chữ cái, một chiều. Máy của con hiện khung có nút "Em biết rồi"; con cũng xem lại được trên web. Mã hóa trong database, giữ 90 ngày, xóa cùng dữ liệu của con.
+- **Ai chốt:** sinh viên ("chỉ cần nhắn tin thôi").
+- **Bị loại:** giọng nói và hình ảnh, vì là dữ liệu nhạy cảm của trẻ, trái với tối thiểu dữ liệu (NT2).
+- **Đổi ở đâu:** `nhan_con` trong `server/kho.py`, `LoiNhan` trong `agent/khay/cua_so_be.py`.
