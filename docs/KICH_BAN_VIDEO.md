@@ -1,148 +1,287 @@
-# Kịch bản video demo hai máy, 5 đến 7 phút
+# Kịch bản quay video demo hai máy, nguyên văn từng câu
 
-Nộp ở `demo/video.mp4`, có thuyết minh hoặc phụ đề tiếng Việt. Đề giới hạn 5 đến 7 phút, nên bám đúng cột thời lượng.
+Tổng 6:52, đúng giới hạn 5 đến 7 phút của đề. Nộp ở `demo/video.mp4`, có thuyết minh hoặc phụ đề tiếng Việt.
 
-| Gọi là | Máy nào | Đăng nhập Windows | Mở sẵn |
+**Cách đọc:** số 3.2 là cảnh 3, câu 2. Chữ **đậm** ở cột máy là chữ đúng như trên màn hình. Chữ trong `khung` là thứ phải gõ. Làm xong động tác rồi mới nói, đừng vừa rê chuột vừa nói.
+
+## 1. Phân vai cho 4 người
+| Người | Dẫn cảnh | Diễn thêm | Ngồi ở |
 |---|---|---|---|
-| **MÁY MẸ** | Laptop chạy `OGK-Server.exe` | Tài khoản của mình | Web `https://127.0.0.1:8443`, tài khoản `me.lan@example.com` |
-| **MÁY CON** | Máy Windows thứ hai (hoặc máy ảo) | `Be` (cảnh 2 và 11 dùng tài khoản quản trị) | Màn hình nền, trình duyệt Edge |
-| **ĐIỆN THOẠI** | Cùng Wi-Fi | | Web của mẹ, địa chỉ ở dòng "Máy khác" |
+| **Người 1** | 1, 2, 11 | | Bấm giờ, canh hình |
+| **Người 2** | 5, 6 | **MẸ** | Máy mẹ và điện thoại |
+| **Người 3** | 3, 4 | **CON** | Máy con |
+| **Người 4** | 7, 8, 9, 10, 12 | | Đọc lời, kiểm danh sách |
 
-Phân vai: **A** ngồi máy mẹ, **B** ngồi máy con, **C** đọc lời, **D** quay và bấm giờ. Lời để trong ngoặc kép, đọc gần đúng ý là được.
+Không cần quay mặt. Câu của MẸ và CON nên nói ngay lúc quay cho tự nhiên. Câu dẫn của Người 1 đến 4 thu âm riêng rồi ghép vào cũng được, tiếng sẽ sạch hơn.
 
-## 1. Chuẩn bị trước một ngày
-- [ ] Hai máy cùng một Wi-Fi. Dùng Wi-Fi phát từ điện thoại là chắc nhất, Wi-Fi trường hay chặn các máy thấy nhau.
-- [ ] Cả hai máy dùng đúng bản mới nhất ở trang Releases. Máy con bản cũ thì không có tin nhắn, nghỉ mắt, tạm nghỉ.
-- [ ] Chủ của máy con đồng ý cho cài. Tài khoản chính của họ đã **Sign out**, không phải Switch user.
-- [ ] Máy con đã cài bước 1 của `OGK-CaiMayBe.exe`, **chưa ghép** (để quay cảnh 2).
-- [ ] Tải sẵn phần mềm quay màn hình (OBS) trên cả hai máy, quay thử 10 giây, nghe lại tiếng.
-- [ ] Chép `notepad.exe` từ `C:\Windows\System32` ra Desktop của `Be`, đổi tên thành `game.exe`.
-- [ ] Chạy thử trọn kịch bản một lần, bấm giờ.
+## 2. Chuẩn bị
+### Trước một ngày
+- [ ] Cả hai máy cài **bản mới nhất** ở trang Releases.
+- [ ] Hai máy và điện thoại cùng dùng Wi-Fi phát từ một điện thoại.
+- [ ] Chủ máy con đồng ý cho cài. Tài khoản chính của họ đã **Sign out**, không phải Switch user.
+- [ ] Máy con: đã cài (mục `1` của `OGK-CaiMayBe.exe`) nhưng **chưa ghép**. Lỡ ghép rồi thì trên web vào **Con và máy**, bấm vào máy đó, **Gỡ**.
+- [ ] Cả hai máy cài OBS, quay thử 10 giây, nghe lại tiếng.
+- [ ] Đọc to cả kịch bản một lần, bấm giờ.
 
-## 2. Chuẩn bị ngay trước khi quay
-| Việc | Máy | Làm ở đâu |
-|---|---|---|
-| Lịch hôm nay của An tô xanh đủ giờ quay | Mẹ | Giờ dùng, kéo ô xanh, Lưu |
-| Hạn mức còn ít nhất 60 phút | Mẹ | Giờ dùng |
-| Mạng xã hội: **Chặn**. Notepad: **Chặn** | Mẹ | Ứng dụng và web. Chưa thấy Notepad thì mở Notepad một lần ở máy con |
-| Tắt thông báo Zalo, Messenger, email | Cả hai | Windows: bật Do not disturb |
-| Đóng tab và ứng dụng không liên quan | Cả hai | |
-| Che hoặc cuộn khuất dòng **Mật khẩu chung** trong cửa sổ server | Mẹ | |
-| Bật đồng hồ có giây trong khung hình | Cả hai | Mở `time.is` hoặc để điện thoại bấm giờ cạnh máy |
+### Tệp cho cảnh 4 (làm sau khi ghép máy, trước khi quay cảnh 4)
+1. Đăng nhập `Be`, chép `C:\Windows\System32\notepad.exe` ra Desktop, đổi tên thành `soan-thao.exe`.
+2. Mở `soan-thao.exe` một lần rồi đóng. Đợi khoảng một phút.
+3. Trên web, vào **Ứng dụng và web**, thấy **Notepad** thì bấm **Chặn**.
+4. Mở File Explorer, View, Show, bật **File name extensions** để thấy đuôi `.exe`.
+5. Thử trước một lần với bản chép khác, để chắc là bị chặn.
 
-**Cách quay:** mỗi máy tự quay màn hình bằng OBS, lúc bắt đầu cả hai cùng vỗ tay một cái để sau này ghép cho khớp tiếng. Khi dựng, đặt hai màn hình cạnh nhau: mẹ bên trái, con bên phải.
+### Ngay trước khi quay
+| Việc | Ở đâu |
+|---|---|
+| Lịch hôm nay của An tô xanh đủ giờ quay, An còn khoảng 60 phút | Máy mẹ, **Giờ dùng**, rồi **Lưu** |
+| `tiktok.com` đang **Chặn** | Máy mẹ, **Ứng dụng và web**, cột phải |
+| Trả lời hết yêu cầu cũ của An | Máy mẹ, **Yêu cầu** |
+| Bật Do not disturb, đóng Zalo, Messenger, email | Cả hai máy |
+| Cuộn cửa sổ server cho khuất dòng **Mật khẩu chung** | Máy mẹ |
+| Mở `time.is` ở góc màn hình để có đồng hồ giây | Cả hai máy |
+| Phóng to chữ trình duyệt 125% | Cả hai máy |
 
-## 3. Các cảnh chính
+### Cách quay hai máy cho khớp
+1. Cả hai máy bấm quay OBS.
+2. Người 1 đếm "ba, hai, một" rồi vỗ tay một cái thật to. Tiếng vỗ dùng để khớp hai video khi dựng.
+3. Quay xong mỗi cảnh thì đợi 3 giây rồi mới bấm tắt.
+4. Khi dựng: máy mẹ bên trái, máy con bên phải, mỗi bên có nhãn chữ. Bên nào đang thao tác thì phóng to hơn.
 
-### Cảnh 1. Giới thiệu (0:00 đến 0:30)
-- **Hình:** sơ đồ `docs/anh/so-do-kien-truc.png`, chỉ lần lượt vào dịch vụ, khay, server, web.
-- **C đọc:** "Đây là OGK, công cụ giúp ba mẹ quản lý giờ dùng máy của con từ 6 đến 11 tuổi. OGK không theo dõi lén: con luôn thấy nó đang chạy, biết vì sao bị chặn, và xem được đúng những gì ba mẹ xem. Bên trái là máy của mẹ, bên phải là máy của con."
-
-### Cảnh 2. Ghép máy (0:30 đến 1:10)
-| Bước | Máy | Bấm gì | Phải thấy |
+## 3. Bảng thời gian
+| Cảnh | Thời gian | Nội dung | Ai |
 |---|---|---|---|
-| 1 | Mẹ | **Con và máy**, ở An bấm **Ghép thêm máy** | Mã 8 ký tự |
-| 2 | Con (quản trị) | Mở `OGK-CaiMayBe.exe`, gõ `2`, gõ địa chỉ "Máy khác" của máy mẹ | Dấu vân CA |
-| 3 | Cả hai | Đưa hai dấu vân cạnh nhau | Giống nhau |
-| 4 | Con | Gõ mã, chọn tài khoản `Be`, đánh dấu đồng ý, bấm ghép | "Đã ghép xong" |
-| 5 | Con | Sign out, đăng nhập `Be` | Lời chào của OGK, biểu tượng trên thanh tác vụ |
-- **C đọc:** "Mã chỉ dùng một lần trong 10 phút. Người lớn so dấu vân để chắc là đúng server, rồi bấm đồng ý, lúc này được ghi lại. Con đăng nhập thì OGK chào ngay. OGK không có chế độ ẩn."
-- **Cắt:** đoạn đăng nhập Windows, ghi chữ "tua nhanh".
+| 1 | 0:00 đến 0:28 | Mở đầu | NGƯỜI 1 |
+| 2 | 0:28 đến 1:14 | Ghép hai máy | NGƯỜI 1. MẸ |
+| 3 | 1:14 đến 1:56 | Chặn trang web | NGƯỜI 3. CON |
+| 4 | 1:56 đến 2:24 | Đổi tên ứng dụng để lách | NGƯỜI 3. CON |
+| 5 | 2:24 đến 3:06 | Xin thêm giờ (QUAY LIỀN, KHÔNG CẮT) | NGƯỜI 2. CON, MẸ |
+| 6 | 3:06 đến 3:52 | Nhắn tin và nhiệm vụ | NGƯỜI 2. MẸ, CON |
+| 7 | 3:52 đến 4:24 | Mẹ và con thấy cùng số liệu | NGƯỜI 4 |
+| 8 | 4:24 đến 5:06 | Hết giờ thì khóa máy | NGƯỜI 4. MẸ, CON |
+| 9 | 5:06 đến 5:28 | Rút mạng | NGƯỜI 4. CON |
+| 10 | 5:28 đến 6:02 | Lùi đồng hồ 3 giờ | NGƯỜI 4. CON |
+| 11 | 6:02 đến 6:26 | Gỡ cài đặt (quay CUỐI CÙNG) | NGƯỜI 1. MẸ |
+| 12 | 6:26 đến 6:52 | Hạn chế và kết | NGƯỜI 4, cả nhóm |
 
-### Cảnh 3. Chặn trang web (1:10 đến 1:50)
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Con | Mở Edge, gõ `wikipedia.org` | Trang mở bình thường |
-| 2 | Con | Tab mới, gõ `tiktok.com` | Trang không mở, cửa sổ OGK ở góc phải nói lý do và ai đặt luật |
-| 3 | Con | Đóng cửa sổ, đợi 10 giây, mở lại `tiktok.com` | Khung nhắc nhỏ |
-| 4 | Dựng phim | Chèn ảnh `docs/anh/tcpdump-dns.png` 5 giây | Dòng `NXDomain` |
-- **C đọc:** "Con mở tiktok, máy phải hỏi địa chỉ trang đó. OGK nhận câu hỏi ngay trên máy và trả lời là không có tên này, nên trang không mở. Đây là gói tin bắt được: hỏi ở 127.0.0.1, trả về NXDOMAIN, không gói nào ra mạng."
+## 4. Từng cảnh, từng câu
+### Cảnh 1. Mở đầu
+**Thời gian:** 0:00 đến 0:28 (28 giây). **Dẫn: NGƯỜI 1.**
 
-### Cảnh 4. Đổi tên ứng dụng vẫn bị chặn (1:50 đến 2:10)
-- **B làm:** mở `game.exe` trên Desktop.
-- **Phải thấy:** cửa sổ Notepad tắt trong khoảng một giây, OGK hiện "Ứng dụng này đang bị chặn".
-- **C đọc:** "Đây là Notepad đã đổi tên thành game. OGK vẫn nhận ra, vì so mã SHA-256 của nội dung tệp chứ không chỉ so tên."
+**Hình:** 4 giây đầu là logo OGK và tên nhóm, sau đó là ảnh `docs/anh/so-do-kien-truc.png` phóng to đầy màn hình.
 
-### Cảnh 5. Xin thêm giờ, KHÔNG CẮT (2:10 đến 2:55)
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Con | Chuột phải biểu tượng OGK, **Xin thêm giờ**, chọn 15 phút, lý do, **Gửi** | "Đã gửi cho Mẹ Lan" |
-| 2 | Điện thoại | Mở Tổng quan, đợi yêu cầu hiện (tối đa 15 giây) | "Xin thêm 15 phút" |
-| 3 | Điện thoại | D đếm to "ba, hai, một", bấm **Cho 15 phút** | |
-| 4 | Con | Nhìn đồng hồ có giây | Khung "Em được thêm 15 phút" trong 5 giây |
-- **C đọc:** "Đoạn này quay liền, không cắt. Mẹ bấm đồng ý trên điện thoại, máy con nhận trong dưới 5 giây, vì lệnh đi qua WebSocket."
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 1.1 | Logo OGK, chữ "Nhóm ... , môn Mạng máy tính" | Giữ nguyên | **NGƯỜI 1** | "Chào thầy, nhóm em xin giới thiệu OGK, công cụ giúp ba mẹ quản lý giờ dùng máy tính của con từ sáu đến mười một tuổi." |
+| 1.2 | Sơ đồ kiến trúc, chuột khoanh khối "Máy của trẻ" | Giữ nguyên | **NGƯỜI 1** | "Trên máy của con có một dịch vụ Windows để đếm giờ và chặn, cùng một biểu tượng nhỏ để nói chuyện với con." |
+| 1.3 | Chuột khoanh khối "Máy chạy server" | Giữ nguyên | **NGƯỜI 1** | "Trên máy của mẹ là server và trang web." |
+| 1.4 | Ghép hai màn hình cạnh nhau, có chữ MÁY MẸ và MÁY CON | Giữ nguyên | **NGƯỜI 1** | "Bên trái là máy mẹ, bên phải là máy con. OGK không theo dõi lén: con luôn biết nó đang chạy." |
 
-### Cảnh 6. Nhắn tin và nhiệm vụ (2:55 đến 3:35)
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Mẹ | Tổng quan, **Nhắn cho An**, gõ "Ăn cơm nào con ơi!", **Gửi** | |
-| 2 | Con | | Khung "Mẹ Lan nhắn em" |
-| 3 | Con | Bấm **Trả lời**, gõ "Dạ, con xuống ngay" | Tin hiện bên máy mẹ |
-| 4 | Mẹ | Mục Nhiệm vụ: giao "Dọn phòng", thưởng 15 phút | Máy con báo có nhiệm vụ |
-| 5 | Con | Trang của em, bấm **Em làm xong** | |
-| 6 | Mẹ | Bấm **Thưởng 15 phút** | Số phút của An tăng |
-- **C đọc:** "Ba mẹ và con nhắn cho nhau được, và con làm việc nhà thì được thưởng giờ. Mẹ xem rồi mới thưởng, không tự cộng."
+### Cảnh 2. Ghép hai máy
+**Thời gian:** 0:28 đến 1:14 (46 giây). **Dẫn: NGƯỜI 1. Diễn: MẸ.**
 
-### Cảnh 7. Con xem gì, mẹ xem gì (3:35 đến 4:05)
-- **A làm:** mở **Báo cáo** của An, kéo tới **Dòng thời gian**.
-- **B làm:** bấm trái biểu tượng OGK, web tự đăng nhập, vào **Tuần này**, kéo tới **Dòng thời gian**. Sau đó vào **Luật**, kéo tới "Ba mẹ đã đổi gì".
-- **Phải thấy:** hai màn hình cùng một danh sách.
-- **C đọc:** "Hai bên thấy cùng một số liệu. OGK chỉ ghi tên trang, không ghi con xem gì trong đó. Con còn thấy ba mẹ đã đổi luật nào."
-- **Nhớ:** tài khoản này có dữ liệu mẫu, web có ghi dải "Dữ liệu mẫu". Nói rõ nếu hình có số liệu mẫu.
+**Để sẵn trước khi bấm quay:** Máy mẹ: web đang ở trang **Con và máy**. Máy con: đang ở tài khoản **quản trị**, cửa sổ `OGK-CaiMayBe.exe` đã mở, hiện menu.
 
-### Cảnh 8. Hết giờ thì khóa (4:05 đến 4:50)
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Mẹ | Bấm **−15 phút** nhiều lần tới khi còn 1 phút | "Còn 1 phút", nút không cho bớt về 0 |
-| 2 | Con | Chờ | Đồng hồ đếm ngược 60 giây |
-| 3 | Con | | Màn hình khóa Windows |
-| 4 | Mẹ | Bấm **+15 phút** | Con mở khóa dùng tiếp được |
-- **C đọc:** "OGK báo trước khi còn 10, 5 và 1 phút. Phút cuối có đếm ngược để con lưu bài rồi mới khóa."
-- **Cắt:** tua nhanh đoạn chờ, ghi chữ "tua nhanh".
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 2.1 | Bấm **Ghép thêm máy** ở thẻ của An. Hiện mã 8 ký tự | Giữ nguyên | **NGƯỜI 1** | "Đầu tiên mẹ tạo mã ghép. Mã có tám ký tự, chỉ dùng một lần và hết hạn sau mười phút." |
+| 2.2 | Cửa sổ đen của server, thấy dòng **Dấu vân CA** | Gõ `2`, Enter. Gõ địa chỉ `https://192.168.x.x:8443`, Enter. Hiện **Dấu vân CA của server** | **NGƯỜI 1** | "Trên máy con, mẹ nhập địa chỉ server rồi so dấu vân của hai bên. Giống nhau nghĩa là đúng server của nhà mình." |
+| 2.3 | Giữ nguyên | Gõ mã, **Tiếp tục**. Chọn `Be`, **Tiếp tục**. Hiện bảng "OGK ghi gì về An?" | **MẸ** | "Để mẹ xem nó ghi những gì. Tên ứng dụng, tên trang web, không đọc tin nhắn, không chụp màn hình. Mẹ đồng ý." |
+| 2.4 | Giữ nguyên | Bấm dòng "Tôi là cha mẹ hoặc người giám hộ...", bấm **Đồng ý và ghép**. Hiện **Đã ghép xong!** | **NGƯỜI 1** | "Lúc này server ghi lại sự đồng ý của mẹ." |
+| 2.5 | Trang Tổng quan: An, "Máy đang bật" | *(tua nhanh: Sign out, đăng nhập `Be`)* Góc phải hiện "Chào An! OGK đang chạy để chia giờ dùng máy." | **NGƯỜI 1** | "Con đăng nhập là OGK chào ngay. Phần mềm này không có chế độ ẩn." |
 
-### Cảnh 9. Rút mạng vẫn áp luật (4:50 đến 5:15)
-- **B làm:** tắt Wi-Fi máy con, bấm biểu tượng OGK.
-- **Phải thấy:** cửa sổ OGK ghi "Đang mất mạng", số phút vẫn đếm. Bật Wi-Fi lại thì web của mẹ thấy máy đang bật.
-- **C đọc:** "Luật nằm trên máy con và có chữ ký, nên rút mạng cũng không thoát. Có mạng lại thì gửi bù, không tính hai lần."
+### Cảnh 3. Chặn trang web
+**Thời gian:** 1:14 đến 1:56 (42 giây). **Dẫn: NGƯỜI 3. Diễn: CON.**
 
-### Cảnh 10. Chỉnh đồng hồ (5:15 đến 5:45)
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Con | Bấm OGK, đọc to số phút còn lại | Ví dụ "còn 14 phút" |
-| 2 | Con | Settings, Time, chỉnh lùi 3 giờ, nhập mật khẩu quản trị | Đồng hồ Windows lùi |
-| 3 | Con | Bấm OGK lần nữa | Số phút **không tăng** |
-| 4 | Mẹ | **Lịch sử thay đổi** | Dòng ghi giờ cũ và giờ mới |
-| 5 | Con | **Trả đồng hồ về đúng** (bật Set time automatically) | |
-- **C đọc:** "OGK đếm bằng đồng hồ chỉ chạy tới và đối chiếu với giờ server, nên lùi đồng hồ không có thêm phút nào."
+**Để sẵn trước khi bấm quay:** Máy con: Edge đang mở một tab trống. Máy mẹ: trang **Ứng dụng và web**, cột phải thấy **tiktok.com: Chặn**.
 
-### Cảnh 11. Gỡ cài đặt (5:45 đến 6:15), quay CUỐI CÙNG
-| Bước | Máy | Làm gì | Phải thấy |
-|---|---|---|---|
-| 1 | Con (quản trị) | `OGK-CaiMayBe.exe`, gõ `3`, nhập **sai** mật khẩu | "Chưa gỡ gì" |
-| 2 | Con | Gõ `3`, nhập đúng mật khẩu phụ huynh | "Đã gỡ OGK khỏi máy này" |
-| 3 | Mẹ | **Lịch sử thay đổi** | Dòng ghi OGK đã được gỡ |
-- **C đọc:** "Gỡ phải có mật khẩu phụ huynh ngay trên máy con, và có ghi lại."
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 3.1 | Chuột chỉ vào **tiktok.com: Chặn** | Gõ `wikipedia.org`, Enter. Trang mở | **NGƯỜI 3** | "Mẹ đang chặn TikTok. Trang học tập như Wikipedia thì vẫn mở bình thường." |
+| 3.2 | Giữ nguyên | Tab mới, gõ `tiktok.com`, Enter. Edge báo không tìm thấy trang, góc phải hiện cửa sổ **OGK đã chặn** | **CON** | "Ủa, TikTok không vào được. À, OGK ghi là ba mẹ chặn riêng trang này, người đặt luật là mẹ Lan." |
+| 3.3 | Chèn ảnh `docs/anh/tcpdump-dns.png`, khoanh đỏ dòng tiktok.com và NXDomain | Giữ nguyên | **NGƯỜI 3** | "Bên trong là như thế này. Máy hỏi địa chỉ của TikTok ở một hai bảy chấm không chấm không chấm một, tức là hỏi chính OGK. OGK trả lời NXDOMAIN, nghĩa là không có tên này." |
+| 3.4 | Giữ nguyên ảnh | Giữ nguyên | **NGƯỜI 3** | "Không có gói tin nào ra ngoài mạng, và nhóm em cũng không phải giải mã HTTPS." |
 
-### Cảnh 12. Hạn chế và kết (6:15 đến 6:45)
-- **Hình:** bảng hạn chế trong báo cáo.
-- **C đọc:** "OGK chưa chống được mọi cách lách: vào thẳng bằng địa chỉ IP thì vẫn được. Nhóm chọn nói rõ, vì mục tiêu là ba mẹ và con thống nhất giờ giấc, không phải theo dõi con. Cảm ơn thầy đã xem."
+### Cảnh 4. Đổi tên ứng dụng để lách
+**Thời gian:** 1:56 đến 2:24 (28 giây). **Dẫn: NGƯỜI 3. Diễn: CON.**
 
-## 4. Dài quá 7 phút thì bỏ gì
-Bỏ theo thứ tự: cảnh 9, bước nhiệm vụ của cảnh 6, cảnh 11. **Không bỏ** cảnh 3, 4, 5, 8, 10, vì đó là các tiêu chí bắt buộc.
+**Để sẵn trước khi bấm quay:** Máy mẹ: trang **Ứng dụng và web**, cuộn tới **Notepad: Chặn**. Máy con: Desktop có tệp `soan-thao.exe` (chuẩn bị ở mục 2).
 
-## 5. Gặp trục trặc lúc quay
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 4.1 | Chuột chỉ vào **Notepad: Chặn** | Chọn `soan-thao.exe`, nhấn F2, đổi thành `game.exe`, Enter | **CON** | "Mẹ chặn Notepad rồi. Để con đổi tên nó thành game xem có qua được không." |
+| 4.2 | Giữ nguyên | Bấm đúp `game.exe`. Cửa sổ vừa mở là bị đóng, hiện **OGK đã chặn** | **CON** | "Vẫn bị chặn!" |
+| 4.3 | Giữ nguyên | Giữ cửa sổ OGK trên màn hình | **NGƯỜI 3** | "OGK không chỉ nhìn tên, mà so mã SHA hai năm sáu của nội dung tệp. Đổi tên thì nội dung không đổi, nên vẫn bị nhận ra." |
+
+### Cảnh 5. Xin thêm giờ (QUAY LIỀN, KHÔNG CẮT)
+**Thời gian:** 2:24 đến 3:06 (42 giây). **Dẫn: NGƯỜI 2. Diễn: CON, MẸ.**
+
+**Để sẵn trước khi bấm quay:** Để đồng hồ có giây trong khung hình cả hai bên. Điện thoại của mẹ đang mở Tổng quan. Máy con đã đóng hết cửa sổ OGK.
+
+| # | MÁY MẸ (điện thoại) | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 5.1 | Giữ nguyên | Chuột phải biểu tượng OGK, **Xin thêm giờ**. Chọn **15 phút**, **Em đang làm dở**, bấm **Gửi** | **CON** | "Con đang vẽ dở, con xin mẹ thêm mười lăm phút nhé." |
+| 5.2 | Điện thoại: đợi hiện **Xin thêm 15 phút** (tối đa 15 giây) | Hiện "Đã gửi cho Mẹ Lan" | **NGƯỜI 2** | "Đoạn này nhóm em quay liền, không cắt. Yêu cầu của con hiện lên điện thoại của mẹ." |
+| 5.3 | Đưa ngón tay lên nút **Cho 15 phút**, đếm xong mới bấm | Giữ nguyên | **MẸ** | "Mẹ đồng ý. Ba, hai, một, bấm!" |
+| 5.4 | Giữ nguyên | Hiện khung **Em được thêm 15 phút!** | **CON** | "Có rồi! Con cảm ơn mẹ." |
+| 5.5 | Chỉ vào đồng hồ có giây | Giữ nguyên | **NGƯỜI 2** | "Máy con nhận gần như ngay. Đề yêu cầu dưới năm giây, OGK dùng WebSocket để báo ngay, và có nhịp tim sáu mươi giây dự phòng." |
+
+### Cảnh 6. Nhắn tin và nhiệm vụ
+**Thời gian:** 3:06 đến 3:52 (46 giây). **Dẫn: NGƯỜI 2. Diễn: MẸ, CON.**
+
+**Để sẵn trước khi bấm quay:** Máy mẹ: Tổng quan. Máy con: màn hình nền.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 6.1 | Bấm **Nhắn cho An**, gõ `Ăn cơm nào con ơi!`, **Gửi** | Giữ nguyên | **MẸ** | "Tới giờ cơm rồi, mẹ nhắn cho An." |
+| 6.2 | Giữ nguyên | Hiện khung **Mẹ Lan nhắn em**. Bấm **Trả lời**, gõ `Dạ, con xuống ngay`, **Gửi** | **CON** | "Dạ, con xuống ngay." |
+| 6.3 | Tin của An hiện ra. Kéo xuống **Nhiệm vụ thưởng giờ**, **Giao nhiệm vụ mới**, gõ `Dọn phòng`, chọn **15 phút**, **Giao nhiệm vụ** | Hiện khung "Nhiệm vụ mới: Dọn phòng" | **MẸ** | "Con dọn phòng xong thì mẹ thưởng mười lăm phút nhé." |
+| 6.4 | Giữ nguyên | Vào trang của em, bấm **Em làm xong** | **CON** | "Con dọn xong rồi ạ." |
+| 6.5 | Tải lại trang, bấm **Thưởng 15 phút** | Hiện khung "Giỏi lắm! Em được thưởng 15 phút..." | **NGƯỜI 2** | "Con báo xong thì mẹ xem lại rồi mới thưởng, OGK không tự cộng giờ. Nhờ vậy, đây là công cụ để hai bên nói chuyện, chứ không chỉ để cấm." |
+
+### Cảnh 7. Mẹ và con thấy cùng số liệu
+**Thời gian:** 3:52 đến 4:24 (32 giây). **Dẫn: NGƯỜI 4.**
+
+**Để sẵn trước khi bấm quay:** Máy mẹ: **Báo cáo** của An. Máy con: màn hình nền.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 7.1 | Cuộn từ biểu đồ xuống **Dòng thời gian**, dừng lại | Bấm trái biểu tượng OGK, web tự đăng nhập. Vào **Tuần này**, cuộn tới **Dòng thời gian**, dừng lại | **NGƯỜI 4** | "Bên trái là báo cáo của mẹ, bên phải là trang của con. Hai bên thấy cùng một số liệu." |
+| 7.2 | Chỉ vào một dòng trang web | Chỉ vào đúng dòng đó | **NGƯỜI 4** | "OGK chỉ ghi tên trang và giờ mở, không ghi con xem gì trong đó. Dữ liệu tự xóa sau chín mươi ngày." |
+| 7.3 | Giữ nguyên | Vào **Luật**, cuộn tới **Ba mẹ đã đổi gì** | **NGƯỜI 4** | "Con còn xem được ba mẹ đã đổi luật nào, lúc nào. Lịch sử cũ trên màn hình là dữ liệu mẫu để minh họa." |
+
+### Cảnh 8. Hết giờ thì khóa máy
+**Thời gian:** 4:24 đến 5:06 (42 giây). **Dẫn: NGƯỜI 4. Diễn: MẸ, CON.**
+
+**Để sẵn trước khi bấm quay:** Máy con: mở Word hoặc Paint đang làm dở. Máy mẹ: Tổng quan.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 8.1 | Bấm **−15 phút** liên tiếp tới khi hiện **Còn 1 phút** | Giữ nguyên | **MẸ** | "Để quay cho nhanh, mẹ bớt giờ xuống. OGK luôn chừa lại một phút, không cho bớt về không." |
+| 8.2 | Giữ nguyên | Hiện đồng hồ đếm ngược **Em lưu bài ngay nhé!** | **CON** | "Còn một phút, con lưu bài đã." |
+| 8.3 | Giữ nguyên | *(chữ "tua nhanh")* Đồng hồ về 0, màn hình khóa Windows | **NGƯỜI 4** | "Bình thường OGK báo trước khi còn mười, năm và một phút. Phút cuối là để con lưu bài, hết giờ máy mới khóa." |
+| 8.4 | Thẻ của An: **Hết giờ hôm nay**. Bấm **+15 phút** | Đăng nhập lại, dùng tiếp được | **NGƯỜI 4** | "Mẹ cộng thêm mười lăm phút là con dùng tiếp được ngay." |
+
+### Cảnh 9. Rút mạng
+**Thời gian:** 5:06 đến 5:28 (22 giây). **Dẫn: NGƯỜI 4. Diễn: CON.**
+
+**Để sẵn trước khi bấm quay:** Máy con: màn hình nền, đang có Wi-Fi.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 9.1 | Giữ nguyên | Tắt Wi-Fi ở góc phải thanh tác vụ | **CON** | "Nếu con tắt mạng thì sao nhỉ?" |
+| 9.2 | Giữ nguyên | *(cắt chờ, tối đa 1 phút)* Chuột phải OGK, **Còn bao nhiêu giờ**. Hiện **Đang mất mạng. Giờ vẫn được đếm trên máy này.** | **NGƯỜI 4** | "Luật được lưu ngay trên máy con và có chữ ký, nên mất mạng vẫn đếm giờ, vẫn khóa đúng lịch. Có mạng lại thì gửi bù, không bị tính hai lần." |
+
+### Cảnh 10. Lùi đồng hồ 3 giờ
+**Thời gian:** 5:28 đến 6:02 (34 giây). **Dẫn: NGƯỜI 4. Diễn: CON.**
+
+**Để sẵn trước khi bấm quay:** Máy con: **đã bật lại Wi-Fi**, mở sẵn Settings, Time & language, Date & time, đã tắt "Set time automatically".
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 10.1 | Giữ nguyên | Mở cửa sổ **Còn bao nhiêu giờ**, chỉ vào số phút | **CON** | "Con còn mười bốn phút. Con lùi đồng hồ ba tiếng thì có thêm giờ không?" |
+| 10.2 | Giữ nguyên | Bấm **Change**, lùi 3 giờ, nhập mật khẩu quản trị. Mở lại cửa sổ **Còn bao nhiêu giờ** | **CON** | "Không thêm được phút nào." |
+| 10.3 | **Lịch sử thay đổi**, dòng trên cùng **Đồng hồ máy của con** | Bật lại "Set time automatically" | **NGƯỜI 4** | "OGK đếm bằng đồng hồ đơn điệu, loại chỉ chạy tới, và đối chiếu với giờ server. Việc chỉnh giờ cũng bị ghi lại cho mẹ thấy." |
+
+> **10.1:** đọc đúng số phút đang hiện trên màn hình, "mười bốn" chỉ là ví dụ.
+
+### Cảnh 11. Gỡ cài đặt (quay CUỐI CÙNG)
+**Thời gian:** 6:02 đến 6:26 (24 giây). **Dẫn: NGƯỜI 1. Diễn: MẸ.**
+
+**Để sẵn trước khi bấm quay:** Máy con: tài khoản **quản trị**, `OGK-CaiMayBe.exe` đang ở menu.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 11.1 | Giữ nguyên | Gõ `3`, nhập **sai** mật khẩu. Hiện **Mật khẩu phụ huynh chưa đúng. Chưa gỡ gì.** | **NGƯỜI 1** | "Muốn gỡ OGK phải có mật khẩu phụ huynh. Nhập sai thì không gỡ gì cả." |
+| 11.2 | Giữ nguyên | Gõ `3`, nhập đúng mật khẩu. Hiện **Đã gỡ OGK khỏi máy này** | **MẸ** | "Mẹ nhập đúng mật khẩu, máy trở lại như cũ." |
+| 11.3 | **Lịch sử thay đổi**, dòng **Gỡ cài đặt OGK** | Giữ nguyên | **NGƯỜI 1** | "Và việc gỡ cũng được ghi lại trên web." |
+
+### Cảnh 12. Hạn chế và kết
+**Thời gian:** 6:26 đến 6:52 (26 giây). **Dẫn: NGƯỜI 4, cả nhóm.**
+
+**Hình:** bảng hạn chế trong báo cáo, sau đó cảnh cả nhóm hoặc logo OGK.
+
+| # | MÁY MẸ | MÁY CON | Ai nói | Nói nguyên văn |
+|---|---|---|---|---|
+| 12.1 | Bảng hạn chế, khoanh dòng địa chỉ IP | Giữ nguyên | **NGƯỜI 4** | "Nhóm em xin nói thẳng giới hạn. Vào thẳng bằng địa chỉ IP thì vẫn lách được, và danh sách phân loại mới có hơn hai trăm mục." |
+| 12.2 | Vẫn bảng đó | Giữ nguyên | **NGƯỜI 4** | "Nhóm em chọn nói rõ giới hạn thay vì chặn bằng mọi giá, vì mục tiêu là ba mẹ và con thống nhất giờ giấc với nhau." |
+| 12.3 | Cả nhóm hoặc logo | Giữ nguyên | **CẢ NHÓM** | "Nhóm em cảm ơn thầy đã xem!" |
+
+## 5. Lời riêng từng người, để học
+### NGƯỜI 1
+- **1.1** "Chào thầy, nhóm em xin giới thiệu OGK, công cụ giúp ba mẹ quản lý giờ dùng máy tính của con từ sáu đến mười một tuổi."
+- **1.2** "Trên máy của con có một dịch vụ Windows để đếm giờ và chặn, cùng một biểu tượng nhỏ để nói chuyện với con."
+- **1.3** "Trên máy của mẹ là server và trang web."
+- **1.4** "Bên trái là máy mẹ, bên phải là máy con. OGK không theo dõi lén: con luôn biết nó đang chạy."
+- **2.1** "Đầu tiên mẹ tạo mã ghép. Mã có tám ký tự, chỉ dùng một lần và hết hạn sau mười phút."
+- **2.2** "Trên máy con, mẹ nhập địa chỉ server rồi so dấu vân của hai bên. Giống nhau nghĩa là đúng server của nhà mình."
+- **2.4** "Lúc này server ghi lại sự đồng ý của mẹ."
+- **2.5** "Con đăng nhập là OGK chào ngay. Phần mềm này không có chế độ ẩn."
+- **11.1** "Muốn gỡ OGK phải có mật khẩu phụ huynh. Nhập sai thì không gỡ gì cả."
+- **11.3** "Và việc gỡ cũng được ghi lại trên web."
+
+### NGƯỜI 2
+- **5.2** "Đoạn này nhóm em quay liền, không cắt. Yêu cầu của con hiện lên điện thoại của mẹ."
+- **5.5** "Máy con nhận gần như ngay. Đề yêu cầu dưới năm giây, OGK dùng WebSocket để báo ngay, và có nhịp tim sáu mươi giây dự phòng."
+- **6.5** "Con báo xong thì mẹ xem lại rồi mới thưởng, OGK không tự cộng giờ. Nhờ vậy, đây là công cụ để hai bên nói chuyện, chứ không chỉ để cấm."
+
+### NGƯỜI 3
+- **3.1** "Mẹ đang chặn TikTok. Trang học tập như Wikipedia thì vẫn mở bình thường."
+- **3.3** "Bên trong là như thế này. Máy hỏi địa chỉ của TikTok ở một hai bảy chấm không chấm không chấm một, tức là hỏi chính OGK. OGK trả lời NXDOMAIN, nghĩa là không có tên này."
+- **3.4** "Không có gói tin nào ra ngoài mạng, và nhóm em cũng không phải giải mã HTTPS."
+- **4.3** "OGK không chỉ nhìn tên, mà so mã SHA hai năm sáu của nội dung tệp. Đổi tên thì nội dung không đổi, nên vẫn bị nhận ra."
+
+### NGƯỜI 4
+- **7.1** "Bên trái là báo cáo của mẹ, bên phải là trang của con. Hai bên thấy cùng một số liệu."
+- **7.2** "OGK chỉ ghi tên trang và giờ mở, không ghi con xem gì trong đó. Dữ liệu tự xóa sau chín mươi ngày."
+- **7.3** "Con còn xem được ba mẹ đã đổi luật nào, lúc nào. Lịch sử cũ trên màn hình là dữ liệu mẫu để minh họa."
+- **8.3** "Bình thường OGK báo trước khi còn mười, năm và một phút. Phút cuối là để con lưu bài, hết giờ máy mới khóa."
+- **8.4** "Mẹ cộng thêm mười lăm phút là con dùng tiếp được ngay."
+- **9.2** "Luật được lưu ngay trên máy con và có chữ ký, nên mất mạng vẫn đếm giờ, vẫn khóa đúng lịch. Có mạng lại thì gửi bù, không bị tính hai lần."
+- **10.3** "OGK đếm bằng đồng hồ đơn điệu, loại chỉ chạy tới, và đối chiếu với giờ server. Việc chỉnh giờ cũng bị ghi lại cho mẹ thấy."
+- **12.1** "Nhóm em xin nói thẳng giới hạn. Vào thẳng bằng địa chỉ IP thì vẫn lách được, và danh sách phân loại mới có hơn hai trăm mục."
+- **12.2** "Nhóm em chọn nói rõ giới hạn thay vì chặn bằng mọi giá, vì mục tiêu là ba mẹ và con thống nhất giờ giấc với nhau."
+
+### MẸ
+- **2.3** "Để mẹ xem nó ghi những gì. Tên ứng dụng, tên trang web, không đọc tin nhắn, không chụp màn hình. Mẹ đồng ý."
+- **5.3** "Mẹ đồng ý. Ba, hai, một, bấm!"
+- **6.1** "Tới giờ cơm rồi, mẹ nhắn cho An."
+- **6.3** "Con dọn phòng xong thì mẹ thưởng mười lăm phút nhé."
+- **8.1** "Để quay cho nhanh, mẹ bớt giờ xuống. OGK luôn chừa lại một phút, không cho bớt về không."
+- **11.2** "Mẹ nhập đúng mật khẩu, máy trở lại như cũ."
+
+### CON
+- **3.2** "Ủa, TikTok không vào được. À, OGK ghi là ba mẹ chặn riêng trang này, người đặt luật là mẹ Lan."
+- **4.1** "Mẹ chặn Notepad rồi. Để con đổi tên nó thành game xem có qua được không."
+- **4.2** "Vẫn bị chặn!"
+- **5.1** "Con đang vẽ dở, con xin mẹ thêm mười lăm phút nhé."
+- **5.4** "Có rồi! Con cảm ơn mẹ."
+- **6.2** "Dạ, con xuống ngay."
+- **6.4** "Con dọn xong rồi ạ."
+- **8.2** "Còn một phút, con lưu bài đã."
+- **9.1** "Nếu con tắt mạng thì sao nhỉ?"
+- **10.1** "Con còn mười bốn phút. Con lùi đồng hồ ba tiếng thì có thêm giờ không?"
+- **10.2** "Không thêm được phút nào."
+
+### CẢ NHÓM
+- **12.3** "Nhóm em cảm ơn thầy đã xem!"
+
+## 6. Nói sai hoặc trục trặc
 | Thấy | Làm |
 |---|---|
-| Con vào là bị khóa ngay | Ngoài giờ cho phép. Mẹ bấm **+15 phút**, hoặc tô xanh lịch hôm nay |
-| Máy con không tới được server | Hai máy cùng Wi-Fi chưa, server đã mở với `c` chưa, tường lửa máy mẹ đã Allow chưa |
-| Tin nhắn không hiện ở máy con | Máy con còn bản cũ. Mở bộ cài mới, chọn `1` |
-| Mở tiktok không thấy cửa sổ | Đợi 10 giây rồi mở lại; kiểm biểu tượng OGK còn trên thanh tác vụ không |
+| Nói vấp | Dừng 2 giây, nói lại cả câu, cắt khi dựng. **Trừ cảnh 5**: vấp thì quay lại cả cảnh |
+| Con vào là bị khóa | Ngoài giờ cho phép. Mẹ bấm **+15 phút** hoặc tô xanh lịch hôm nay |
+| Máy con không tới được server | Cùng Wi-Fi chưa, server đã mở với `c` chưa, tường lửa máy mẹ đã **Allow** chưa |
+| Mở TikTok không thấy cửa sổ | Đợi 10 giây rồi mở lại. Vẫn không thấy thì xem biểu tượng OGK còn trên thanh tác vụ không |
+| Tin nhắn không hiện | Máy con còn bản cũ. Mở bộ cài mới, chọn `1` |
+| `game.exe` vẫn chạy được | Chưa chặn đúng tệp. Làm lại phần "Tệp cho cảnh 4" |
 | Máy con mất mạng hẳn | `OGK-CaiMayBe.exe`, chọn `4` |
 
-## 6. Trước khi nộp
-- [ ] Xem lại cả video: không lộ mật khẩu, email thật, mã khôi phục, mã QR hai bước, thông báo riêng tư.
-- [ ] Không có trẻ em thật trong video. Người đóng vai con là thành viên nhóm.
-- [ ] Cảnh nào tua nhanh thì có chữ "tua nhanh". Cảnh 5 không có vết cắt.
-- [ ] Chưa quay cảnh nào thì không nói là đã làm.
+**Dài quá 7 phút** thì bỏ theo thứ tự: cảnh 9, câu 6.3 đến 6.5, cảnh 11. Không bỏ cảnh 3, 4, 5, 8, 10.
+
+## 7. Kiểm trước khi nộp
+- [ ] Không lộ mật khẩu, email thật, mã khôi phục, mã QR, thông báo riêng tư.
+- [ ] Người đóng vai con là thành viên nhóm, không phải trẻ em thật.
+- [ ] Đoạn tua nhanh có chữ "tua nhanh". Cảnh 5 không có vết cắt.
+- [ ] Cảnh nào chưa quay được thì không nói là đã làm.
 - [ ] Đồng hồ máy con đã về đúng giờ.
-- [ ] Độ dài từ 5 đến 7 phút, tên tệp `demo/video.mp4`.
+- [ ] Dài từ 5 đến 7 phút, tên tệp `demo/video.mp4`.
