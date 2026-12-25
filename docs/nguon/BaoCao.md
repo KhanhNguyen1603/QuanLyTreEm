@@ -6,7 +6,9 @@ Công cụ đồng hành, không phải phần mềm theo dõi lén
 BÁO CÁO ĐỒ ÁN
 Giảng viên hướng dẫn: [ĐIỀN]
 Sinh viên 1: [ĐIỀN họ tên, mã số sinh viên]
-Sinh viên 2: [ĐIỀN họ tên, mã số sinh viên]
+Sinh viên 2: [ĐIỀN họ tên, mã số sinh viên]  
+Sinh viên 3: [ĐIỀN họ tên, mã số sinh viên]  
+Sinh viên 4: [ĐIỀN họ tên, mã số sinh viên]
 Thành phố Hồ Chí Minh, tháng 12 năm 2026
 
 ---
@@ -418,6 +420,8 @@ OGK chứng minh rằng quản lý giờ dùng máy của trẻ không cần the
 ## 10.1. Phân công và tự đánh giá đóng góp
 | Thành viên | Việc đã làm | Đóng góp |
 |---|---|---|
+| [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
+| [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
 

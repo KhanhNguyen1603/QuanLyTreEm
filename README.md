@@ -9,22 +9,58 @@
 | `tests/` | Máy lập trình | Test đơn vị và kịch bản tích hợp |
 | `docs/`, `demo/` | | Báo cáo, tài liệu; dữ liệu mẫu và video demo |
 
-## Cần có
-- Windows 10 hoặc 11 (64 bit), có mạng để tải thư viện.
-- **Python 3.11 trở lên từ [python.org](https://www.python.org/downloads/windows/)**. Lúc cài đánh dấu *Add python.exe to PATH*. Bản trong Microsoft Store không dùng được.
-- Quyền quản trị, chỉ cho bước cài agent.
+## Cài đặt
+Có hai cách, kết quả như nhau. Người dùng bình thường nên chọn cách A.
+
+| | A. Dùng tệp `.exe` | B. Chạy từ mã nguồn |
+|---|---|---|
+| Cần cài Python | Không | Python 3.11 trở lên |
+| Cần mạng lúc cài | Chỉ để tải tệp | Có, để tải thư viện |
+| Hợp với | Ba mẹ, người chấm | Người muốn đọc và sửa code |
+
+Cả hai cách đều cần:
+- Windows 10 hoặc 11 bản 64 bit (đã thử trên Windows 11), và quyền quản trị ở máy của trẻ.
 - Một tài khoản Windows **thường** (không phải quản trị) cho trẻ. Chưa có thì mở PowerShell bằng quyền quản trị rồi chạy lệnh dưới, Windows sẽ hỏi mật khẩu mới:
   ```powershell
   net user Be * /add
   ```
 
-Chép cả thư mục dự án vào **`C:\OGK`**. Không chạy từ USB hay thư mục chia sẻ.
+> **Đọc trước khi cài trên máy của trẻ:** từ lúc dịch vụ chạy, DNS của cả máy đi qua OGK. Mất mạng thì xem mục [Mất mạng](#mất-mạng). Nên thử trong máy ảo trước.
 
-> **Đọc trước khi cài agent:** từ lúc dịch vụ chạy, DNS của cả máy đi qua OGK. Mất mạng thì chuột phải `C:\OGK\tools\khoi_phuc_dns.bat`, chọn **Run as administrator**. Nên cài trong máy ảo.
+### Cách A: dùng tệp .exe
+Tải hai tệp ở trang [Releases](https://github.com/KhanhNguyen1603/QuanLyTreEm/releases/latest). Kho đang để riêng tư nên phải đăng nhập GitHub bằng tài khoản được mời.
 
-## Bước 1: Chạy server
-Mở PowerShell thường:
+| Tệp | Chạy ở đâu |
+|---|---|
+| `OGK-Server.exe` | Máy của ba mẹ |
+| `OGK-CaiMayBe.exe` | Máy của trẻ, bằng tài khoản quản trị |
 
+Windows có thể hiện "Windows protected your PC", vì tệp của nhóm chưa có chữ ký số. Chỉ khi tệp tải từ đúng trang trên thì chọn **More info**, **Run anyway**. Muốn chắc thì so mã với `SHA256.txt`: `Get-FileHash .\OGK-Server.exe`.
+
+**A1. Bật web cho ba mẹ**
+1. Bấm đúp `OGK-Server.exe`. Lần đầu, chương trình tạo dữ liệu mẫu và **in ra mật khẩu chung**, hãy ghi lại.
+2. Được hỏi có cho máy khác vào không: chỉ thử trên một máy thì bấm Enter. Máy của trẻ hoặc điện thoại là máy khác thì gõ `c`, và cho phép ở hộp thoại tường lửa của Windows (mạng riêng, Private).
+3. Trình duyệt tự mở https://127.0.0.1:8443. Cảnh báo chứng chỉ là đúng, vì chứng chỉ do server tự tạo: chọn **Nâng cao**, **Tiếp tục**.
+4. Để cửa sổ đen này mở. Đóng nó là web dừng.
+
+**A2. Cài trên máy của trẻ**
+1. Bấm đúp `OGK-CaiMayBe.exe`, đồng ý cấp quyền quản trị.
+2. Chọn **1**, gõ tên tài khoản của trẻ, ví dụ `Be`. Cài mất khoảng nửa phút.
+3. Trên web, đăng nhập `me.lan@example.com`, vào **Con và máy**, bấm **Ghép thêm máy** ở An để lấy mã 8 ký tự (dùng trong 10 phút).
+4. Quay lại chương trình cài, chọn **2**. Cùng một máy thì bấm Enter; khác máy thì gõ địa chỉ mà cửa sổ server in ra.
+5. So **dấu vân CA** với dòng server đã in. Giống nhau thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
+6. Đăng nhập Windows bằng tài khoản `Be`. Lời chào hiện ở góc màn hình.
+
+### Cách B: chạy từ mã nguồn
+Cài **Python từ [python.org](https://www.python.org/downloads/windows/)**, đánh dấu *Add python.exe to PATH*. Bản trong Microsoft Store không dùng được.
+
+Đưa mã nguồn vào **`C:\OGK`**, không chạy từ USB hay thư mục chia sẻ:
+```powershell
+git clone https://github.com/KhanhNguyen1603/QuanLyTreEm.git C:\OGK
+```
+Không có Git thì tải ZIP từ nút **Code** rồi giải nén vào đó.
+
+**B1. Bật web cho ba mẹ.** Mở PowerShell thường:
 ```powershell
 cd C:\OGK
 py -m venv .venv-win
@@ -32,11 +68,30 @@ py -m venv .venv-win
 .venv-win\Scripts\python -m server du-lieu-mau
 .venv-win\Scripts\python -m server
 ```
+Mở https://127.0.0.1:8443. Muốn máy khác hay điện thoại vào được thì thêm `--lan` ở lệnh cuối.
 
-Để cửa sổ này mở. Mở https://127.0.0.1:8443. Trình duyệt cảnh báo chứng chỉ là đúng, vì chứng chỉ do server tự tạo: chọn **Nâng cao**, rồi **Tiếp tục**.
+**B2. Cài trên máy của trẻ**
+1. Vào `C:\OGK\tools`, chuột phải **`cai_agent.bat`**, chọn **Run as administrator**, gõ `Be`.
+2. Lấy mã ghép trên web như bước 3 của A2.
+3. Mở PowerShell bằng **Run as administrator**:
+   ```powershell
+   cd "C:\Program Files\OGKAgent"
+   .\ogk ghep https://127.0.0.1:8443
+   ```
+4. Làm tiếp bước 5 và 6 của A2.
 
-### Tài khoản demo
-Lệnh `du-lieu-mau` tạo các tài khoản này và **in ra mật khẩu chung**. Mật khẩu sinh ngẫu nhiên trên từng máy nên không ghi ở đây. Quên thì xem dòng `OGK_MAT_KHAU_MAU` trong `%LOCALAPPDATA%\OGKServer\.env`.
+### Tự build tệp .exe
+Phải làm trên Windows, vì PyInstaller không đóng gói cho Windows từ máy khác được. Không cần quyền quản trị, mất khoảng 3 phút.
+```powershell
+cd C:\OGK
+py -m venv .venv-win
+.venv-win\Scripts\python -m pip install -r requirements-build.txt
+.venv-win\Scripts\python -m tools.dong_goi
+```
+Kết quả ở `C:\OGK\dist`: hai tệp `.exe` và `SHA256.txt`.
+
+## Tài khoản demo
+Mật khẩu chung sinh ngẫu nhiên trên từng máy, in ra ở lần chạy đầu. Quên thì xem dòng `OGK_MAT_KHAU_MAU` trong `%LOCALAPPDATA%\OGKServer\.env`.
 
 | Email | Vai |
 |---|---|
@@ -47,21 +102,7 @@ Lệnh `du-lieu-mau` tạo các tài khoản này và **in ra mật khẩu chung
 
 Lịch sử có sẵn của An và Bình là số liệu mẫu, nên web hiện dải **Dữ liệu mẫu**.
 
-## Bước 2: Cài agent trên máy của trẻ
-Làm trên cùng máy với server cũng được.
-
-1. Vào `C:\OGK\tools`, chuột phải **`cai_agent.bat`**, chọn **Run as administrator**, gõ tên tài khoản của trẻ, ví dụ `Be`.
-2. Trên web, đăng nhập `me.lan@example.com`, vào **Con và máy**, bấm **Ghép thêm máy** ở An để lấy mã 8 ký tự (dùng trong 10 phút).
-3. Mở PowerShell bằng **Run as administrator**:
-   ```powershell
-   cd "C:\Program Files\OGKAgent"
-   .\ogk ghep https://127.0.0.1:8443
-   ```
-   Server ở máy khác thì chạy server bằng `-m server --lan` và thay `127.0.0.1` bằng địa chỉ nó in ra.
-4. So **dấu vân CA** hiện ra với dòng server đã in. Giống nhau thì nhập mã, chọn tài khoản `Be`, đọc và đồng ý.
-5. Đăng nhập Windows bằng tài khoản `Be`. Lời chào hiện ở góc màn hình.
-
-## Bước 3: Thử nhanh
+## Thử nhanh
 | Làm | Phải thấy |
 |---|---|
 | Ở `Be`, mở `tiktok.com` | Trang không mở, cửa sổ OGK nói lý do và ai đặt luật |
@@ -71,7 +112,14 @@ Làm trên cùng máy với server cũng được.
 Ngoài khung giờ mặc định (ngày thường 17:00 đến 20:30, cuối tuần 8:00 đến 11:00 và 14:00 đến 20:30) thì máy `Be` tự khóa. Mẹ bấm **+15 phút** hoặc sửa lịch ở **Giờ dùng** để thử tiếp.
 
 ## Gỡ
-Để server chạy, chuột phải `C:\OGK\tools\go_agent.bat`, chọn **Run as administrator**, nhập mật khẩu phụ huynh. DNS về như cũ. Các trường hợp khác: [docs/CAI_AGENT.md](docs/CAI_AGENT.md).
+Để server chạy, rồi nhập mật khẩu phụ huynh khi được hỏi. DNS về như cũ.
+- Cách A: mở `OGK-CaiMayBe.exe`, chọn **3**.
+- Cách B: chuột phải `C:\OGK\tools\go_agent.bat`, chọn **Run as administrator**.
+
+Các trường hợp khác: [docs/CAI_AGENT.md](docs/CAI_AGENT.md).
+
+## Mất mạng
+Mở `OGK-CaiMayBe.exe`, chọn **4**. Hoặc chuột phải `C:\Program Files\OGKAgent\khoi_phuc_dns.bat`, chọn **Run as administrator**.
 
 ## Chạy test
 ```powershell

@@ -35,6 +35,14 @@ Nộp ở `demo/video.mp4`, có phụ đề hoặc thuyết minh tiếng Việt.
 8. **Chỉnh đồng hồ.** "Mình lùi đồng hồ Windows 3 giờ. Số phút còn lại không tăng, vì OGK đếm bằng đồng hồ đơn điệu, loại chỉ chạy tới, và đối chiếu với giờ server. Web của mẹ có ghi lần chỉnh giờ này."
 9. **Hạn chế.** "OGK chưa chống được mọi cách lách. Vào thẳng bằng địa chỉ IP thì vẫn lách được. Nhóm chọn nói rõ giới hạn, vì mục tiêu là ba mẹ và con thống nhất giờ giấc, không phải theo dõi con."
 
+## Chia lời cho 4 người (gợi ý)
+| Người | Cảnh | Khoảng |
+|---|---|---|
+| 1 | 1, 2 | 90 giây |
+| 2 | 3, 4 | 90 giây |
+| 3 | 5, 6 | 120 giây |
+| 4 | 7, 8, 9 | 100 giây |
+
 ## Trước khi nộp
 - Chỉ dùng tài khoản giả lập, không có trẻ em thật trong video.
 - Xem lại từng cảnh: không lộ mật khẩu, email thật, mã khôi phục.

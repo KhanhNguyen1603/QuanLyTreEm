@@ -27,6 +27,11 @@ venv/
 *.db-shm
 *.log
 
+# Bản đóng gói .exe, để ở GitHub Releases
+/dist/
+/build/
+*.spec
+
 # Hệ điều hành & IDE
 .DS_Store
 Thumbs.db

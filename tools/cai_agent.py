@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
+GOI_SAN = GOC / "goi.zip"  # chỉ có trong bản .exe: Python, thư viện và code đã gom sẵn, nên cài không cần mạng
 TEN = "OGKAgent"
 # Phần code cần trên máy bé. Không chép phần còn lại của server.
 CODE = ["agent", "demo/__init__.py", "demo/du_lieu_gia.py",
@@ -113,28 +114,39 @@ def chep_code(dich):
             shutil.copyfile(nguon, dich / ten)
 
 
+def gom(goc, dich):
+    """Gom Python riêng, thư viện và code vào `dich`. Script cài và bản .exe (tools/dong_goi.py) dùng chung."""
+    py = dich / "python" / "python.exe"
+    shutil.copytree(goc, py.parent, ignore=lambda d, ds: [t for t in ds if t in BO_QUA])
+    chep_code(dich / "code")
+    (py.parent / "Lib" / "site-packages").mkdir(parents=True)
+    chay(py, "-I", "-m", "ensurepip", moi_truong=moi_truong_pip())
+    chay(py, "-I", "-m", "pip", "install", "--only-binary=:all:", "-r", GOC / "agent" / "requirements.txt", moi_truong=moi_truong_pip())
+
+
+def moi_truong_pip():
+    return {**os.environ, "PYTHONUTF8": "1", "PIP_BREAK_SYSTEM_PACKAGES": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+
+
 def cai(a):
     app, du_lieu = noi()
-    goc = kiem_python()
+    goc = None if GOI_SAN.exists() else kiem_python()
     dung_dich_vu()
     # Gỡ bản cũ. Chỉ đụng đúng thư mục của OGK trong Program Files, dữ liệu ở ProgramData giữ nguyên.
     if app.exists():
         buoc(f"Bỏ bản cài cũ ở {app}")
         xoa_thu_muc(app)
 
-    buoc(f"Chép Python {sys.version.split()[0]} vào {app} (khoảng nửa phút)")
+    if goc is None:
+        buoc(f"Giải nén OGK vào {app}")
+        shutil.unpack_archive(GOI_SAN, app)
+    else:
+        buoc(f"Chép Python {sys.version.split()[0]} vào {app} và cài thư viện, cần mạng (khoảng hai phút)")
+        gom(goc, app)
     py = app / "python" / "python.exe"
-    shutil.copytree(goc, py.parent, ignore=lambda d, ds: [t for t in ds if t in BO_QUA])
-    chep_code(app / "code")
     goi = py.parent / "Lib" / "site-packages"
-    goi.mkdir(parents=True)
     (goi / "ogk.pth").write_text(str(app / "code") + "\n", encoding="utf-8")
-
-    buoc("Cài thư viện, cần mạng (khoảng một phút)")
-    mt = {**os.environ, "PYTHONUTF8": "1", "PIP_BREAK_SYSTEM_PACKAGES": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
-    chay(py, "-I", "-m", "ensurepip", moi_truong=mt)
-    chay(py, "-I", "-m", "pip", "install", "--only-binary=:all:", "-r", GOC / "agent" / "requirements.txt", moi_truong=mt)
-    chay(py, "-I", "-m", "compileall", "-q", app / "code", goi, bo_qua_loi=True, moi_truong=mt)
+    chay(py, "-I", "-m", "compileall", "-q", app / "code", goi, bo_qua_loi=True, moi_truong=moi_truong_pip())
     chay(py, "-I", "-c", "import agent.dich_vu, agent.khay.__main__")
     (app / "ogk.bat").write_bytes(f'@echo off\r\n"%~dp0python\\python.exe" -I -m agent.dich_vu %*\r\n'.encode("ascii"))
     shutil.copyfile(GOC / "tools" / "khoi_phuc_dns.bat", app / "khoi_phuc_dns.bat")
