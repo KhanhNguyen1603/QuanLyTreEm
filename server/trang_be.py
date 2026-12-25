@@ -25,7 +25,22 @@ def gan(app, c):
         ph, id_, ten_ph = ho_so(nguoi)
         yeu_cau = sorted(kho.yeu_cau_cua_be(id_), key=lambda y: (y["created_at"], y["id"]))  # cái chờ từ hôm trước không che cái hôm nay
         return ve(request, "be_hom_nay.html", nguoi, t=kho.tinh_hinh(ph, id_), b=kho.bao_cao(ph, id_, kho.nay.date()),
-                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[-1:], nhan=kho.loi_nhan(id_, 3, True))
+                  ten_ph=ten_ph, chan=kho.bi_chan_cua_be(id_, 1), yeu_cau=yeu_cau[-1:], nhan=kho.loi_nhan(id_, 3, True),
+                  nhiem_vu=[n for n in kho.nhiem_vu(id_) if n["status"] in ("open", "done")])
+
+    @app.post("/be/nhan")
+    def nhan_ba_me(request: Request, chu: str = Form(""), nguoi=be):
+        try:
+            kho.con_nhan(ho_so(nguoi)[1], chu)
+        except DuLieuSai as loi:
+            return c.ve_trang(request, "/be/yeu-cau#nhan", str(loi), True)
+        return RedirectResponse("/be/yeu-cau#nhan", 303)
+
+    @app.post("/be/nhiem-vu/{id_}")
+    def bao_xong(request: Request, id_: int, nguoi=be):
+        _, con, ten_ph = ho_so(nguoi)
+        kho.bao_xong(con, id_)
+        return c.ve_trang(request, "/be", f"Đã báo cho {ten_ph}. {ten_ph} xem rồi thưởng giờ cho em.")
 
     @app.get("/be/tuan", response_class=HTMLResponse)
     def tuan(request: Request, ngay: date | None = None, nguoi=be):
@@ -43,7 +58,7 @@ def gan(app, c):
     # ---------- yêu cầu (NT3) ----------
     def ve_yeu_cau(request, nguoi, ma=200, trang=1, **kem):
         ph, id_, ten_ph = ho_so(nguoi)
-        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO, nhan=kho.loi_nhan(id_),
+        return ve(request, "be_yeu_cau.html", nguoi, ma=ma, ds=kho.yeu_cau_cua_be(id_, trang), ten_ph=ten_ph, LY_DO=LY_DO, nhan=kho.loi_nhan(id_, 30),
                   co_may=bool(kho.may_cua_con(id_)),
                   dang_xin=tinh.dang_xin(kho.yeu_cau_cua_be(id_), kho.nay.isoformat()),
                   chan=kho.bi_chan_cua_be(id_, 7), **kem)
@@ -65,13 +80,13 @@ def gan(app, c):
     # ---------- mở web từ khay (G5) ----------
     # Khay xin vé qua dịch vụ, dịch vụ gọi POST /api/ticket bằng token của máy (Q5, tạm chọn).
     @app.get("/tu-khay", response_class=HTMLResponse)
-    def tu_khay(request: Request, vao: str = ""):
+    def tu_khay(request: Request, vao: str = "", toi: str = ""):
         be_moi = kho.dung_ve_khay(vao)
         dang = c.nguoi_dung(request)
         if not be_moi:
             return ve(request, "loi.html", dang, 400, loi="Lối vào này đã hết hạn. Em bấm lại biểu tượng OGK nhé.")
         if not dang or dang["id"] == be_moi["id"]:
-            return c.mo_phien(request, be_moi)
+            return c.mo_phien(request, be_moi, "/be/yeu-cau#nhan" if toi == "nhan" else None)
         c.phien_cua(request)["cho_doi"] = be_moi["id"]  # vé đã dùng xong; việc còn chờ nằm trong phiên, không nằm ở địa chỉ
         return RedirectResponse("/doi-tai-khoan", 303)
 

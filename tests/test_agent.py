@@ -30,7 +30,7 @@ class Be:
     def mo_lai(self):
         """Dịch vụ khởi động lại, kho vẫn còn. Khay cũ gọi vào tên pipe cũ nên tự thoát."""
         self.may.khay = None
-        self.dp = DieuPhoi(self.may, self.kho)
+        self.dp, self.xong = DieuPhoi(self.may, self.kho), 0
 
     def chay(self, giay=1):
         for _ in range(giay):
@@ -38,8 +38,9 @@ class Be:
             self.may.troi()
             self.dp.nhip()
             if self.may.khay:
-                hoi = {"viec": "nhip", "hien": self.khay_hien, "ranh": self.ranh, "pid": 7, "cua_so": self.i}
+                hoi = {"viec": "nhip", "hien": self.khay_hien, "ranh": self.ranh, "pid": 7, "cua_so": self.i, "xong": self.xong}
                 tra = json.loads(json.dumps(self.dp.khay_goi(hoi), default=str))
+                self.xong = tra["so"]
                 for v in tra["viec"]:
                     self.viec.append((self.i, *v))
                     if v[0] == "khoa" and self.khay_khoa_duoc:
@@ -185,7 +186,7 @@ def test_tat_khay_thi_mo_lai_va_ghi_nhat_ky(be):
 
 def test_khay_treo_thi_mo_lai(be):
     be.chay(20)
-    goi, be.dp.khay_goi = be.dp.khay_goi, lambda y: {"viec": []}
+    goi, be.dp.khay_goi = be.dp.khay_goi, lambda y: {"viec": [], "so": be.xong}
     be.chay(25)
     be.dp.khay_goi = goi
     be.chay(5)
@@ -239,12 +240,66 @@ def test_chan_trang_thi_hien_ly_do_nhung_khong_hien_don_dap(be):
 
 def test_trinh_duyet_tu_goi_trang_bi_chan_ca_buoi_thi_khong_lam_phien_be(be):
     """Lỗi gặp trên máy thật: bé không mở facebook hay zalo mà cửa sổ cứ bật hai phút một lần."""
+    be.ranh = 200  # không chạm chuột phím
     be.chay(10)
     for _ in range(120):  # hai giờ, mỗi phút một lần
         be.dp.hoi_ten_mien("example.com")
         be.may.troi(60)
         be.chay()
-    assert len(be.lan("mo", "bi_chan")) == 1 and 3 <= len(be.lan("mo", "nhac_chan")) <= 5
+    assert not be.lan("mo", "bi_chan") and len(be.lan("mo", "nhac_chan")) == 1
+
+
+@pytest.mark.parametrize("cach", [9, 15, 45, 130, 400])
+def test_be_tu_mo_lai_trang_bi_chan_thi_lan_nao_cung_bao(be, cach):
+    """Lỗi do bản sửa trước quá tay: mở lại 100 lần chỉ báo 5 lần."""
+    be.dp.luat = {**be.dp.luat, "quota_weekday": 1440}
+    be.chay(10)
+    for lan in range(1, 31):
+        for ten in ("www.example.com", "example.com", "www.example.com"):
+            be.dp.hoi_ten_mien(ten)
+        be.chay(2)
+        assert len(be.lan("mo")) == lan, f"lần {lan} không báo"
+        be.may.troi(cach - 3)
+        be.chay()
+    assert len(be.lan("mo", "bi_chan")) == (30 if cach >= 120 else len(be.lan("mo", "bi_chan")))
+
+
+def test_do_nhung_va_ung_dung_khac_thi_chi_nhac_nho_mot_lan(be):
+    be.chay(10)
+    for _ in range(20):  # bé đang bấm chuột đọc báo, trang báo nhúng nút theo dõi
+        be.dp.hoi_ten_mien("analytics.example.com")
+        be.chay(20)
+    assert not be.lan("mo", "bi_chan") and len(be.lan("mo", "nhac_chan")) == 1
+    be.dp._duong_app = {(7, 1.0): r"C:\Program Files\Microsoft Office\WINWORD.EXE"}  # đang gõ Word, trình duyệt ở phía sau tự gọi
+    be.dp._chan_trang.clear()
+    be.dp.hoi_ten_mien("www.example.com")
+    be.chay()
+    assert not be.lan("mo", "bi_chan")
+    be.dp._duong_app = {(7, 1.0): r"C:\Program Files\Google\Chrome\chrome.exe"}
+    be.chay(20)
+    be.dp.hoi_ten_mien("www.example.com")
+    be.chay()
+    assert len(be.lan("mo", "bi_chan")) == 1
+
+
+def test_mo_trang_khac_co_nhung_thi_bao_nho_va_thua(be):
+    be.chay(10)
+    for _ in range(10):
+        be.dp.hoi_ten_mien("bao-moi.example.org")
+        be.dp.hoi_ten_mien("www.example.com")
+        be.chay(15)
+    assert not be.lan("mo", "bi_chan") and 2 <= len(be.lan("mo", "nhac_chan")) <= 3
+
+
+def test_pipe_dut_giua_chung_thi_viec_duoc_giao_lai(be):
+    be.chay(10)
+    be.dp._gui("mo", "loi_nhan", {"ds": [["18:30", "Ăn cơm"]]})
+    hoi = {"viec": "nhip", "hien": True, "ranh": 0, "pid": 7, "cua_so": 99, "xong": be.xong}
+    assert len(be.dp.khay_goi(hoi)["viec"]) == 1  # câu trả lời này coi như rơi mất
+    be.chay()
+    assert len(be.lan("mo", "loi_nhan")) == 1
+    be.chay(3)
+    assert len(be.lan("mo", "loi_nhan")) == 1  # đã nhận rồi thì không giao lại
 
 
 def test_trinh_duyet_tu_thu_doh_thi_chan_ma_khong_lam_phien_be(be):

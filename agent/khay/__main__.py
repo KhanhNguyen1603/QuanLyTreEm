@@ -21,14 +21,14 @@ from agent.khay import noi_dung as nd
 from agent.khay import ve
 from agent.khay.bieu_tuong import BieuTuong
 from agent.khay.cua_so import ConGio
-from agent.khay.cua_so_be import BaoChan, BiChan, CanhBao, CanhBaoNhom, DemNguoc, GhiNhan, KhoiDong, LoiNhan, NhacChan, TraLoi, XinGio
+from agent.khay.cua_so_be import BaoChan, BiChan, CanhBao, CanhBaoNhom, DemNguoc, GhiNhan, KhoiDong, LoiNhan, NghiMat, NhacChan, TraLoi, XinGio
 from agent.khay.ghep_doi import GhepDoi
 from agent.khay.nguon_gia import KIEU, NguonGia
 
 CUA_SO = {  # tên việc: (cửa sổ, tham số)
     "con_gio": (ConGio, {}), "xin_gio": (XinGio, {}), "bao_chan": (BaoChan, {}), "ghi_nhan": (GhiNhan, {}),
     "khoi_dong": (KhoiDong, {}), "bi_chan": (BiChan, {}), "dem_nguoc": (DemNguoc, {}), "ghep_doi": (GhepDoi, {}),
-    "tra_loi": (TraLoi, {}), "canh_bao_nhom": (CanhBaoNhom, {}), "nhac_chan": (NhacChan, {}), "loi_nhan": (LoiNhan, {}),
+    "tra_loi": (TraLoi, {}), "canh_bao_nhom": (CanhBaoNhom, {}), "nhac_chan": (NhacChan, {}), "loi_nhan": (LoiNhan, {}), "nghi_mat": (NghiMat, {}),
     **{f"canh_bao_{p}": (CanhBao, {"phut": p}) for p in (10, 5, 1)},
 }
 CHO_KHAY = 10_000  # mili giây chờ biểu tượng hiện ra
@@ -67,11 +67,12 @@ class UngDung:
             lop, san = CUA_SO[ten]
             self.dang_mo[ten] = lop(self, tu_hien=tu_hien, **{**san, **kem})
 
-    def mo_web(self):
-        """Mở web của bé. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
+    def mo_web(self, toi=""):
+        """Mở web của bé, `toi` là "nhan" thì tới thẳng chỗ nhắn tin. Không tới được server thì mở cửa sổ còn giờ (G3), không để trình duyệt báo lỗi."""
         def thu():
             try:
-                webbrowser.open(self.nguon.duong_web())
+                duong = self.nguon.duong_web()
+                webbrowser.open(duong + (f"{'&' if '?' in duong else '?'}toi={toi}" if toi else ""))
             except OSError:
                 self.viec.put("con_gio")
         if not self.nguon.co_web:
@@ -97,6 +98,8 @@ class UngDung:
             cu = self.dang_mo.get("bi_chan")
             if viec[0] == "nhac_chan" and cu and cu.winfo_exists() and cu.ten == viec[1]["ten"]:
                 return cu.hien(im=True)  # cửa sổ lý do của trang này còn mở thì khỏi nhắc thêm
+            if viec[0] == "bi_chan" and cu and cu.winfo_exists() and cu.ten == viec[1]["ten"] and not viec[1].get("con") and not cu.con:
+                return cu.hien(im=True)  # cùng một thứ: đưa cửa sổ đang mở lên trên, khỏi đóng rồi vẽ lại
             self.mo(viec[0], tu_hien=True, **viec[1])
         elif viec == "dong_dem_nguoc":
             cu = self.dang_mo.get("dem_nguoc")
@@ -105,8 +108,8 @@ class UngDung:
         elif viec == "khay_da_hien":
             self.khay_hien = True
             self.mo("khoi_dong")
-        elif viec == "mo_web":
-            self.mo_web()
+        elif viec in ("mo_web", "nhan_ba_me"):
+            self.mo_web("nhan" if viec == "nhan_ba_me" else "")
         else:
             self.mo(viec)
 

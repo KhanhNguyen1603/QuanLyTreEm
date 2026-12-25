@@ -60,6 +60,29 @@ def test_me_them_va_bo_trang_trong_nhom(kho, me, an):
     assert an.post("/con/1/nhom-web/them", data={"nhom": "tro_choi", "muc": "a.example"}).status_code in (303, 403, 404) and kho.luat(1)["web_groups"] == {}
 
 
+def test_nhan_tin_hai_chieu(app, kho, me, an, binh):
+    me.post("/nhan-con", data={"con": 1, "chu": "Ăn cơm nào con"})
+    cho = kho.so_cho(1)
+    an.post("/be/nhan", data={"chu": "Dạ  con xuống <ngay>"})
+    assert kho.so_cho(1) == cho + 1 and "An nhắn" in me.get("/tong-quan").text and "Dạ con xuống &lt;ngay&gt;" in me.get("/tong-quan").text
+    assert "Đã gửi" in an.get("/be/yeu-cau").text and "Dạ con xuống" not in binh.get("/be/yeu-cau").text
+    ba = vao(app, "ba.minh@example.com")
+    assert "Dạ con xuống" not in ba.get("/yeu-cau").text and ba.get("/yeu-cau?con=1").status_code == 404
+    kho_cu = kho.so_cho(1)
+    assert "Dạ con xuống" not in me.get("/yeu-cau?con=2").text and kho.so_cho(1) == kho_cu  # đang xem bạn khác thì tin của An vẫn chưa đọc
+    assert "Dạ con xuống" in me.get("/yeu-cau").text and kho.so_cho(1) == cho and "Đã xem" in an.get("/be/yeu-cau").text  # vào từ menu là mở đúng cuộc có tin mới
+    y = kho.nhip({**kho.may_cua_con(1)[0], "child_id": 1})
+    assert [n["chu"] for n in y["nhan"]] == ["Ăn cơm nào con"]  # máy con không tự báo lại tin của chính em
+    for sai in ("", " ", "x" * 201):
+        an.post("/be/nhan", data={"chu": sai})
+    assert len(kho.loi_nhan(1)) == 2
+
+
+def test_tu_khay_toi_thang_cho_nhan_tin(app, kho):
+    c = Khach(app)
+    assert c.get(f"/tu-khay?vao={kho.tao_ve_khay(1)}&toi=nhan", follow_redirects=False).headers["location"] == "/be/yeu-cau#nhan"
+
+
 def test_trang_da_mo_hien_ra_de_ba_me_chon(kho, me):
     ds = {ten: cho for ten, _, cho in kho.web_da_dung(1)}
     assert ds["youtube.com"] and "tiktok.com" not in ds and not set(ds) & mac_dinh.MIEN_NEN  # tiktok.com đã có luật riêng

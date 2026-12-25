@@ -187,10 +187,11 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.**
 - **Đổi ở đâu:** `hoi_ten_mien` trong `agent/dieu_phoi.py`.
 
 ### Q22. Trang bị chặn thì trả lời DNS thế nào
-- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Mỗi trang hiện cửa sổ lớn một lần trong ngày, sau đó nhắc bằng khung nhỏ tự đóng và thưa dần (15 giây, 1, 4, 16 phút, rồi một giờ). Sửa ngày 25/12/2026: trước đó hai phút hiện lại một lần, sinh viên cài trên máy thật thấy cửa sổ facebook.com và zalo.me bật liên tục dù bé không mở.
+- **Tạm chọn:** trả "không có tên này" (NXDOMAIN), kèm cửa sổ lý do. Bé tự mở trang bị chặn thì **lần nào cũng báo**: lần đầu hoặc sau hai phút là cửa sổ lớn, sớm hơn là khung nhỏ. Trình duyệt tự gọi ngầm thì mỗi ngày nhắc nhỏ một lần. DNS không cho biết ai hỏi, nên OGK đoán: bé vừa chạm chuột phím trong 6 giây, đang ở trình duyệt, tên hỏi là trang chính (không phải `analytics.`, `sp.`), và không vừa mở trang khác trong 2 giây.
 - **Bị loại:** trả về một trang chặn riêng của OGK, vì trang HTTPS sẽ báo lỗi chứng chỉ, trông như bị tấn công.
 - **Nhược điểm:** trình duyệt ghi "không tìm thấy trang", bé phải nhìn cửa sổ OGK mới biết lý do. Có thể hiện cửa sổ cho một trang bé không tự mở.
-- **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `_bao_chan_trang` trong `agent/dieu_phoi.py`.
+- **Đã sửa hai lần ngày 25/12/2026, đều do sinh viên phát hiện trên máy thật:** bản đầu cứ hai phút bật cửa sổ dù bé không mở; bản sửa thứ nhất nhắc thưa dần nên bé tự mở lại 100 lần chỉ báo 5 lần (đo bằng mô phỏng). Bản này: 100/100 khi mở lại sau 20 giây trở lên.
+- **Đổi ở đâu:** `tra_loi` trong `agent/dns_proxy.py`, `_ai_mo` và `_bao_chan_trang` trong `agent/dieu_phoi.py`.
 
 ### Q23. Dữ liệu của server trên Windows để ở đâu
 - **Tạm chọn:** `%LOCALAPPDATA%\OGKServer`, luôn ở ổ C:, tài khoản của bé không đọc được.
@@ -283,7 +284,15 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Đổi ở đâu:** `dat_nhom_web` trong `server/kho.py`, `nhom_cua` trong `agent/tinh_toan/ten_mien.py`.
 
 ### Q35. Ba mẹ nhắn cho con
-- **Chọn:** chỉ nhắn chữ, tối đa 200 chữ cái, một chiều. Máy của con hiện khung có nút "Em biết rồi"; con cũng xem lại được trên web. Mã hóa trong database, giữ 90 ngày, xóa cùng dữ liệu của con.
+- **Chọn:** chỉ nhắn chữ, tối đa 200 chữ cái. Lúc đầu một chiều, cùng ngày sinh viên yêu cầu đổi thành hai chiều: con nhắn từ web hoặc từ khay. Máy của con hiện khung có nút "Em biết rồi"; con cũng xem lại được trên web. Mã hóa trong database, giữ 90 ngày, xóa cùng dữ liệu của con.
 - **Ai chốt:** sinh viên ("chỉ cần nhắn tin thôi").
 - **Bị loại:** giọng nói và hình ảnh, vì là dữ liệu nhạy cảm của trẻ, trái với tối thiểu dữ liệu (NT2).
 - **Đổi ở đâu:** `nhan_con` trong `server/kho.py`, `LoiNhan` trong `agent/khay/cua_so_be.py`.
+
+### Q36 đến Q39. Các mục CÓ THÌ TỐT của đề
+Sinh viên yêu cầu làm; cách làm do AI chọn, chờ sinh viên duyệt.
+- **Q36, nhiệm vụ thưởng giờ (F1):** ba mẹ giao, con bấm "Em làm xong", ba mẹ xem rồi mới thưởng. Không tự cộng giờ khi con báo xong. Tối đa 10 việc một lúc.
+- **Q37, nghỉ mắt 20-20-20 (F3):** chỉ nhắc, không khóa. Rời máy 20 giây là đếm lại. Mặc định bật, tắt ở Giờ dùng.
+- **Q38, tạm nghỉ hai giờ (F4):** trong lúc đó không chặn, không đếm giờ, không ghi trang web. Bật và tắt đều vào lịch sử thay đổi. Khóa ngay thắng tạm nghỉ. Luật tường lửa chống đổi DNS vẫn giữ.
+- **Q39, xác thực hai bước (F5):** TOTP theo RFC 6238, bí mật mã hóa trong database, một mã không dùng được hai lần, sai 5 lần khóa 15 phút. Mất điện thoại thì dùng mã khôi phục.
+- **Không làm:** proxy HTTPS hoặc bộ lọc WFP (F2). Proxy phải giải mã cả mật khẩu và tin nhắn, trái danh mục cấm; WFP phải viết driver riêng.

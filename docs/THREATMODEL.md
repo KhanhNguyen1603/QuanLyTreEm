@@ -67,7 +67,7 @@ Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong c
 | 2.1.7 | Đối chiếu danh sách mật khẩu đã lộ | **Chưa làm** | |
 | 2.2.1 | Chống dò mật khẩu tự động | Đạt | `test_bao_mat.py` |
 | 2.4.1 | Lưu mật khẩu bằng hàm băm có muối | Đạt, Argon2id | `test_bao_mat.py` |
-| 2.8 | Xác thực hai yếu tố dùng mã một lần | **Chưa làm** (đề: điểm cộng) | |
+| 2.8 | Xác thực hai yếu tố dùng mã một lần | Đạt: TOTP, tùy chọn cho phụ huynh; một mã không dùng được hai lần | `server/totp.py`, `tests/test_co_thi_tot.py` |
 | 3.2.1 | Đăng nhập thì cấp mã phiên mới | Đạt | `test_bao_mat.py` |
 | 3.3.1 | Đăng xuất thì phiên hết hiệu lực ở server | Đạt | `test_bao_mat.py` |
 | 3.4.1, 3.4.2, 3.4.3 | Cookie Secure, HttpOnly, SameSite | Đạt | `test_bao_mat.py` |
@@ -88,4 +88,4 @@ Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong c
 | 14.4.4, 14.4.6, 14.4.7 | nosniff, Referrer-Policy, chống nhúng khung | Đạt | đọc code |
 | 14.4.5 | Strict-Transport-Security | **Chưa đạt**: server chỉ mở cổng HTTPS nhưng chưa gửi header này. Khi mở bằng địa chỉ IP thì trình duyệt cũng bỏ qua header này | đọc code |
 
-**Nên làm tiếp:** header HSTS và tiền tố `__Host-` (sửa ít), mật khẩu 12 ký tự, TOTP, nút xóa hẳn tài khoản.
+**Nên làm tiếp:** header HSTS và tiền tố `__Host-` (sửa ít), mật khẩu 12 ký tự, nút xóa hẳn tài khoản.

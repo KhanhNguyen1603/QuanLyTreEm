@@ -19,15 +19,17 @@ class NguonThat:
     la_gia = False
 
     def __init__(self, goi, tay):
-        self.goi, self.tay = goi, tay
-        self._nhan(goi({"viec": "nhip", "hien": False, "ranh": 0, "pid": None, "cua_so": 0}))
+        self.goi, self.tay, self._xong = goi, tay, 0
+        self._nhan(goi({"viec": "nhip", "hien": False, "ranh": 0, "pid": None, "cua_so": 0, "xong": 0}))
         self._viec_dau = self._viec  # việc nhận được trước khi vòng lặp chạy
 
     def _nhan(self, tra):
         t = tra["t"]
         self._t = {**t, "bay_gio": datetime.fromisoformat(t["bay_gio"]), "moc_lich": t["moc_lich"] and datetime.fromisoformat(t["moc_lich"]),
                    "khung": [tuple(k) for k in t["khung"]]}
-        self._chan, self._xin, self._viec = tra["bi_chan"], tra["dang_xin"], tra["viec"]
+        # Dịch vụ giao lại việc nào khay chưa báo xong; việc đã làm rồi thì bỏ qua
+        moi = max(0, tra["so"] - self._xong)
+        self._chan, self._xin, self._viec, self._xong = tra["bi_chan"], tra["dang_xin"], tra["viec"][-moi:] if moi else [], tra["so"]
 
     def _lam(self, ds, gui):
         for viec in ds:
@@ -40,7 +42,7 @@ class NguonThat:
     def mot_nhip(self, gui, hien, nhip_cua_so):
         """Hỏi dịch vụ một câu rồi làm những việc nó giao."""
         self._nhan(self.goi({"viec": "nhip", "hien": hien(), "ranh": self.tay.giay_ranh(), "pid": self.tay.pid_truoc_mat(),
-                             "cua_so": nhip_cua_so()}))
+                             "cua_so": nhip_cua_so(), "xong": self._xong}))
         self._lam(self._viec, gui)
 
     def theo_doi(self, gui, hien, nhip_cua_so):

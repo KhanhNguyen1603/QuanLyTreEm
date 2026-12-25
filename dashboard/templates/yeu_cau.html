@@ -4,16 +4,31 @@
 {% block noi_dung %}
 <div class="chao"><h1>Yêu cầu và nhắn tin</h1></div>
 {% if ds_con %}<section class="the khung" id="nhan">
-  <h2>Nhắn cho con</h2>
-  <form method="post" action="/nhan-con"><input type="hidden" name="csrf" value="{{ csrf }}">
-    {% if ds_con | length > 1 %}<fieldset class="chon"><legend>Nhắn ai?</legend><div>{% for x in ds_con %}<label><input type="radio" name="con" value="{{ x.id }}" required {{ 'checked' if x.id == con or (not con and loop.first) }}><span>{{ x.name }}</span></label>{% endfor %}</div></fieldset>
-    {% else %}<input type="hidden" name="con" value="{{ ds_con[0].id }}">{% endif %}
-    <label for="chu">Tin nhắn hoặc điều bạn muốn con làm</label><textarea id="chu" name="chu" rows="2" maxlength="200" required placeholder="Ăn cơm nào con ơi!"></textarea>
+  <h2>Trò chuyện với con</h2>
+  {% if ds_con | length > 1 %}<nav class="vien-con" id="chon-tro-chuyen" aria-label="Chọn con">{% for k in ds_con %}<a href="/yeu-cau?con={{ k.id }}#nhan" {% if k.id == x.id %}class="dang" aria-current="page"{% endif %}><img src="/static/hinh/{{ k.avatar }}.svg" alt="" width="32" height="32">{{ k.name }}{% if chua_doc[k.id] %}<span class="so-cho">{{ chua_doc[k.id] }}</span>{% endif %}</a>{% endfor %}</nav>{% endif %}
+  <div id="ds-nhan">{% with toi_la_con = False, con_hinh = x.avatar, ten_kia = x.name %}{% include "_tro_chuyen.html" %}{% endwith %}</div>
+  <form class="gui-tin" method="post" action="/nhan-con"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="con" value="{{ x.id }}">
+    <label class="an-chu" for="chu">Nhắn cho {{ x.name }}</label><input id="chu" name="chu" maxlength="200" required autocomplete="off" placeholder="Nhắn cho {{ x.name }}, ví dụ: Ăn cơm nào con ơi!">
     <button class="nut vang nho">{{ bt('gui') }}Gửi</button></form>
-  <div id="ds-nhan">{% if nhan %}<ul class="nhan-ds">{% for n in nhan %}<li><img src="/static/hinh/{{ n.con.avatar }}.svg" alt="" width="32" height="32"><p>{{ n.text }}<small>Cho {{ n.con.name }}, {{ luc(n.sent_at) }}. {{ 'Đã hiện trên máy con' if n.shown_at else 'Đang gửi tới máy con' }}</small></p></li>{% endfor %}</ul>{% endif %}</div>
+</section>{% endif %}
+{% if ds_con %}<section class="the khung" id="nhiem-vu">
+  <h2>Nhiệm vụ thưởng giờ</h2>
+  <p class="mo">Con làm xong thì bấm "Em làm xong". Bạn xem rồi mới thưởng.</p>
+  {% set cho = nhiem_vu | selectattr('status', 'in', ['open', 'done']) | list %}
+  {% if cho %}<ul class="nhiem-vu">{% for n in cho %}<li><img src="/static/hinh/{{ n.con.avatar }}.svg" alt="" width="36" height="36"><p>{{ n.text }}<small>{{ n.con.name }}, thưởng {{ n.minutes }} phút. {{ 'Con báo xong ' ~ luc(n.done_at) if n.status == 'done' else 'Con chưa làm xong' }}</small></p>
+    <form method="post" action="/nhiem-vu/{{ n.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if n.status == 'done' %}<button class="nut xanh nho" name="viec" value="thuong">Thưởng {{ n.minutes }} phút</button><button class="nut trang nho" name="viec" value="lam_lai">Làm lại</button>
+      {% else %}<button class="nut trang nho" name="viec" value="huy">Bỏ</button>{% endif %}</form></li>{% endfor %}</ul>{% endif %}
+  <details class="mo-ra" {{ 'open' if not cho }}><summary>{{ bt('cong') }}<span>Giao nhiệm vụ mới</span></summary>
+  <form method="post" action="/nhiem-vu"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if ds_con | length > 1 %}<fieldset class="chon"><legend>Giao cho ai?</legend><div>{% for k in ds_con %}<label><input type="radio" name="con" value="{{ k.id }}" required {{ 'checked' if k.id == x.id }}><span>{{ k.name }}</span></label>{% endfor %}</div></fieldset>
+    {% else %}<input type="hidden" name="con" value="{{ ds_con[0].id }}">{% endif %}
+    <label for="viec-gi">Việc gì?</label><input id="viec-gi" name="chu" maxlength="100" required placeholder="Dọn phòng và gấp chăn">
+    <label for="thuong">Thưởng bao nhiêu phút?</label><select id="thuong" name="phut">{% for p in PHUT_THUONG %}<option value="{{ p }}" {{ 'selected' if p == 15 }}>{{ p | phut }}</option>{% endfor %}</select>
+    <button class="nut vang nho">Giao nhiệm vụ</button></form></details>
 </section>{% endif %}
 <h2 class="tach">Yêu cầu của con</h2>
-<div id="ds-yeu-cau" hx-get="/yeu-cau?trang={{ da_xong.trang }}" hx-select="#ds-yeu-cau" hx-select-oob="#so-cho, #ds-nhan" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">
+<div id="ds-yeu-cau" hx-get="/yeu-cau?trang={{ da_xong.trang }}{% if x %}&con={{ x.id }}{% endif %}" hx-select="#ds-yeu-cau" hx-select-oob="#so-cho, #ds-nhan, #chon-tro-chuyen" hx-swap="outerHTML" hx-trigger="every 15s" hx-disinherit="*">
 {% if dang_cho %}<div class="luoi">{% for y in dang_cho %}{% include "_mot_yeu_cau.html" %}{% endfor %}</div>
 {% else %}<div class="the trong"><img src="/static/hinh/gau.svg" alt="" width="110" height="106"><p>Không có yêu cầu nào đang chờ.</p></div>{% endif %}
 {% if da_xong %}

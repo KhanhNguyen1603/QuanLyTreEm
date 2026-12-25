@@ -48,8 +48,11 @@
     </section>
   </div>
   {# Tự lấy câu trả lời mới mỗi 15 giây; không thay phần có ô nhập để khỏi mất chữ bé đang gõ. #}
-  <div class="chong">{% if nhan %}<section class="the khung"><h2>{{ ten_ph }} nhắn em</h2>{% include "_nhan_be.html" %}</section>{% endif %}
-  <section class="the khung" id="da-gui" hx-get="/be/yeu-cau?trang={{ ds.trang }}" hx-select="#da-gui" {% if dang_xin %}hx-select-oob="#xin-gio"{% endif %} hx-swap="outerHTML" hx-trigger="every 15s">
+  <div class="chong"><section class="the khung" id="nhan"><h2>Nhắn tin với {{ ten_ph }}</h2>
+    <div id="ds-nhan">{% with toi_la_con = True, ten_kia = ten_ph %}{% include "_tro_chuyen.html" %}{% endwith %}</div>
+    <form class="gui-tin" method="post" action="/be/nhan"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="an-chu" for="chu">Nhắn cho {{ ten_ph }}</label>
+      <input id="chu" name="chu" maxlength="200" required autocomplete="off" placeholder="Nhắn cho {{ ten_ph }}"><button class="nut vang nho">{{ bt('gui') }}Gửi</button></form></section>
+  <section class="the khung" id="da-gui" hx-get="/be/yeu-cau?trang={{ ds.trang }}" hx-select="#da-gui" hx-select-oob="#ds-nhan{% if dang_xin %}, #xin-gio{% endif %}" hx-swap="outerHTML" hx-trigger="every 15s">
     <h2>Em đã gửi</h2>
     {% for y in ds %}{% include "_yeu_cau_be.html" %}{% else %}<p class="mo">Em chưa gửi yêu cầu nào.</p>{% endfor %}
     {% with ds_trang = ds, duong = '/be/yeu-cau?', neo = '#da-gui' %}{% include "_trang.html" %}{% endwith %}

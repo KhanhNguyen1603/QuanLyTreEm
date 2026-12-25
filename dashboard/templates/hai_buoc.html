@@ -1,0 +1,13 @@
+{% extends "nen.html" %}
+{% block ten %}Mã xác thực{% endblock %}
+{% block noi_dung %}
+<div class="canh"><div class="the canh-the">
+  <h1>Nhập mã 6 số</h1>
+  <p class="mo giua">Mở ứng dụng xác thực trên điện thoại, xem mã của OGK.</p>
+  {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
+  <form method="post" action="/auth/2fa"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ve" value="{{ ve }}">
+    <label for="ma">Mã 6 số</label><input id="ma" name="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
+    <button class="nut vang rong">Đăng nhập</button></form>
+  <p class="giua">Mất điện thoại? <a href="/auth/forgot">Dùng mã khôi phục</a></p>
+</div></div>
+{% endblock %}

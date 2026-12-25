@@ -6,6 +6,7 @@
     trang_thai          mo | khoa | ngoai_lich | het_gio
     bay_gio, moc_lich   datetime; moc_lich là lúc lịch đổi giữa mở và khóa, có thể None
     khung               giờ mở máy hôm nay, [(phút đầu, phút cuối)] tính từ 0h
+    nghi_den            lúc hết tạm nghỉ (chữ ISO) hoặc None
     co_mang             False thì cửa sổ báo đang mất mạng
 """
 
@@ -42,6 +43,8 @@ def _luc(moc, nay):
 
 def loi_noi(t):
     """(câu chính, câu phụ) mà con vật nói."""
+    if t.get("nghi_den"):
+        return f"Đang tạm nghỉ tới {t['nghi_den'][11:16]}.", f"{t['ten_ph']} cho em dùng tự do tới lúc đó, không tính giờ."
     if t["trang_thai"] == "khoa":
         return f"{t['ten_ph']} đang khóa máy.", f"Em hỏi {t['ten_ph']} khi nào mở lại nhé."
     if t["trang_thai"] == "ngoai_lich":
@@ -58,7 +61,7 @@ def loi_noi(t):
 
 def chu_khay(t):
     """Dòng chữ hiện khi rê chuột lên biểu tượng khay."""
-    dau = {"khoa": "đang khóa", "ngoai_lich": "giờ nghỉ máy", "het_gio": "hết giờ hôm nay"}.get(t["trang_thai"], f"còn {chu_phut(t['con_lai'])}")  # cùng số với web
+    dau = f"tạm nghỉ tới {t['nghi_den'][11:16]}" if t.get("nghi_den") else {"khoa": "đang khóa", "ngoai_lich": "giờ nghỉ máy", "het_gio": "hết giờ hôm nay"}.get(t["trang_thai"], f"còn {chu_phut(t['con_lai'])}")  # cùng số với web
     return f"OGK: {t['ten']} {dau}" + ("" if t["co_mang"] or not t.get("da_ghep", True) else " (mất mạng)")
 
 

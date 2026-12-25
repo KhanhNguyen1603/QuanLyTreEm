@@ -83,6 +83,17 @@ def test_mo_lai_lien_tuc_van_giai_thich_nhung_khong_ngap_su_kien(be):
     assert len(be.lan("mo", "bi_chan")) == 3 and len(be.su_kien("blocked_app")) == 1
 
 
+def test_mo_lai_nhanh_lan_nao_cung_bao_nhung_tu_mo_lien_tuc_thi_thoi(be):
+    for lan in range(1, 6):
+        be.may.chay(r"C:\Games\game.exe", "game")
+        be.chay(4)
+        assert len(be.lan("mo", "bi_chan")) == lan
+    for _ in range(40):  # ứng dụng tự mở lại mỗi giây
+        be.may.chay(r"C:\Games\game.exe", "game")
+        be.chay()
+    assert len(be.lan("mo", "bi_chan")) <= 12
+
+
 def test_bao_chan_nham_mot_ung_dung(be):
     be.may.chay(r"C:\Games\game.exe", "game")
     be.chay(2)

@@ -319,9 +319,18 @@ input[type=range]::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 4
 .muc-ds .co-gi .hinh-nhom { display: grid; width: 1.6rem; height: 1.6rem; } .co-gi .chu-cai { font-size: .9rem; }
 .hinh-doi { width: 1.6rem; height: 1.6rem; object-fit: contain; flex: none; }
 .cuon { max-height: 32rem; overflow-y: auto; padding-right: .4rem; }
+.nhiem-vu { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .6rem; } .nhiem-vu li { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem .9rem; border-radius: 18px; background: var(--troi-nhat); }
+.nhiem-vu p { flex: 1 1 10rem; margin: 0; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; } .nhiem-vu small { display: block; font-weight: 500; color: var(--mo); font-size: .9375rem; } .nhiem-vu form { display: flex; gap: .4rem; }
+.nghi-mat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; } .nghi-mat > div { flex: 1 1 18rem; }
+.con-nghi { margin-top: .5rem; } .con-nghi .nut { width: 100%; }
+.totp { max-width: 34rem; } .totp ol { padding-left: 1.3rem; line-height: 1.6; } .qr svg { display: block; margin: 1rem auto; background: #fff; } .totp code { overflow-wrap: anywhere; font-size: 1.05rem; }
 .nhan-ds { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; } .nhan-ds li { display: flex; align-items: center; gap: .6rem; }
 .nhan-ds p { margin: 0; padding: .55rem .9rem; border-radius: 18px; background: var(--troi-nhat); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .nhan-ds small { display: block; font-weight: 500; color: var(--mo); font-size: .9375rem; }
 .nhan-con { margin: .5rem 0 0; }
+.tro-chuyen { list-style: none; margin: .9rem 0 0; padding: 0 .4rem 0 0; display: flex; flex-direction: column-reverse; gap: .5rem; max-height: 24rem; overflow-y: auto; } .tro-chuyen li { display: flex; align-items: end; gap: .5rem; max-width: 85%; }
+.tro-chuyen p { margin: 0; padding: .5rem .9rem; border-radius: 18px 18px 18px 6px; background: var(--troi-nhat); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .tro-chuyen small { display: block; font-weight: 500; color: var(--mo); font-size: .875rem; }
+.tro-chuyen .toi { align-self: flex-end; } .tro-chuyen .toi p { border-radius: 18px 18px 6px 18px; background: #fff0c2; }
+.gui-tin { display: flex; gap: .5rem; margin-top: .9rem; } .gui-tin input[id] { flex: 1; min-width: 0; } .gui-tin .nut { margin: 0; }
 .dang-dung { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; padding: .6rem .9rem; border-radius: 18px; background: var(--troi-nhat); }
 .dang-dung .hinh-nhom { width: 2.6rem; height: 2.6rem; } .dang-dung p { margin: 0; line-height: 1.35; } .dang-dung small { color: var(--mo); font-size: .9375rem; }
 .dong-tg { list-style: none; margin: .75rem 0 0; padding: 0 .5rem 0 0; max-height: 30rem; overflow-y: auto; }

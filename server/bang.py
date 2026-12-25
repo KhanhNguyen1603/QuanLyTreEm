@@ -26,6 +26,8 @@ accounts = Table(
     Column("created_at", String, nullable=False),
     Column("password_hash", String, nullable=False),
     Column("recovery_hash", String),
+    Column("totp_secret", MaHoa("accounts.totp_secret")),  # có là đã bật xác thực hai bước (Q39)
+    Column("totp_step", Integer),  # nhịp 30 giây của mã vừa dùng, để một mã không dùng được hai lần
 )
 children = Table(
     "children", meta,
@@ -35,6 +37,7 @@ children = Table(
     Column("name", MaHoa("children.name"), nullable=False),
     Column("age", Integer, nullable=False),
     Column("avatar", String, nullable=False),
+    Column("pause_until", String),  # ba mẹ cho tạm nghỉ mọi kiểm soát tới lúc này (Q38)
     Column("data_deleted_at", String),  # sự kiện cũ hơn mốc này bị từ chối, để máy đang mất mạng không gửi bù lên lại
 )
 devices = Table(
@@ -65,6 +68,7 @@ policies = Table(
     Column("categories", JSON, nullable=False),
     Column("limits", JSON, nullable=False, server_default="{}"),  # {nhóm: số phút một ngày}, không có là không giới hạn (Q29)
     Column("web_groups", JSON, nullable=False, server_default="{}"),  # {tên miền: nhóm} ba mẹ tự xếp, thắng bảng phan_loai.csv (Q34)
+    Column("eye_break", Boolean, nullable=False, server_default="1"),  # nhắc nghỉ mắt 20-20-20 (Q37)
 )
 policy_apps = Table(
     "policy_apps", meta,
@@ -109,13 +113,26 @@ kept_usage = Table(  # Q15: số giây đã dùng và được cộng hôm nay, 
     Column("granted_sec", Integer, nullable=False),
     Column("by_group", JSON, nullable=False, server_default="{}"),
 )
+tasks = Table(  # nhiệm vụ ba mẹ giao, làm xong được thưởng giờ (Q36)
+    "tasks", meta,
+    Column("id", Integer, primary_key=True),
+    _con(index=True),
+    Column("text", MaHoa("tasks.text"), nullable=False),
+    Column("minutes", Integer, nullable=False),
+    Column("created_at", String, nullable=False),
+    Column("status", String, nullable=False),  # open | done (con báo xong) | approved | cancelled
+    Column("done_at", String),
+    Column("answered_at", String),
+    sqlite_autoincrement=True,
+)
 messages = Table(  # ba mẹ nhắn cho con (Q35)
     "messages", meta,
     Column("id", Integer, primary_key=True),
     _con(index=True),
     Column("text", MaHoa("messages.text"), nullable=False),
     Column("sent_at", String, nullable=False),
-    Column("shown_at", String),  # lúc máy của con báo đã hiện
+    Column("shown_at", String),  # tin của ba mẹ: lúc máy của con báo đã hiện; tin của con: lúc ba mẹ mở xem
+    Column("from_child", Boolean, nullable=False, server_default="0"),
     sqlite_autoincrement=True,  # máy của con nhớ số lớn nhất đã hiện, nên không dùng lại id cũ
 )
 requests = Table(

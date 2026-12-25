@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from server import tinh
 from server.chung import DuLieuSai, KhongCo
+from server.kho import PHUT_THUONG
 from server.trang_tai_khoan import loi_mat_khau
 
 HINH = {"ho": "Hổ", "gau": "Gấu", "gau-truc": "Gấu trúc", "tho": "Thỏ", "meo": "Mèo", "cho": "Chó", "cao": "Cáo", "heo": "Heo", "ech": "Ếch", "khi": "Khỉ",
@@ -39,6 +40,9 @@ def gan(app, c):
                 tin = f"Đã bớt {kho.bot_gio(nguoi['id'], child_id, 15, ip(request))} phút."
             except DuLieuSai as loi:
                 tin = str(loi)
+        elif lenh in ("tam-nghi", "het-nghi"):
+            kho.tam_nghi(nguoi["id"], child_id, lenh == "tam-nghi", ip(request))
+            tin = "Đã tạm nghỉ kiểm soát trong 2 giờ." if lenh == "tam-nghi" else "Đã kiểm soát lại."
         elif lenh in ("khoa", "mo-khoa"):
             kho.dat_khoa(nguoi["id"], child_id, lenh == "khoa", ip(request))
             tin = "Đã gửi lệnh khóa." if lenh == "khoa" else "Đã mở khóa."
@@ -56,9 +60,39 @@ def gan(app, c):
     # ---------- Yêu cầu ----------
     @app.get("/yeu-cau", response_class=HTMLResponse)
     def trang_yeu_cau(request: Request, trang: int = 1, con: int | None = None, nguoi=phu_huynh):
-        ds = kho.con_cua(nguoi["id"])
-        return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True), da_xong=kho.yeu_cau(nguoi["id"], False, trang),
-                  ds_con=ds, con=con, nhan=sorted(({**n, "con": x} for x in ds for n in kho.loi_nhan(x["id"])), key=lambda n: -n["id"])[:10])
+        ds, x = chon_con(nguoi, con)
+        if x and con is None:  # vào từ menu: mở cuộc trò chuyện nào có tin chưa đọc
+            x = next((k for k in ds if kho.chua_doc(k["id"])), x)
+        nhan = kho.loi_nhan(x["id"], 30) if x else []
+        if x:
+            kho.da_doc(nguoi["id"], x["id"])
+        return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True), da_xong=kho.yeu_cau(nguoi["id"], False, trang), ds_con=ds, x=x,
+                  chua_doc={k["id"]: len(kho.chua_doc(k["id"])) for k in ds}, nhan=nhan, PHUT_THUONG=PHUT_THUONG,
+                  nhiem_vu=[{**n, "con": k} for k in ds for n in kho.nhiem_vu(k["id"])])
+
+    @app.post("/nhiem-vu")
+    def giao_nhiem_vu(request: Request, con: int = Form(...), chu: str = Form(""), phut: int = Form(15), nguoi=phu_huynh):
+        ten = kho.mot_con(nguoi["id"], con)["name"]
+        try:
+            kho.giao_nhiem_vu(nguoi["id"], con, chu, phut)
+        except DuLieuSai as loi:
+            return c.ve_trang(request, f"/yeu-cau?con={con}#nhiem-vu", str(loi), True)
+        return c.ve_trang(request, f"/yeu-cau?con={con}#nhiem-vu", f"Đã giao cho {ten}.")
+
+    @app.post("/nhiem-vu/{id_}")
+    def cham_nhiem_vu(request: Request, id_: int, viec: str = Form(...), nguoi=phu_huynh):
+        try:
+            lam = kho.cham_nhiem_vu(nguoi["id"], id_, viec, ip(request))
+        except DuLieuSai as loi:
+            return c.ve_trang(request, "/yeu-cau#nhiem-vu", str(loi), True)
+        return c.ve_trang(request, "/yeu-cau#nhiem-vu", {"thuong": "Đã thưởng giờ cho con.", "lam_lai": "Đã nhắn con làm lại.", "huy": "Đã bỏ nhiệm vụ."}[viec] if lam else "Nhiệm vụ này đã xử lý rồi.")
+
+    @app.post("/con/{child_id}/nghi-mat/{viec}")
+    def nghi_mat(request: Request, child_id: int, viec: str, nguoi=phu_huynh):
+        if viec not in ("bat", "tat"):
+            raise KhongCo
+        kho.dat_nghi_mat(nguoi["id"], child_id, viec == "bat", ip(request))
+        return c.ve_trang(request, f"/gio-dung?con={child_id}", "Đã bật nhắc nghỉ mắt." if viec == "bat" else "Đã tắt nhắc nghỉ mắt.")
 
     @app.post("/nhan-con")
     def nhan_con(request: Request, con: int = Form(...), chu: str = Form(""), nguoi=phu_huynh):
@@ -175,7 +209,7 @@ def gan(app, c):
     @app.get("/con-va-may", response_class=HTMLResponse)
     def con_va_may(request: Request, nguoi=phu_huynh):
         ds = [{**x, "email": kho.email_cua_con(x["id"]), "may": kho.may_cua_con(x["id"])} for x in kho.con_cua(nguoi["id"])]
-        return ve(request, "con_va_may.html", nguoi, ds=ds, HINH=HINH)
+        return ve(request, "con_va_may.html", nguoi, ds=ds, HINH=HINH, co_totp=kho.co_totp(nguoi["id"]))
 
     @app.post("/con-va-may")
     def them_con(request: Request, ten: str = Form(""), tuoi: int = Form(0), hinh: str = Form("ho"), email: str = Form(""),

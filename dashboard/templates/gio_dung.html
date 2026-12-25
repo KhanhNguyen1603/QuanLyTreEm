@@ -6,6 +6,8 @@
 <div class="chao"><h1>Giờ dùng</h1></div>
 {% if not x %}{{ chua_co_con() }}{% else %}
 {{ chon_con(ds, x, '/gio-dung') }}
+<section class="the khung"><div class="nghi-mat"><div><h2>Nhắc nghỉ mắt</h2><p class="mo">Cứ 20 phút dùng máy, OGK nhắc {{ x.name }} nhìn xa 6 mét trong 20 giây. Chỉ nhắc, không khóa máy.</p></div>
+  <form method="post" action="/con/{{ x.id }}/nghi-mat/{{ 'tat' if luat.eye_break else 'bat' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="nut nho {{ 'trang' if luat.eye_break else 'xanh' }}">{{ 'Đang bật, bấm để tắt' if luat.eye_break else 'Bật' }}</button></form></div></section>
 <form id="gio-dung" method="post" action="/con/{{ x.id }}/gio-dung"><input type="hidden" name="csrf" value="{{ csrf }}">
   <section class="the khung">
     <h2>{{ x.name }} được dùng bao lâu một ngày</h2>

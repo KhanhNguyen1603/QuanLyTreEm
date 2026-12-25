@@ -7,9 +7,11 @@
     <div><h2 id="ten-{{ id }}">{{ t.con.name }}</h2><p class="mo">{{ t.con.age }} tuổi</p></div>
     {% set bat = t.may | selectattr('online') | list | length %}
     <span class="nhan {{ 'do' if t.trang_thai != 'mo' else 'xanh' if bat }}">
-      {{- 'Đang khóa' if dang_khoa else 'Ngoài giờ cho phép' if t.trang_thai == 'ngoai_lich' else 'Hết giờ hôm nay' if t.trang_thai == 'het_gio' else 'Máy đang bật' if bat else 'Máy đang tắt' if t.may else 'Chưa ghép máy' -}}
+      {{- 'Tạm nghỉ tới ' ~ luc(t.nghi_den) if t.nghi_den else 'Đang khóa' if dang_khoa else 'Ngoài giờ cho phép' if t.trang_thai == 'ngoai_lich' else 'Hết giờ hôm nay' if t.trang_thai == 'het_gio' else 'Máy đang bật' if bat else 'Máy đang tắt' if t.may else 'Chưa ghép máy' -}}
     </span>
   </div>
+  {% if t.tin_con %}<div class="thoai"><p><strong>{{ t.con.name }} nhắn</strong> <span class="mo">{{ luc(t.tin_con[-1].sent_at) }}</span><br>“{{ t.tin_con[-1].text }}”{% if t.tin_con | length > 1 %} <span class="mo">và {{ t.tin_con | length - 1 }} tin nữa</span>{% endif %}</p>
+    <div class="hang-nut"><a class="nut nho trang" href="/yeu-cau?con={{ id }}#nhan">Trả lời</a></div></div>{% endif %}
   {% for y in t.yeu_cau %}
   <div class="thoai">
     <p><strong>{% if y.kind == 'more_time' %}Xin thêm {{ y.minutes }} phút{% else %}Báo chặn nhầm <span class="ten-mien">{{ y.subject }}</span>{% endif %}</strong>
@@ -49,6 +51,7 @@
     {{ nut('mo-khoa', 'Mở khóa', 'mo-khoa', 'xanh', not dang_khoa) }}
     {{ nut('khoa', 'Khóa ngay', 'khoa', 'do', dang_khoa or not t.may) }}
   </div>
+  {% if t.may %}<div class="con-nghi">{% if t.nghi_den %}{{ nut('het-nghi', 'Kiểm soát lại', 'dong-ho', 'trang') }}{% else %}{{ nut('tam-nghi', 'Tạm nghỉ 2 giờ', 'dong-ho', 'trang') }}{% endif %}</div>{% endif %}
   <a class="nut trang rong nhan-con" href="/yeu-cau?con={{ id }}#nhan">{{ bt('gui') }}Nhắn cho {{ t.con.name }}</a>
   <p class="tin" role="status">{{ tin or '' }}</p>
   <ul class="may">

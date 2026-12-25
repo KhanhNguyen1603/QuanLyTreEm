@@ -34,7 +34,9 @@ OGK chỉ ghi thứ cần để đếm giờ, áp luật và cho ba mẹ con cá
 | Hạn mức, lịch tuần, nhóm và trang bị chặn | Để áp luật | Tới khi phụ huynh đổi | Phụ huynh, trẻ |
 | Danh sách ứng dụng: tên, tên tệp, mã SHA-256 | Đổi tên tệp vẫn nhận ra. Không ghi đường dẫn | Tới khi xóa database | Phụ huynh; trẻ thấy phần bị chặn |
 | Yêu cầu của trẻ, lý do, câu trả lời *(mã hóa)* | Trẻ có tiếng nói và nhận được phản hồi | 90 ngày | Phụ huynh, trẻ |
-| Lời phụ huynh nhắn cho trẻ trong OGK *(mã hóa)*, lúc gửi, lúc hiện trên máy trẻ | Nhắc con mà không phải khóa máy. OGK không đọc tin nhắn ở ứng dụng khác | 90 ngày | Phụ huynh, trẻ |
+| Nhiệm vụ thưởng giờ *(mã hóa)*, số phút, lúc giao, lúc xong | Trẻ biết việc cần làm, phụ huynh biết để thưởng | 90 ngày | Phụ huynh, trẻ |
+| Khóa xác thực hai bước của phụ huynh *(mã hóa)* | Đăng nhập cần thêm mã trên điện thoại | Tới khi tắt | Không ai |
+| Tin nhắn giữa phụ huynh và trẻ trong OGK *(mã hóa)*, lúc gửi, lúc xem | Hai bên nói chuyện mà không phải khóa máy. OGK không đọc tin nhắn ở ứng dụng khác | 90 ngày | Phụ huynh, trẻ |
 | Lịch sử đổi luật: ai, lúc nào, địa chỉ IP, giá trị cũ và mới *(giá trị mã hóa)* | Minh bạch hai chiều, phát hiện người lạ đổi luật | 90 ngày | Phụ huynh, trẻ |
 | Số phút đã dùng và được cộng hôm nay | Xóa dữ liệu không thành cách để có thêm giờ | Hết ngày | Phụ huynh, trẻ |
 | Lịch sử khóa, mở tài khoản phụ huynh | Quản trị phải chịu trách nhiệm việc mình làm | 90 ngày | Quản trị |

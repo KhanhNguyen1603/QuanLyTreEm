@@ -17,13 +17,14 @@ from sqlalchemy import and_, delete, func, insert, or_, select, update
 from agent.tinh_toan import luat_gio
 from agent.tinh_toan.ten_mien import BoLoc, cap_hai, la_doh, nhom_cua
 from server import bang as b
-from server import co_so, mac_dinh, mat_ma, tinh
+from server import co_so, mac_dinh, mat_ma, tinh, totp
 from server.chung import DuLieuSai, KhongCo, sach_email, sach_ma, sach_ten_mien, tao_ma
 from server.kho_thiet_bi import KhoThietBi
 
 HAN_PHIEN = timedelta(hours=12)
 SAI_TOI_DA, KHOA_TAM = 5, timedelta(minutes=15)
 GIU_NGAY = 90
+PHUT_THUONG = (5, 10, 15, 30, 45, 60)  # mức thưởng của một nhiệm vụ
 MOI_TRANG = 20  # số dòng một trang của danh sách dài
 
 DUNG, SAI, TAM_KHOA = "dung", "sai", "tam_khoa"  # kết quả thử mật khẩu
@@ -136,7 +137,10 @@ class Kho(KhoThietBi):
 
     # --- mật khẩu và khóa 15 phút ---
     def _thu_mat_khau(self, dau, bam, mat_khau):
-        """Tính một lần thử TRƯỚC khi so mật khẩu: gửi dồn trăm lần cùng lúc cũng chỉ thử được năm lần."""
+        return self._thu(dau, lambda: mat_ma.dung_mat_khau(bam, mat_khau))
+
+    def _thu(self, dau, dung):
+        """Tính một lần thử TRƯỚC khi so mật khẩu hay mã: gửi dồn trăm lần cùng lúc cũng chỉ thử được năm lần. `dung` là hàm so."""
         nay, t = self.nay, b.login_attempts
         with self.ghi() as c:
             cu = c.execute(select(t).where(t.c.email_hash == dau)).first()
@@ -148,7 +152,7 @@ class Kho(KhoThietBi):
                 c.execute(update(t).where(t.c.email_hash == dau).values(**moi))
             else:
                 c.execute(insert(t).values(email_hash=dau, **moi))
-        if mat_ma.dung_mat_khau(bam, mat_khau):
+        if dung():
             with self.ghi() as c:
                 c.execute(delete(t).where(t.c.email_hash == dau))
             return DUNG
@@ -178,6 +182,29 @@ class Kho(KhoThietBi):
         dau = select(b.accounts.c.email_hash).where(b.accounts.c.id == account_id).scalar_subquery()
         c.execute(delete(b.login_attempts).where(b.login_attempts.c.email_hash == dau))
 
+    # --- xác thực hai bước (Q39) ---
+    def co_totp(self, account_id):
+        with self.doc() as c:
+            return c.scalar(select(b.accounts.c.totp_secret).where(b.accounts.c.id == account_id)) is not None
+
+    def dat_totp(self, account_id, khoa, buoc, ip):
+        """Bật với `khoa`, hoặc tắt khi `khoa` là None. `buoc` là nhịp của mã vừa gõ để bật, không cho dùng lại."""
+        with self.ghi() as c:
+            c.execute(update(b.accounts).where(b.accounts.c.id == account_id).values(totp_secret=khoa, totp_step=buoc))
+            self._nhat_ky(c, account_id, None, "totp", "", "bật" if khoa else "tắt", ip)
+
+    def thu_totp(self, account_id, chu):
+        """So mã sáu số lúc đăng nhập. Sai năm lần thì khóa 15 phút, đếm riêng với mật khẩu."""
+        def dung():
+            with self.ghi() as c:
+                t = b.accounts.c
+                r = c.execute(select(t.totp_secret, t.totp_step).where(t.id == account_id)).one()
+                buoc = r.totp_secret and totp.kiem(r.totp_secret, chu, self.nay, r.totp_step)
+                if buoc:
+                    c.execute(update(b.accounts).where(t.id == account_id).values(totp_step=buoc))
+                return bool(buoc)
+        return self._thu(mat_ma.dau_van(str(account_id), "totp"), dung)
+
     # --- mã khôi phục (Q16) ---
     def cap_ma_khoi_phuc(self, parent_id, ip):
         """Tạo mã mới, chỉ giữ dấu vân. Mã cũ hết dùng được."""
@@ -194,7 +221,7 @@ class Kho(KhoThietBi):
                 t.email_hash == mat_ma.dau_van(sach_email(email), "email"), t.role == "parent", t.status == "active")).first()
             if not mat_ma.khop(r and r.recovery_hash, mat_ma.dau_van(sach_ma(ma), "khoi-phuc")):
                 return None
-            c.execute(update(b.accounts).where(t.id == r.id).values(recovery_hash=None))
+            c.execute(update(b.accounts).where(t.id == r.id).values(recovery_hash=None, totp_secret=None, totp_step=None))  # mất điện thoại thì đây là đường vào lại
             self._dat_mat_khau(c, r.id, mat_khau_moi)
             self.huy_phien(r.id)
             self._nhat_ky(c, r.id, None, "recovery", "", "đặt lại mật khẩu bằng mã khôi phục", ip)
@@ -230,7 +257,7 @@ class Kho(KhoThietBi):
     # --- con và máy ---
     def _lenh_con(self, parent_id):
         t = b.children.c
-        return select(t.id, t.parent_id, t.name, t.age, t.avatar, t.data_deleted_at).where(t.parent_id == parent_id).order_by(t.id)
+        return select(t.id, t.parent_id, t.name, t.age, t.avatar, t.data_deleted_at, t.pause_until).where(t.parent_id == parent_id).order_by(t.id)
 
     def con_cua(self, parent_id):
         with self.doc() as c:
@@ -337,7 +364,7 @@ class Kho(KhoThietBi):
             nhom = self._giay_nhom(c, self.luat(child_id), nay)
             c.execute(delete(b.kept_usage).where(b.kept_usage.c.child_id == child_id))
             c.execute(insert(b.kept_usage).values(child_id=child_id, day=nay.date().isoformat(), used_sec=dung, granted_sec=cong, by_group=nhom))
-            for t in (b.events, b.requests, b.messages, b.enrollments):
+            for t in (b.events, b.requests, b.messages, b.tasks, b.enrollments):
                 c.execute(delete(t).where(t.c.child_id == child_id))
             self._thu_hoi(c, b.devices.c.child_id == child_id)
             c.execute(update(b.children).where(b.children.c.id == child_id).values(data_deleted_at=_iso(nay)))
@@ -385,8 +412,9 @@ class Kho(KhoThietBi):
             for m in may:
                 xem = m["online"] and m["state"] in (None, "mo")
                 m["app"], m["trang"], m["trang_luc"] = tinh.dang_dung(ev, m, may_tu_goi) if xem else (None, None, None)
-            t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
-            return {"con": con, "may": may, "nhom_app": {a["name"]: a["category"] for a in luat["apps"]}, "web_groups": luat["web_groups"], "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
+            t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may),
+                                  con["pause_until"] and datetime.fromisoformat(con["pause_until"]))
+            return {"con": con, "may": may, "nhom_app": {a["name"]: a["category"] for a in luat["apps"]}, "web_groups": luat["web_groups"], "tin_con": self.chua_doc(child_id), "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
                     "nhom": tinh.gio_nhom(luat, self._giay_nhom(c, luat, nay)),
                     "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 
@@ -629,8 +657,71 @@ class Kho(KhoThietBi):
             self.mot_con(parent_id, child_id)
             c.execute(update(b.devices).where(b.devices.c.child_id == child_id, b.devices.c.revoked_at.is_(None))
                       .values(locked_by_parent=khoa))
+            if khoa:  # Khóa ngay thắng tạm nghỉ
+                c.execute(update(b.children).where(b.children.c.id == child_id).values(pause_until=None))
             self._nhat_ky(c, parent_id, child_id, "command", "", "khóa ngay" if khoa else "mở khóa", ip)
             self._bao_may(child_id)
+
+    def tam_nghi(self, parent_id, child_id, bat, ip):
+        """Tạm dừng mọi kiểm soát trong hai giờ, hoặc kiểm soát lại ngay (Q38)."""
+        with self.ghi() as c:
+            self.mot_con(parent_id, child_id)
+            den = self.nay + timedelta(hours=2)
+            c.execute(update(b.children).where(b.children.c.id == child_id).values(pause_until=_iso(den) if bat else None))
+            if bat:
+                c.execute(update(b.devices).where(b.devices.c.child_id == child_id).values(locked_by_parent=False))
+            self._nhat_ky(c, parent_id, child_id, "command", "", f"tạm nghỉ kiểm soát tới {den:%H:%M}" if bat else "kiểm soát lại, hết tạm nghỉ", ip)
+            self._bao_may(child_id)
+
+    def dat_nghi_mat(self, parent_id, child_id, bat, ip):
+        with self.ghi() as c:
+            if self._luat_cua_con(parent_id, child_id)["eye_break"] != bat:
+                self._doi_luat(c, parent_id, child_id, "eye_break", "tắt" if bat else "bật", "bật" if bat else "tắt", ip, eye_break=bat)
+
+    # --- nhiệm vụ thưởng giờ (Q36) ---
+    def giao_nhiem_vu(self, parent_id, child_id, chu, phut):
+        chu = " ".join(chu.split())
+        if not 1 <= len(chu) <= 100 or phut not in PHUT_THUONG:
+            raise DuLieuSai("Bạn viết nhiệm vụ từ 1 đến 100 chữ cái và chọn số phút thưởng.")
+        with self.ghi() as c:
+            self.mot_con(parent_id, child_id)
+            if len([n for n in self.nhiem_vu(child_id) if n["status"] in ("open", "done")]) >= 10:
+                raise DuLieuSai("Con đang có 10 nhiệm vụ. Bạn đợi con làm bớt rồi giao thêm.")
+            c.execute(insert(b.tasks).values(child_id=child_id, text=chu, minutes=phut, created_at=_iso(self.nay), status="open"))
+            self.nhan_con(parent_id, child_id, f"Nhiệm vụ mới: {chu}. Xong được thưởng {phut} phút!")
+
+    def nhiem_vu(self, child_id, so=20):
+        """Việc đang chờ đứng trước, rồi tới cái mới nhất. Nơi gọi phải kiểm con là của ai."""
+        t = b.tasks.c
+        with self.doc() as c:
+            return [_dong(r) for r in c.execute(select(b.tasks).where(t.child_id == child_id).order_by(
+                t.status != "done", t.status != "open", t.id.desc()).limit(so))]
+
+    def bao_xong(self, child_id, id_):
+        """Con bấm "Em làm xong". Chỉ nhận nhiệm vụ của chính con đó."""
+        t = b.tasks.c
+        with self.ghi() as c:
+            if not c.execute(update(b.tasks).where(t.id == id_, t.child_id == child_id, t.status == "open").values(status="done", done_at=_iso(self.nay))).rowcount:
+                raise KhongCo
+
+    def cham_nhiem_vu(self, parent_id, id_, viec, ip):
+        """`viec`: thuong (cộng giờ), lam_lai (trả về cho con), huy. Bấm hai lần không cộng giờ hai lần."""
+        t = b.tasks.c
+        with self.ghi() as c:
+            n = c.execute(select(t.child_id, t.status, t.minutes, t.text).join(b.children, b.children.c.id == t.child_id).where(
+                t.id == id_, b.children.c.parent_id == parent_id)).first()
+            if not n or viec not in ("thuong", "lam_lai", "huy"):
+                raise KhongCo
+            if n.status not in ("open", "done"):
+                return False
+            if viec == "thuong":
+                self.cong_gio(parent_id, n.child_id, n.minutes, ip)
+                self.nhan_con(parent_id, n.child_id, f"Giỏi lắm! Em được thưởng {n.minutes} phút vì: {n.text}.")
+            elif viec == "lam_lai":
+                self.nhan_con(parent_id, n.child_id, f"Em xem lại nhiệm vụ này nhé: {n.text}.")
+            c.execute(update(b.tasks).where(t.id == id_).values(status={"thuong": "approved", "lam_lai": "open", "huy": "cancelled"}[viec],
+                                                                done_at=None if viec == "lam_lai" else t.done_at, answered_at=_iso(self.nay)))
+            return True
 
     # --- yêu cầu ---
     def yeu_cau(self, parent_id, dang_cho=None, trang=None):
@@ -648,8 +739,11 @@ class Kho(KhoThietBi):
     def so_cho(self, parent_id):
         """Số yêu cầu đang chờ, hiện trên thanh menu."""
         with self.doc() as c:
-            return c.scalar(select(func.count()).select_from(b.requests.join(b.children, b.children.c.id == b.requests.c.child_id))
-                            .where(b.children.c.parent_id == parent_id, b.requests.c.status == "pending"))
+            dem = lambda bang, cho: c.scalar(select(func.count()).select_from(bang.join(b.children, b.children.c.id == bang.c.child_id))
+                                             .where(b.children.c.parent_id == parent_id, bang.c.status == cho))
+            tin = c.scalar(select(func.count()).select_from(b.messages.join(b.children, b.children.c.id == b.messages.c.child_id))
+                           .where(b.children.c.parent_id == parent_id, b.messages.c.from_child, b.messages.c.shown_at.is_(None)))
+            return dem(b.requests, "pending") + dem(b.tasks, "done") + tin
 
     def yeu_cau_cua_be(self, child_id, trang=None):
         """Đang chờ đứng trước, rồi tới cái mới nhất."""
@@ -668,11 +762,36 @@ class Kho(KhoThietBi):
             c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay)))
             self._bao_may(child_id)
 
-    def loi_nhan(self, child_id, so=10, hom_nay=False):
-        """Lời nhắn của một con, mới nhất đứng trước. Nơi gọi phải kiểm con là của ai."""
+    def con_nhan(self, child_id, chu):
+        """Con nhắn cho ba mẹ. Id con lấy từ phiên đăng nhập."""
+        chu = " ".join(chu.split())
+        if not 1 <= len(chu) <= 200:
+            raise DuLieuSai("Em viết từ 1 đến 200 chữ cái nhé.")
+        with self.ghi() as c:
+            t = b.messages.c
+            if c.scalar(select(func.count()).where(t.child_id == child_id, t.from_child, t.sent_at >= f"{self.nay.date()}T00:00:00")) >= 100:
+                raise DuLieuSai("Hôm nay em nhắn nhiều rồi. Mai mình nhắn tiếp nhé.")
+            c.execute(insert(b.messages).values(child_id=child_id, text=chu, sent_at=_iso(self.nay), from_child=True))
+
+    def chua_doc(self, child_id):
+        """Tin của con mà ba mẹ chưa mở xem, cũ đứng trước."""
+        t = b.messages.c
+        with self.doc() as c:
+            return [_dong(r) for r in c.execute(select(b.messages).where(t.child_id == child_id, t.from_child, t.shown_at.is_(None)).order_by(t.id))]
+
+    def da_doc(self, parent_id, child_id):
+        t = b.messages.c
+        with self.ghi() as c:
+            self.mot_con(parent_id, child_id)
+            c.execute(update(b.messages).where(t.child_id == child_id, t.from_child, t.shown_at.is_(None)).values(shown_at=_iso(self.nay)))
+
+    def loi_nhan(self, child_id, so=10, hom_nay=False, tu_ba_me=False):
+        """Trò chuyện với một con, mới nhất đứng trước. Nơi gọi phải kiểm con là của ai."""
         t = b.messages.c
         with self.doc() as c:
             lenh = select(b.messages).where(t.child_id == child_id).order_by(t.id.desc()).limit(so)
+            if tu_ba_me:
+                lenh = lenh.where(~t.from_child)
             return [_dong(r) for r in c.execute(lenh.where(t.sent_at >= f"{self.nay.date()}T00:00:00") if hom_nay else lenh)]
 
     def bi_chan_cua_be(self, child_id, so_ngay):
@@ -807,7 +926,7 @@ class Kho(KhoThietBi):
         nay = self.nay
         moc = _iso(nay - timedelta(days=GIU_NGAY))
         viec = {
-            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "messages": b.messages.c.sent_at < moc, "audit": b.audit.c.ts < moc,
+            "events": b.events.c.ts < moc, "requests": b.requests.c.created_at < moc, "messages": b.messages.c.sent_at < moc, "tasks": b.tasks.c.created_at < moc, "audit": b.audit.c.ts < moc,
             "admin_log": b.admin_log.c.ts < moc, "sessions": b.sessions.c.expires_at <= _iso(nay),
             "enrollments": b.enrollments.c.expires_at <= _iso(nay), "kept_usage": b.kept_usage.c.day < nay.date().isoformat(),
             "batches": b.batches.c.at < moc, "login_attempts": b.login_attempts.c.last_at < _iso(nay - timedelta(days=1)),

@@ -54,6 +54,9 @@
   <section class="the khung">
     <h2>Tài khoản của bạn</h2>
     <p class="mo ten-mien">{{ nguoi.name }}, {{ nguoi.email }}</p>
+    <details class="mo-ra"><summary>{{ bt('khien') }}<span>Xác thực hai bước<small>{{ 'Đang bật' if co_totp else 'Đang tắt' }}</small></span></summary>
+      <form method="post" action="/auth/totp/{{ 'off' if co_totp else 'new' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><p>{{ 'Tắt thì đăng nhập chỉ cần mật khẩu.' if co_totp else 'Đăng nhập cần thêm mã 6 số trên điện thoại của bạn, nên con biết mật khẩu cũng không vào được.' }}</p>
+        {{ mk('mk-totp') }}<button class="nut {{ 'do' if co_totp else 'vang' }} nho">{{ 'Tắt' if co_totp else 'Tiếp tục' }}</button></form></details>
     <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Tạo mã khôi phục mới</span></summary>
       <form method="post" action="/auth/recovery-code"><input type="hidden" name="csrf" value="{{ csrf }}"><p>Dùng khi bạn mất tờ giấy ghi mã, hoặc nghi con đã thấy mã. Mã cũ sẽ hết dùng được.</p>
         {{ mk('mk-ma') }}<button class="nut vang nho">Tạo mã mới</button></form></details>

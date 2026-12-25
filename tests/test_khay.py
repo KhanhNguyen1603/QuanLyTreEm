@@ -52,12 +52,12 @@ def test_menu_khay_du_muc_va_chi_gui_viec():
         pytest.skip("hệ khay của máy này không có menu")
     q = queue.Queue()
     ds = [m for m in bt.BieuTuong(q.put, "OGK").icon.menu.items if m is not bt.pystray.Menu.SEPARATOR]
-    assert [m.text for m in ds] == ["Mở trang của em", "Còn bao nhiêu giờ", "Xin thêm giờ", "Báo chặn nhầm",
+    assert [m.text for m in ds] == ["Mở trang của em", "Còn bao nhiêu giờ", "Xin thêm giờ", "Báo chặn nhầm", "Nhắn cho ba mẹ",
                                     "Ứng dụng này ghi nhận gì về em"]  # bản thật không có mục Thoát cho bé bấm
-    assert [m.default for m in ds] == [True, False, False, False, False]
+    assert [m.default for m in ds] == [True, False, False, False, False, False]
     for m in ds:
         m(None)
-    assert [q.get_nowait() for _ in ds] == ["mo_web", "con_gio", "xin_gio", "bao_chan", "ghi_nhan"]
+    assert [q.get_nowait() for _ in ds] == ["mo_web", "con_gio", "xin_gio", "bao_chan", "nhan_ba_me", "ghi_nhan"]
     assert "Bản thử: thoát" in str([getattr(m, "text", "") for m in bt.BieuTuong(q.put, "OGK", ban_thu=True).icon.menu.items])
 
 
@@ -123,7 +123,7 @@ def den_buoc(w, buoc):
 
 
 TEN_CUA_SO = ["con_gio", "xin_gio", "bao_chan", "ghi_nhan", "khoi_dong", "bi_chan", "dem_nguoc", "ghep_doi",
-              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi", "canh_bao_nhom", "nhac_chan", "loi_nhan"]
+              "canh_bao_10", "canh_bao_5", "canh_bao_1", "tra_loi", "canh_bao_nhom", "nhac_chan", "loi_nhan", "nghi_mat"]
 
 
 def test_do_bo_cuc_du_moi_cua_so(ung_dung):

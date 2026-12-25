@@ -27,11 +27,15 @@ def phan_cong(luat, cong):
     return chac_chan, lich_den
 
 
-def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
-    """`nay` là giờ tin cậy, `cong` là các lần được cộng giờ trong hôm nay, `khoa` là mẹ đang bấm Khóa ngay.
+def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False, nghi_den=None):
+    """`nay` là giờ tin cậy, `cong` là các lần được cộng giờ trong hôm nay, `khoa` là mẹ đang bấm Khóa ngay, `nghi_den` là lúc hết tạm nghỉ (Q38).
 
     Trả {trang_thai: mo | khoa | ngoai_lich | het_gio, con_lai: giây tới lúc khóa, vi: han_muc | lich | None}.
     """
+    if nghi_den and nay < nghi_den:  # hết tạm nghỉ mà lúc đó không được dùng thì máy khóa, nên vẫn phải đếm lùi để báo trước
+        qua_ngay = nghi_den.date() != nay.date()
+        sau = tinh_trang(luat, nghi_den, 0 if qua_ngay else da_dung_giay, () if qua_ngay else cong, khoa)
+        return {"trang_thai": "mo", "con_lai": math.ceil((nghi_den - nay).total_seconds()) + sau["con_lai"], "vi": sau["vi"] or "han_muc"}
     if khoa:  # Khóa ngay thắng tất cả; Mở khóa chỉ gỡ đúng cái này (Q13)
         return {"trang_thai": "khoa", "con_lai": 0, "vi": None}
     giay_toi = lambda moc: (moc - nay).total_seconds()
@@ -56,10 +60,10 @@ def tinh_trang(luat, nay, da_dung_giay, cong=(), khoa=False):
     return {"trang_thai": "het_gio" if toi_nghi > 0 else "ngoai_lich", "con_lai": 0, "vi": "han_muc" if toi_nghi > 0 else "lich"}
 
 
-def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False):
+def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False, nghi_den=None):
     """Những con số mà cửa sổ trên máy bé cần, tính bằng phút. Dùng chung một cách tính với lúc khóa máy."""
     # Đang Khóa ngay thì số phút vẫn là số bé có sau khi mẹ bấm Mở khóa
-    t, trang_thai = tinh_trang(luat, nay, da_dung_giay, cong), tinh_trang(luat, nay, da_dung_giay, cong, khoa)["trang_thai"]
+    t, trang_thai = tinh_trang(luat, nay, da_dung_giay, cong), tinh_trang(luat, nay, da_dung_giay, cong, khoa, nghi_den)["trang_thai"]
     them = sum(p for _, p in cong)
     tong, dung = tinh.han_muc(luat, nay.date()) + them, da_dung_giay // 60
     con, moc = max(0, tong - dung), tinh.moc_doi_lich(luat, nay)
@@ -76,7 +80,8 @@ def tom_tat(luat, nay, da_dung_giay, cong=(), khoa=False):
         elif o == "0" and dau is not None:
             khung.append((dau * 30, i * 30))
             dau = None
-    return {"trang_thai": trang_thai, "da_dung": dung, "tong": tong, "cong_them": them, "con_lai": con, "moc_lich": moc, "khung": khung}
+    return {"trang_thai": trang_thai, "da_dung": dung, "tong": tong, "cong_them": them, "con_lai": con, "moc_lich": moc, "khung": khung,
+            "nghi_den": nghi_den if nghi_den and nay < nghi_den else None}
 
 
 class BaoGio:

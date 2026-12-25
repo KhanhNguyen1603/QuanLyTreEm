@@ -436,6 +436,11 @@ def test_khoa_mo_cong_gio_doi_luat_deu_toi_may_duoi_5_giay(nha):
     doi(lambda: dp.tinh_trang()["cong_them"] == 15)
     k.bot_gio(nha.me, nha.con, 15, "")
     doi(lambda: dp.tinh_trang()["cong_them"] == 0)
+    k.tam_nghi(nha.me, nha.con, True, "")
+    doi(lambda: dp.tinh_trang()["nghi_den"] and dp.hoi_ten_mien("wikipedia.org") is None)
+    k.tam_nghi(nha.me, nha.con, False, "")
+    doi(lambda: not dp.tinh_trang()["nghi_den"] and dp.hoi_ten_mien("wikipedia.org"))
+    assert dp.luat["eye_break"] is True
     k.doi_hinh(nha.me, nha.con, "ky-lan", HINH, "")
     doi(lambda: dp.tinh_trang()["hinh"] == "ky-lan" and nha.kho.doc("cau_hinh")["hinh_moi"] == "ky-lan")
     k.dat_ten_mien(nha.me, nha.con, "example.org", False, "")

@@ -9,6 +9,7 @@
     <div class="be-noi">{{ thu(t.con) }}
       <p class="thoai">
         {%- if not t.may %}Máy của em chưa được ghép với OGK.
+        {%- elif t.nghi_den %}<strong>Đang tạm nghỉ tới {{ luc(t.nghi_den) }}.</strong> Em dùng tự do, không tính giờ.
         {%- elif t.trang_thai == 'khoa' %}<strong>{{ ten_ph }} đang khóa máy.</strong> Em hỏi {{ ten_ph }} khi nào mở lại nhé.
         {%- elif t.trang_thai == 'ngoai_lich' %}<strong>Bây giờ là giờ nghỉ máy.</strong>{% if t.moc_lich %} Máy mở lại lúc {{ luc(t.moc_lich) }}.{% endif %}
         {%- elif t.trang_thai == 'het_gio' %}<strong>Em đã dùng hết giờ hôm nay.</strong> Mai mình dùng tiếp nhé!
@@ -21,7 +22,11 @@
     {% if t.may %}<a class="nut vang rong" href="/be/yeu-cau">{{ bt('cong') }}Xin thêm giờ</a>{% endif %}
   </section>
   <div class="chong">
-    {% if nhan %}<section class="the khung"><h2>{{ ten_ph }} nhắn em</h2>{% include "_nhan_be.html" %}</section>{% endif %}
+    {% if nhiem_vu %}<section class="the khung"><h2>Nhiệm vụ của em</h2>
+      <ul class="nhiem-vu">{% for n in nhiem_vu %}<li><p>{{ n.text }}<small>Thưởng {{ n.minutes }} phút</small></p>
+        {% if n.status == 'done' %}<span class="nhan cho">Đợi {{ ten_ph }} xem</span>{% else %}<form method="post" action="/be/nhiem-vu/{{ n.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="nut xanh nho">Em làm xong</button></form>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+    <section class="the khung"><h2>Nhắn tin với {{ ten_ph }}</h2>{% with toi_la_con = True, ten_kia = ten_ph %}{% include "_tro_chuyen.html" %}{% endwith %}
+      <p class="giua"><a class="nut vang nho" href="/be/yeu-cau#nhan">{{ bt('gui') }}Nhắn cho {{ ten_ph }}</a></p></section>
     {% for y in yeu_cau %}<section class="the khung"><h2>Yêu cầu mới nhất</h2>{% include "_yeu_cau_be.html" %}
       <p class="giua"><a href="/be/yeu-cau">Xem tất cả yêu cầu</a></p></section>{% endfor %}
     {% if t.nhom %}<section class="the khung">

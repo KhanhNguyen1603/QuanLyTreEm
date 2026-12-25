@@ -243,7 +243,11 @@ class LoiNhan(ThongBao):
 
     def ve(self, c, t):
         chu = self.ds[0][1] if len(self.ds) == 1 else "\n".join(f"{luc}  {chu}" for luc, chu in self.ds)
-        return self.khung_bao(c, t, f"{t['ten_ph']} nhắn em", chu, ("Em biết rồi", self.destroy, True))
+        return self.khung_bao(c, t, f"{t['ten_ph']} nhắn em", chu, ("Trả lời", self.tra_loi, False), ("Em biết rồi", self.destroy, True))
+
+    def tra_loi(self):
+        self.destroy()
+        self.ud.viec.put("nhan_ba_me")
 
 
 class CanhBao(ThongBao):
@@ -324,5 +328,26 @@ class DemNguoc(CuaSo):
         y = c.thoai(self.dau + 202 + NHOM, t["hinh"], "Em lưu bài ngay nhé!", f"Máy sắp khóa vì {vi}.", 72)
         k = ve.Cot(c, LE, y + NHOM, self.RONG - 2 * LE)
         k.nut(("Xin thêm giờ", lambda: self.ud.mo("xin_gio"), False), ("Em lưu xong rồi", self.destroy, True))
+        self.ve_dong_ho(self.con())
+        return k.day + LE
+
+
+class NghiMat(DemNguoc):
+    """Quy tắc 20-20-20 (Q37): sau 20 phút thì nhìn xa 20 giây. Không khóa gì, em đóng lúc nào cũng được."""
+
+    TIEU_DE, TONG = "Nghỉ mắt chút nào", 20
+
+    def bat_dau(self, con=20):
+        super().bat_dau(con)
+
+    def _nhip(self):
+        super()._nhip()
+        if not self.con():
+            self.destroy()
+
+    def ve(self, c, t):
+        y = c.thoai(self.dau + 202 + NHOM, t["hinh"], "Nghỉ mắt chút nào!", "Em nhìn ra xa khoảng 6 mét cho tới khi hết giờ nhé.", 72)
+        k = ve.Cot(c, LE, y + NHOM, self.RONG - 2 * LE)
+        k.nut(("Em nghỉ rồi", self.destroy, True))
         self.ve_dong_ho(self.con())
         return k.day + LE

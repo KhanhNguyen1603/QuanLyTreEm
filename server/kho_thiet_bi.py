@@ -111,7 +111,7 @@ class KhoThietBi:
                 **({"state": bao["trang_thai"], "used_sec": bao["da_dung"], "policy_version": bao["policy_version"]} if bao else {})))
             if bao and bao.get("nhan_den"):
                 t = b.messages.c
-                c.execute(update(b.messages).where(t.child_id == child_id, t.id <= bao["nhan_den"], t.shown_at.is_(None)).values(shown_at=nay.isoformat(timespec="seconds")))
+                c.execute(update(b.messages).where(t.child_id == child_id, ~t.from_child, t.id <= bao["nhan_den"], t.shown_at.is_(None)).values(shown_at=nay.isoformat(timespec="seconds")))
             tong, _ = self._giay_hom_nay(c, child_id, nay)
             luat = self.luat(child_id)
             nhom, nhom_may = self._giay_nhom(c, luat, nay), self._giay_nhom(c, luat, nay, may["id"])
@@ -121,8 +121,9 @@ class KhoThietBi:
             return {
                 "gio": nay.isoformat(), "ngay": ngay.isoformat(), "khoa": may["locked_by_parent"], "dung_may_nay": cua_may, "dung_noi_khac": max(0, tong - cua_may),
                 "nhom_may_nay": nhom_may, "nhom_noi_khac": {ma: g - nhom_may.get(ma, 0) for ma, g in nhom.items()},
-                "nhan": [{"id": n["id"], "chu": n["text"], "luc": n["sent_at"]} for n in reversed(self.loi_nhan(child_id, 10, True))],
-                "phien_ban": luat["version"], "hinh": c.scalar(select(b.children.c.avatar).where(b.children.c.id == child_id)),
+                "nhan": [{"id": n["id"], "chu": n["text"], "luc": n["sent_at"]} for n in reversed(self.loi_nhan(child_id, 10, True, True))],
+                "phien_ban": luat["version"], **dict(c.execute(select(b.children.c.avatar.label("hinh"), b.children.c.pause_until.label("nghi_den"))
+                                                               .where(b.children.c.id == child_id)).one()._mapping),
                 "cong": [[luc.isoformat(), phut] for luc, phut in self._cong_hom_nay(c, child_id, nay)],
                 "cho": [{"loai": y["kind"], "phut": y["minutes"], "ten": y["subject"], "luc": y["created_at"]} for y in yeu_cau if y["status"] == "pending"],
                 "tra_loi": [{"id": y["id"], "loai": y["kind"], "dong_y": y["status"] == "approved", "phut": y["granted_minutes"], "ten": y["subject"],
@@ -134,7 +135,7 @@ class KhoThietBi:
         co = {d["domain"] for d in luat["domains"]}
         luat["domains"] += [{"domain": ten, "action": luat["categories"].get(nhom) or "allow", "theo_nhom": True} for ten, nhom in luat["web_groups"].items() if ten not in co]
         goi = json.dumps({"device_id": may["id"], "luon_mo": self.luon_mo(), **{k: luat[k] for k in (
-            "id", "version", "quota_weekday", "quota_weekend", "schedule", "categories", "limits", "domains", "web_groups", "apps")}}, ensure_ascii=False)
+            "id", "version", "quota_weekday", "quota_weekend", "schedule", "categories", "limits", "domains", "web_groups", "eye_break", "apps")}}, ensure_ascii=False)
         return goi, mat_ma.hmac_chu(self.khoa_luat(may["id"]), goi)
 
     def go_tu_may(self, may, mat_khau, viec, ip):
