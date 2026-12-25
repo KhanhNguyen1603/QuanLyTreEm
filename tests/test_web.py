@@ -58,6 +58,29 @@ def test_cong_gio_khoa_va_mo_khoa(me):
     assert "Còn 55 phút" in me.post("/commands/1/mo-khoa", headers=HTMX).text
 
 
+def test_bot_gio(me, an, kho):
+    bam = lambda lenh: me.post(f"/commands/1/{lenh}", headers=HTMX).text
+    r = bam("bot-gio")
+    assert "Còn 10 phút" in r and "Đã bớt 15 phút" in r and "đã bớt 15 phút" in r
+    assert "Mẹ Lan đã bớt 15 phút" in an.get("/be").text and "Bị bớt 15 phút" in an.get("/be/tuan").text and "Bớt 15 phút" in me.get("/audit").text
+    assert "Đã bớt 9 phút" in bam("bot-gio") and "Còn 1 phút" in me.get("/tong-quan").text  # chừa một phút để lưu bài
+    assert "không còn phút nào để bớt" in bam("bot-gio")
+    bam("cong-gio")
+    assert "Còn 16 phút" in me.get("/tong-quan").text
+
+
+def test_bot_gio_go_luon_gio_nghi_da_lui(me, kho, dong_ho):
+    """Mẹ lỡ bấm +15 lúc sắp tới giờ nghỉ rồi bớt lại: giờ nghỉ phải về như cũ, cả trên web lẫn máy của bé."""
+    dong_ho.them(minutes=50)  # 20:20, giờ nghỉ 20:30
+    truoc = kho.tinh_hinh(1, 1)
+    me.post("/commands/1/cong-gio")
+    assert kho.tinh_hinh(1, 1)["moc_lich"] > truoc["moc_lich"]
+    dong_ho.them(seconds=5)
+    me.post("/commands/1/bot-gio")
+    sau = kho.tinh_hinh(1, 1)
+    assert (sau["moc_lich"], sau["con_lai"], sau["cong_them"]) == (truoc["moc_lich"], truoc["con_lai"], 0)
+
+
 def test_dong_y_hai_lan_chi_cong_gio_mot_lan(me):
     assert "Đã trả lời con" in me.post("/yeu-cau/5", data={"quyet_dinh": "dong_y", "phut": 30, "tu": "tong-quan"}, headers=HTMX).text
     for _ in range(2):

@@ -258,3 +258,20 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Bị loại:** B, khung nhỏ tự đóng sau 15 giây (bé có thể lỡ mất lý do); C, không bật gì (bé không biết vì sao, dễ trái NT4).
 - **Nhược điểm còn lại:** trang có nhúng vẫn làm bật cửa sổ lớn, một lần mỗi ngày cho mỗi tên miền (xem Q22).
 - **Đổi ở đâu:** `CuaSo.hien` trong `agent/khay/cua_so.py`, `giu_ban_phim` trong `agent/may_windows.py`, `_bao_chan_trang` trong `agent/dieu_phoi.py`.
+
+## Phiên 7, ngày 25/12/2026
+
+### Q32. Cho ba mẹ xem con đang dùng gì tới mức nào
+- **Chọn:** Tổng quan hiện ứng dụng đang mở và tên trang gần nhất, trễ tối đa khoảng một phút; Báo cáo có dòng thời gian của từng ngày. Trẻ thấy đúng những gì ba mẹ thấy (NT5).
+- **Ai chốt:** sinh viên yêu cầu tính năng; cách làm do AI chọn.
+- **Lý do:** chỉ dùng lại các sự kiện đề bắt phải ghi, không thêm trường nào (NT2).
+- **Bị loại:** hiện tên video hay địa chỉ đầy đủ, vì đề cấm. Báo đẩy ra điện thoại, vì phải đi qua máy chủ của bên thứ ba.
+- **Nhược điểm:** OGK chỉ biết máy hỏi địa chỉ trang nào, nên có trang do trình duyệt tự gọi chứ trẻ không mở. Web có ghi rõ điều này.
+- **Đổi ở đâu:** `dong_thoi_gian`, `dang_dung` trong `server/tinh.py`.
+
+### Q33. Nút bớt 15 phút
+- **Chọn:** bớt vào lần cộng gần nhất trước, nên giờ nghỉ đã lùi cũng quay lại; hết phần đã cộng thì trừ vào hạn mức ngày. Luôn chừa một phút để trẻ lưu bài. Ghi vào lịch sử thay đổi, trẻ thấy được.
+- **Ai chốt:** sinh viên yêu cầu nút; cách tính do AI chọn.
+- **Bị loại:** cho bớt về 0, vì máy khóa ngay lúc trẻ đang làm dở; việc đó đã có Khóa ngay.
+- **Lưu ý:** ghi bằng sự kiện `override_granted` với `duration_sec` âm, vì đề chỉ cho chín loại sự kiện.
+- **Đổi ở đâu:** `bot_gio` trong `server/kho.py`, `tru_lan_bot` trong `server/tinh.py`.

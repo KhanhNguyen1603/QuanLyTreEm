@@ -39,6 +39,11 @@ def _dong(r):
     return dict(r._mapping)
 
 
+def may_tu_goi(loai, ten):
+    """Màn hình Windows, trang do Windows và trình duyệt tự gọi: không phải việc bé làm nên không đưa vào dòng thời gian."""
+    return mac_dinh.la_he_thong(ten) if loai == "app_stop" else ten in mac_dinh.MIEN_NEN or la_doh(ten)
+
+
 def _iso(luc):
     return luc.astimezone(tinh.GIO_VN).isoformat(timespec="seconds")
 
@@ -283,6 +288,14 @@ class Kho(KhoThietBi):
             self._nhat_ky(c, parent_id, child_id, "child", "", "thêm con", ip)
         return child_id
 
+    def doi_hinh(self, parent_id, child_id, hinh, ten_hinh, ip):
+        with self.ghi() as c:
+            cu = self.mot_con(parent_id, child_id)["avatar"]
+            if cu != hinh:
+                c.execute(update(b.children).where(b.children.c.id == child_id).values(avatar=hinh))
+                self._nhat_ky(c, parent_id, child_id, "child", f"bạn đồng hành {ten_hinh.get(cu, cu)}", ten_hinh[hinh], ip)
+                self._bao_may(child_id)
+
     def dat_lai_mat_khau_con(self, parent_id, child_id, mat_khau, ip):
         """Đổi mật khẩu và đăng xuất bé ở mọi nơi."""
         with self.ghi() as c:
@@ -357,7 +370,7 @@ class Kho(KhoThietBi):
         ngay = nay.date()
         ds = [(datetime.fromisoformat(e["ts"]), e["duration_sec"] // 60) for e in self._su_kien(c, child_id, ngay) if e["type"] == "override_granted"]
         giu = c.scalar(select(b.kept_usage.c.granted_sec).where(b.kept_usage.c.child_id == child_id, b.kept_usage.c.day == ngay.isoformat()))
-        return ([(datetime.combine(ngay, datetime.min.time(), tinh.GIO_VN), giu // 60)] if giu else []) + ds
+        return tinh.tru_lan_bot(([(datetime.combine(ngay, datetime.min.time(), tinh.GIO_VN), giu // 60)] if giu else []) + ds)
 
     def tinh_hinh(self, parent_id, child_id):
         """Mọi thứ trang Tổng quan cần cho một con. Cách tính giờ dùng chung với máy của bé, để hai bên không nói khác nhau."""
@@ -368,8 +381,12 @@ class Kho(KhoThietBi):
                     "dung": m["used_sec"] // 60 if m["used_sec"] is not None and thay.date() == nay.date() else None,
                     "luat_moi": None if m["policy_version"] is None else m["policy_version"] == luat["version"]}
                    for m in self.may_cua_con(child_id)]
+            ev = self._su_kien(c, child_id, nay.date())
+            for m in may:
+                xem = m["online"] and m["state"] in (None, "mo")
+                m["app"], m["trang"], m["trang_luc"] = tinh.dang_dung(ev, m, may_tu_goi) if xem else (None, None, None)
             t = luat_gio.tom_tat(luat, nay, dung, self._cong_hom_nay(c, child_id, nay), any(m["locked_by_parent"] for m in may))
-            return {"con": con, "may": may, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
+            return {"con": con, "may": may, "nhom_app": {a["name"]: a["category"] for a in luat["apps"]}, "trong_lich": tinh.duoc_dung_theo_lich(luat, nay), **t,
                     "nhom": tinh.gio_nhom(luat, self._giay_nhom(c, luat, nay)),
                     "yeu_cau": [y for y in self.yeu_cau(parent_id, True) if y["child_id"] == child_id]}
 
@@ -396,7 +413,8 @@ class Kho(KhoThietBi):
                 "ung_dung": [(ten, p, nhom.get(ten, "chua_phan_loai")) for ten, p in app if p and not mac_dinh.la_he_thong(ten)][:10],
                 "he_thong": sum(p for ten, p in app if mac_dinh.la_he_thong(ten)),
                 "ten_mien": [x for x in trang if x[0] not in mac_dinh.MIEN_NEN][:10],
-                "mien_nen": sum(s for ten, s in trang if ten in mac_dinh.MIEN_NEN), "so_yeu_cau": so_yeu_cau}
+                "mien_nen": sum(s for ten, s in trang if ten in mac_dinh.MIEN_NEN), "so_yeu_cau": so_yeu_cau,
+                "dong": tinh.dong_thoi_gian(ev, child_id, ngay or nay.date(), may_tu_goi)}
 
     # --- nhật ký kiểm toán ---
     def _nhat_ky(self, c, actor_id, child_id, muc, cu, moi, ip, device_id=None, luc=None):
@@ -559,6 +577,18 @@ class Kho(KhoThietBi):
             self._them_su_kien(c, child_id, may[0]["id"], "override_granted", "", phut * 60)
             self._nhat_ky(c, parent_id, child_id, "command", "", f"cộng {phut} phút", ip)
             self._bao_may(child_id)
+
+    def bot_gio(self, parent_id, child_id, phut, ip):
+        """Bớt giờ hôm nay, trả số phút bớt thật. Luôn chừa một phút để trẻ kịp lưu bài; muốn dừng hẳn thì có Khóa ngay."""
+        with self.ghi() as c:
+            t = self.tinh_hinh(parent_id, child_id)
+            phut = min(phut, t["con_lai"] - 1)
+            if not t["may"] or phut < 1:
+                raise DuLieuSai("Con không còn phút nào để bớt." if t["may"] else "Con chưa có máy nào được ghép nên chưa bớt giờ được.")
+            self._them_su_kien(c, child_id, t["may"][0]["id"], "override_granted", "", -phut * 60)
+            self._nhat_ky(c, parent_id, child_id, "command", "", f"bớt {phut} phút", ip)
+            self._bao_may(child_id)
+            return phut
 
     def _them_su_kien(self, c, child_id, device_id, loai, subject, giay):
         c.execute(insert(b.events).values(

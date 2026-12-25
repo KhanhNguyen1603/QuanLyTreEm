@@ -101,6 +101,118 @@ def dau_tho():
             + f'<path d="M93 146h14v9q-7 5-14 0z" fill="#fff" stroke="{VIEN}" stroke-width="4" stroke-linejoin="round"/></g>')
 
 
+def _hai_ben(ve_trai):
+    """Vẽ một bên rồi lật sang bên kia, cho cân."""
+    return ve_trai + f'<g transform="translate(200 0) scale(-1 1)">{ve_trai}</g>'
+
+
+def _tai_nhon(long, trong):
+    return _hai_ben(f'<path d="M22 92L26 26Q28 14 39 20L88 46Z" fill="{long}" {NET}/><path d="M37 66L39 38L63 51Z" fill="{trong}" stroke="{trong}" stroke-width="5" stroke-linejoin="round"/>')
+
+
+def _dau(long, sang, giua="", tren="", tai_="", mat_="mo", mieng_=None):
+    """Khung đầu chung của các con vật: tai ở sau, `giua` nằm dưới nét viền, `tren` nằm trên cùng."""
+    return (tai_ + f'<path d="{DAU}" fill="{long}"/><path d="M100 36C140 36 170 58 178 88C150 60 120 54 100 54S50 60 22 88C30 58 60 36 100 36Z" fill="{sang}"/>'
+            + giua + f'<path d="{DAU}" fill="none" {NET}/>' + MA + mat(mat_) + (mieng(False) if mieng_ is None else mieng_) + tren)
+
+
+def _net(day):
+    return NET.replace('"6"', f'"{day}"')
+
+
+def dau_meo():
+    rau = _hai_ben(f'<path d="M10 118L36 122M8 138L36 134" fill="none" {_net(4)}/>')
+    soc = "".join(f'<path d="{d}" fill="none" stroke="#7d8798" stroke-width="8" stroke-linecap="round"/>' for d in ("M100 38V58", "M82 41L85 56", "M118 41L115 56"))
+    return _dau("#aeb8c6", "#c3ccd8", soc + '<ellipse cx="100" cy="140" rx="38" ry="28" fill="#f4f7fa"/>', rau, _tai_nhon("#aeb8c6", "#f7a8b8"))
+
+
+def dau_cho():
+    cup = _hai_ben(f'<path d="M50 34C22 26 0 62 6 108C9 132 32 132 40 108C46 90 62 60 50 34Z" fill="#9a5f36" {NET}/>')
+    dom = '<ellipse cx="136" cy="104" rx="27" ry="31" fill="#d99a5b"/><ellipse cx="100" cy="142" rx="38" ry="29" fill="#fff"/>'
+    luoi = f'<path d="M91 142h18v12a9 9 0 0 1-18 0z" fill="#ff7f8a" {_net(4)}/>'
+    return _dau("#fbe6c8", "#fff1dc", dom, cup, mieng_=luoi + mieng(False))
+
+
+def dau_cao():
+    ma = '<path d="M17 126C42 124 66 122 84 108Q100 150 116 108C134 122 158 124 183 126C174 163 141 178 100 178S26 163 17 126Z" fill="#fff6ea"/>'
+    return _dau("#f5813b", "#ff9d58", ma, "", _tai_nhon("#f5813b", "#5b2c17"))
+
+
+def dau_heo():
+    tai_ = _hai_ben(f'<path d="M26 82C14 52 20 26 32 24C52 22 74 34 84 48Z" fill="#ff9fb4" {NET}/>')
+    mom = (f'<ellipse cx="100" cy="132" rx="29" ry="20" fill="#ff8fa8" {_net(5)}/><ellipse cx="90" cy="132" rx="4.500" ry="7" fill="{VIEN}"/><ellipse cx="110" cy="132" rx="4.500" ry="7" fill="{VIEN}"/>'
+           f'<path d="M88 160q12 8 24 0" fill="none" {_net(5)}/>')
+    return _dau("#ffb9c8", "#ffcdd8", "", "", tai_, mieng_=mom)
+
+
+def dau_ech():
+    mat_to = _hai_ben(f'<circle cx="54" cy="50" r="31" fill="#6cc65a" {NET}/><circle cx="54" cy="50" r="18" fill="#fff"/><circle cx="57" cy="52" r="11" fill="#3b1c0f"/><circle cx="61" cy="47" r="4" fill="#fff"/>')
+    cuoi = f'<path d="M48 126Q100 172 152 126" fill="none" {NET}/><circle cx="92" cy="108" r="3.500" fill="{VIEN}"/><circle cx="108" cy="108" r="3.500" fill="{VIEN}"/>'
+    return (f'<path d="{DAU}" fill="#6cc65a"/><path d="M22 138C46 176 154 176 178 138C170 166 141 178 100 178S30 166 22 138Z" fill="#d9f2b4"/><path d="{DAU}" fill="none" {NET}/>' + mat_to + MA + cuoi)
+
+
+def dau_khi():
+    tai_ = _hai_ben(f'<circle cx="18" cy="104" r="25" fill="#9b6238" {NET}/><circle cx="19" cy="104" r="12" fill="#f6c99b"/>')
+    mat_sang = '<path d="M100 84C86 66 44 68 40 104C38 124 48 132 46 144C52 168 78 172 100 172S148 168 154 144C152 132 162 124 160 104C156 68 114 66 100 84Z" fill="#f9d7ae"/>'
+    return _dau("#9b6238", "#b1764a", mat_sang, "", tai_)
+
+
+def dau_koala():
+    tai_ = _hai_ben(f'<circle cx="34" cy="62" r="36" fill="#a9b3bf" {NET}/><circle cx="36" cy="66" r="20" fill="#f4e3ea"/>')
+    mui = f'<ellipse cx="100" cy="124" rx="15" ry="21" fill="#41454f" {_net(4)}/><ellipse cx="95" cy="114" rx="4" ry="6" fill="#fff" opacity=".5"/><path d="M84 156q16 10 32 0" fill="none" {_net(5)}/>'
+    return _dau("#a9b3bf", "#bcc5cf", '<path d="M30 146C56 172 144 172 170 146C158 168 134 178 100 178S42 168 30 146Z" fill="#e6ebf0"/>', "", tai_, mieng_=mui)
+
+
+def dau_su_tu():
+    from math import cos, pi, sin
+    bom = "".join(f'<circle cx="{100 + 78 * cos(i * pi / 7):.1f}" cy="{102 + 76 * sin(i * pi / 7):.1f}" r="25" fill="#c9672a" {NET}/>' for i in range(14))
+    dau = _dau("#ffc861", "#ffd88a", '<ellipse cx="100" cy="142" rx="40" ry="30" fill="#fff4dc"/>', "", tai({"long": "#ffc861", "tai": "#f0a08f"}))
+    return bom + f'<circle cx="100" cy="102" r="80" fill="#c9672a"/><g transform="translate(19 24) scale(.81)">{dau}</g>'
+
+
+def dau_canh_cut():
+    mat_trang = '<path d="M100 78C84 56 38 64 36 106C34 144 62 174 100 174S166 144 164 106C162 64 116 56 100 78Z" fill="#fff"/>'
+    mo = f'<path d="M82 126Q100 112 118 126Q110 144 100 144T82 126Z" fill="#ffa630" {_net(5)}/><path d="M84 127Q100 134 116 127" fill="none" {_net(4)}/>'
+    return _dau("#3f5673", "#52698a", mat_trang, "", "", mieng_=mo)
+
+
+def dau_bo():
+    sung = _hai_ben(f'<path d="M62 40C48 34 42 20 48 6C58 8 74 20 80 34Z" fill="#fbe3b6" {NET}/><path d="M34 74C14 58-4 66 2 78C8 92 22 96 36 92Z" fill="#fff" {NET}/><path d="M28 80C18 72 10 74 12 79C16 86 24 88 32 86Z" fill="#f7a8b8"/>')
+    dom = '<path d="M112 32C150 30 184 60 184 104C160 124 122 112 116 84C112 66 104 48 112 32Z" fill="#4a4f5a"/>'
+    mom = (f'<ellipse cx="100" cy="146" rx="50" ry="28" fill="#ffc2cc" {_net(5)}/><ellipse cx="82" cy="138" rx="5" ry="6.500" fill="{VIEN}"/><ellipse cx="118" cy="138" rx="5" ry="6.500" fill="{VIEN}"/>'
+           f'<path d="M84 156q16 9 32 0" fill="none" {_net(5)}/>')
+    vong = '<circle cx="136" cy="108" r="13" fill="none" stroke="#fff" stroke-width="3"/>'
+    return _dau("#fff", "#fff", dom, vong, sung, mieng_=mom)
+
+
+def dau_ga():
+    chom = f'<path d="M100 36C86 26 84 10 92 4C98 8 100 14 101 18C106 8 116 4 122 10C124 22 114 32 100 36Z" fill="#ffb21f" {NET}/>'
+    mo = f'<path d="M80 126L100 114L120 126L100 146Z" fill="#ff8a1f" {_net(5)}/><path d="M80 126H120" {_net(4)}/>'
+    return _dau("#ffd94a", "#ffe682", '<path d="M26 142C50 170 150 170 174 142C162 166 136 178 100 178S38 166 26 142Z" fill="#fff0b0"/>', "", chom, mieng_=mo)
+
+
+def dau_voi():
+    tai_ = _hai_ben(f'<path d="M50 44C10 26-16 60-8 104C-2 140 28 148 46 128Z" fill="#9fb4cc" {NET}/><path d="M42 62C18 52 4 74 8 102C12 124 28 128 40 116Z" fill="#f3c1cf"/>')
+    voi_ = f'<path d="M84 114C84 146 84 170 100 180C118 190 136 178 132 164C128 156 118 160 117 166C113 160 116 138 116 114Q100 104 84 114Z" fill="#b9cadd" {_net(5)}/><path d="M88 134H112M87 150H108" fill="none" {_net(4)}/>'
+    return _dau("#b9cadd", "#cddae8", "", "", tai_, mieng_=voi_)
+
+
+def dau_ky_lan():
+    bom = (f'<path d="M58 34C20 28-2 74 8 124C14 146 34 142 36 124C30 92 42 60 72 46Z" fill="#c79bf2" {NET}/>')
+    sung = f'<path d="M100 40L88 34L100-14L112 34Z" fill="#ffd34d" {NET}/><path d="M93 20L108 14M91 31L111 24" {_net(4)}/>'
+    toc = f'<path d="M96 36C74 32 54 48 50 74C66 74 78 66 84 56C88 70 100 74 112 70C102 60 98 48 96 36Z" fill="#ff9ec4" {_net(5)}/>'
+    tai_ = _hai_ben(f'<path d="M40 60L42 12Q64 18 76 42Z" fill="#fff" {NET}/><path d="M50 44L52 26Q60 32 65 41Z" fill="#f7a8b8"/>')
+    return _dau("#fff", "#f7f2ff", '<ellipse cx="100" cy="146" rx="42" ry="26" fill="#ffe3ec"/>', toc, bom + tai_ + sung)
+
+
+# tên tệp: (hàm vẽ, khung). Tên hiện ra trên web nằm ở HINH trong server/trang_phu_huynh.py
+BAN_MOI = {
+    "meo": (dau_meo, "4 8 192 180"), "cho": (dau_cho, "-4 8 208 182"), "cao": (dau_cao, "4 8 192 180"), "heo": (dau_heo, "6 10 188 178"), "ech": (dau_ech, "4 8 192 180"),
+    "khi": (dau_khi, "-12 14 224 180"), "koala": (dau_koala, "-6 14 212 176"), "su-tu": (dau_su_tu, "-8 -6 216 214"), "canh-cut": (dau_canh_cut, "6 18 188 170"),
+    "bo": (dau_bo, "-6 -2 212 190"), "ga": (dau_ga, "6 -4 188 192"), "voi": (dau_voi, "-16 16 232 180"), "ky-lan": (dau_ky_lan, "-2 -22 204 212"),
+}
+
+
 def tay(x, mau):
     """Bàn tay bám lên mép thẻ, đặt tại hoành độ x."""
     return (f'<g transform="translate({x} 176)"><rect x="-19" y="-14" width="38" height="34" rx="17" fill="{mau["long"]}" {NET}/>'
@@ -156,6 +268,8 @@ def ve():
     ghi("gau", "8 12 184 178", dau_gau())
     ghi("gau-truc", "8 12 184 178", dau_gau_truc())
     ghi("tho", "2 -14 196 208", dau_tho())
+    for ten, (ham, khung) in BAN_MOI.items():
+        ghi(ten, khung, ham())
     for ten, noi_dung in hinh_nhom().items():
         ghi(f"nhom-{ten}", "0 0 100 100", noi_dung)
     ghi("gau-tim", "8 12 184 190", dau_gau() + kinh_lup())

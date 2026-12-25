@@ -89,7 +89,7 @@ def ra_font(ten, ho, thuong, dam):
 if __name__ == "__main__":
     for thu_muc in ("hinh", "font"):
         (RA / thu_muc).mkdir(parents=True, exist_ok=True)
-    for ten in ("ho", "gau", "gau-truc", "tho", "gau-tim"):
+    for ten in ("ho", "gau", "gau-truc", "tho", "gau-tim", *ve.BAN_MOI):
         ra_png(WEB / "hinh" / f"{ten}.svg", ten, 100)
     with tempfile.TemporaryDirectory() as tam:
         ve.RA = Path(tam)

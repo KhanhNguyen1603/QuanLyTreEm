@@ -28,6 +28,23 @@ def phut_cong_them(events, child_id, ngay):
     return giay_cua_ngay(events, child_id, ngay, "override_granted") // 60
 
 
+def tru_lan_bot(ds):
+    """[(lúc, số phút)] các lần cộng và bớt giờ trong ngày. Lần bớt (số âm) trừ vào lần cộng gần nhất trước đó, để giờ nghỉ đã lùi cũng quay lại.
+
+    Bớt nhiều hơn số đã cộng thì phần dư giữ số âm, trừ vào hạn mức ngày. Tổng số phút không đổi."""
+    ra = []
+    for luc, phut in ds:
+        while phut < 0 and ra and ra[-1][1] > 0:
+            truoc, cong = ra.pop()
+            phut += cong
+            if phut > 0:
+                ra.append((truoc, phut))
+                phut = 0
+        if phut:
+            ra.append((luc, phut))
+    return ra
+
+
 def han_muc(luat, ngay):
     return luat["quota_weekend"] if ngay.weekday() >= 5 else luat["quota_weekday"]
 
@@ -123,6 +140,43 @@ def dem(events, child_id, tu, den, loai, theo="luot", toi_da=10):
             tong[e["subject"]] = tong.get(e["subject"], 0) + (e["duration_sec"] if theo == "phut" else 1)
     xep = sorted(tong.items(), key=lambda x: (-x[1], x[0]))[:toi_da]
     return [(ten, so // 60 if theo == "phut" else so) for ten, so in xep]
+
+
+KIEU_DONG = {"app_stop": "app", "domain_query": "web", "blocked_app": "chan", "blocked_domain": "chan", "locked": "khoa", "override_granted": "cong"}
+
+
+def dong_thoi_gian(events, child_id, ngay, bo=lambda loai, ten: False):
+    """Việc trong một ngày, mới nhất đứng trước. Gộp các lượt sát nhau của cùng một thứ: ứng dụng cách dưới 2 phút, trang web dưới 10 phút.
+
+    `events` xếp theo giờ. `bo(loại, tên)` là True thì bỏ qua, dùng cho màn hình Windows và những trang máy tự gọi."""
+    ds, cuoi = [], {}
+    for e in events:
+        kieu, den = KIEU_DONG.get(e["type"]), datetime.fromisoformat(e["ts"])
+        if not kieu or e["child_id"] != child_id or den.date() != ngay or bo(e["type"], e["subject"]):
+            continue
+        tu, khoa = den - timedelta(seconds=e["duration_sec"]) if kieu == "app" else den, (kieu, e["subject"])
+        x = cuoi.get(khoa)
+        if x and kieu != "cong" and tu - x["den"] <= timedelta(minutes=2 if kieu == "app" else 10):
+            x["den"], x["giay"] = den, x["giay"] + e["duration_sec"]
+        else:
+            cuoi[khoa] = x = {"kieu": kieu, "ten": e["subject"], "tu": tu, "den": den, "giay": e["duration_sec"], "la_web": e["type"] in ("domain_query", "blocked_domain")}
+            ds.append(x)
+    return sorted((x for x in ds if x["kieu"] != "app" or x["giay"] >= 10), key=lambda x: x["tu"], reverse=True)  # lướt qua dưới 10 giây thì thôi
+
+
+def dang_dung(events, may, bo):
+    """(ứng dụng đang mở, trang gần nhất, lúc mở trang) của một máy, theo lần liên lạc cuối. Máy gửi phần đang đếm dở ở mỗi nhịp tim nên trễ tối đa một phút."""
+    moc = datetime.fromisoformat(may["last_seen"])
+    app = trang = luc = None
+    for e in events:
+        if e["device_id"] != may["id"] or bo(e["type"], e["subject"]):
+            continue
+        cach = moc - datetime.fromisoformat(e["ts"])
+        if e["type"] == "app_stop":
+            app = e["subject"] if cach <= timedelta(minutes=2) else None
+        elif e["type"] == "domain_query" and cach <= timedelta(minutes=5):
+            trang, luc = e["subject"], e["ts"]
+    return app, trang, luc
 
 
 def _o_csv(v):

@@ -1,12 +1,15 @@
+import datetime
 import re
 
 import pytest
-from sqlalchemy import insert
+from sqlalchemy import insert, update
 
 from demo.du_lieu_gia import LOAI_SU_KIEN
 from server import bang, mac_dinh, tinh
 from server.app import GIAO_DIEN
 from server.chung import KhongCo
+from server.kho import may_tu_goi
+from server.trang_phu_huynh import HINH
 from tests.ho_tro import Khach, cac_dong, chup, vao
 from tests.test_web import HTMX
 
@@ -15,6 +18,54 @@ XIN = {"loai": "more_time", "phut": 30, "ly_do": "Em vẽ nốt tranh"}
 
 
 # ---------- báo cáo dễ đọc ----------
+def test_dong_thoi_gian_gop_luot_sat_nhau_va_bo_trang_may_tu_goi():
+    def e(gio, loai, ten, giay=0, con=1):
+        return {"ts": f"2026-12-24T{gio}+07:00", "child_id": con, "device_id": 1, "type": loai, "subject": ten, "duration_sec": giay}
+    ev = [e("19:01:00", "app_stop", "Paint", 60), e("19:02:00", "app_stop", "Paint", 60), e("19:02:10", "domain_query", "gstatic.com"), e("19:03:00", "domain_query", "olm.vn"),
+          e("19:08:00", "domain_query", "olm.vn"), e("19:09:00", "blocked_domain", "tiktok.com"), e("19:10:00", "app_stop", "Windows Explorer", 50),
+          e("19:30:00", "app_stop", "Paint", 300), e("19:31:00", "app_stop", "Notepad", 3), e("19:31:00", "app_stop", "Paint", 60, con=2)]
+    ngay = datetime.date(2026, 12, 24)
+    assert [(d["tu"].strftime("%H:%M"), d["kieu"], d["ten"], d["giay"]) for d in tinh.dong_thoi_gian(ev, 1, ngay, may_tu_goi)] == [
+        ("19:25", "app", "Paint", 300), ("19:09", "chan", "tiktok.com", 0), ("19:03", "web", "olm.vn", 0), ("19:00", "app", "Paint", 120)]
+    assert not tinh.dong_thoi_gian(ev, 1, datetime.date(2026, 12, 23))
+
+
+def test_xem_duoc_trong_nhom_co_gi_o_ca_hai_web(kho, me, an):
+    app, web = mac_dinh.trong_nhom("mang_xa_hoi", kho.luat(1))
+    assert {"Zalo", "TikTok"} <= set(app) and {"zalo.me", "facebook.com"} <= set(web) and "fbcdn.net" not in web and len(web) == len(set(web))
+    assert mac_dinh.trong_nhom("khong_phu_hop", kho.luat(1))[1] == []  # chỉ có tên thử nghiệm, không liệt kê
+    for trang in (me.get("/ung-dung?con=1").text, an.get("/be/luat").text):
+        assert trang.count('class="co-gi"') == len(tinh.TEN_NHOM) and "zalo.me" in trang and "poki.com" in trang
+    assert "chưa có danh sách trang thật" in me.get("/ung-dung?con=1").text
+
+
+def test_doi_ban_dong_hanh(kho, me, an):
+    for h in HINH:  # đủ hình cho cả web lẫn khay trên máy bé
+        assert (GIAO_DIEN / "static" / "hinh" / f"{h}.svg").is_file() and (GIAO_DIEN.parent / "agent" / "khay" / "hinh" / f"{h}.png").is_file(), h
+    me.post("/con-va-may/1/hinh", data={"hinh": "ky-lan"})
+    assert "/hinh/ky-lan.svg" in an.get("/be").text and "Kỳ lân" in an.get("/be/luat").text  # bé thấy cả lịch sử đổi
+    me.post("/con-va-may/1/hinh", data={"hinh": "../ogk"})
+    assert kho.mot_con(1, 1)["avatar"] == "ky-lan"
+    ma = kho.tao_ma_ghep(1, 1, "")["code"].replace("-", "")
+    assert kho.con_theo_ma(ma)["hinh"] == "gau"  # agent bản cũ không có hình kỳ lân thì vẫn mở được cửa sổ
+
+
+def test_dang_dung_hien_o_ca_web_me_va_be(kho, me, an):
+    may, nay = kho.may_cua_con(1)[0]["id"], kho.nay.isoformat(timespec="seconds")
+    with kho.ghi() as c:
+        c.execute(update(bang.devices).where(bang.devices.c.id == may).values(last_seen=nay, state="mo"))
+        for loai, ten, giay in (("app_stop", "Phần mềm vẽ", 60), ("domain_query", "olm.vn", 0), ("domain_query", "gstatic.com", 0)):
+            c.execute(insert(bang.events).values(ts=nay, device_id=may, child_id=1, type=loai, subject=ten, duration_sec=giay, policy_id=kho.luat(1)["id"]))
+    m = kho.tinh_hinh(1, 1)["may"][0]
+    assert (m["app"], m["trang"]) == ("Phần mềm vẽ", "olm.vn")
+    assert "Đang dùng <b>Phần mềm vẽ</b>" in me.get("/tong-quan").text and "Ba mẹ đang thấy: Phần mềm vẽ, olm.vn" in an.get("/be").text
+    for trang in (me.get("/reports?con=1").text, an.get("/be/tuan").text):
+        assert "Dòng thời gian hôm nay" in trang and "Phần mềm vẽ" in trang.split("Dòng thời gian hôm nay")[1]
+    with kho.ghi() as c:
+        c.execute(update(bang.devices).where(bang.devices.c.id == may).values(state="khoa"))
+    assert kho.tinh_hinh(1, 1)["may"][0]["app"] is None  # máy khóa thì không ai đang dùng
+
+
 def test_man_hinh_windows_gop_thanh_mot_dong(kho, me, an):
     """Bé 6 đến 11 tuổi không cần đọc "Application Frame Host"; số phút vẫn nằm trong tổng."""
     may = kho.may_cua_con(1)[0]["id"]
@@ -57,6 +108,7 @@ def test_trang_cua_be_chi_danh_cho_be(app, me, an):
 
 def test_be_khong_thay_gi_cua_anh_em(an, binh):
     chu_an = "".join(an.get(d + duoi).text for d in TRANG for duoi in ("", "?con=2", "?child_id=2"))
+    chu_an = re.sub(r'<details class="co-gi">.*?</details>', "", chu_an, flags=re.S)  # danh sách trang của từng nhóm, nhà nào cũng như nhau
     for cua_binh in ("Bình", "Laptop", "kimdong.com.vn", "Muộn rồi, mai con chơi tiếp"):
         assert cua_binh not in chu_an
     assert "kimdong.com.vn" in binh.get("/be").text

@@ -1,6 +1,8 @@
 {% extends "nen.html" %}
 {% from "_ve.html" import bt, thu %}
 {% block ten %}Con và máy{% endblock %}
+{% macro chon_hinh(dang) %}<fieldset class="chon chon-hinh"><legend>Bạn đồng hành</legend><div>
+          {% for ma, ten in HINH.items() %}<label><input type="radio" name="hinh" value="{{ ma }}" {{ 'checked' if ma == dang }}><span><img src="/static/hinh/{{ ma }}.svg" alt="" width="56" height="56">{{ ten }}</span></label>{% endfor %}</div></fieldset>{% endmacro %}
 {% macro mk(id) %}<label for="{{ id }}">Mật khẩu của ba mẹ</label><input id="{{ id }}" name="mat_khau" type="password" autocomplete="off" required>{% endmacro %}
 {% block noi_dung %}
 <div class="chao"><h1>Con và máy</h1></div>
@@ -19,6 +21,9 @@
     </ul>
     <form method="post" action="/con-va-may/{{ x.id }}/ghep-may"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="nut {{ 'trang' if x.may else 'vang' }} nho">{{ bt('cong') }}Ghép thêm máy</button></form>
     <h3 class="muc-nho">Tài khoản</h3>
+    <details class="mo-ra"><summary><img class="hinh-doi" src="/static/hinh/{{ x.avatar }}.svg" alt="" width="24" height="24"><span>Đổi bạn đồng hành của {{ x.name }}</span></summary>
+      <form method="post" action="/con-va-may/{{ x.id }}/hinh"><input type="hidden" name="csrf" value="{{ csrf }}">
+        {{ chon_hinh(x.avatar) }}<button class="nut vang nho">Đổi hình</button></form></details>
     <details class="mo-ra"><summary>{{ bt('chia-khoa') }}<span>Đặt lại mật khẩu cho {{ x.name }}</span></summary>
       <form method="post" action="/con-va-may/{{ x.id }}/mat-khau"><input type="hidden" name="csrf" value="{{ csrf }}">
         <label for="moi-{{ x.id }}">Mật khẩu mới của con</label><input id="moi-{{ x.id }}" name="moi" type="password" autocomplete="new-password" minlength="10" required>
@@ -37,8 +42,7 @@
       <form method="post" action="/con-va-may"><input type="hidden" name="csrf" value="{{ csrf }}">
         <div class="hai-o"><div><label for="ten">Tên con</label><input id="ten" name="ten" required maxlength="40" value="{{ cu.ten if cu }}"></div>
           <div><label for="tuoi">Tuổi</label><input id="tuoi" name="tuoi" type="number" min="3" max="17" required value="{{ cu.tuoi if cu }}"></div></div>
-        <fieldset class="chon chon-hinh"><legend>Bạn đồng hành</legend><div>
-          {% for ma, ten in HINH.items() %}<label><input type="radio" name="hinh" value="{{ ma }}" {{ 'checked' if ma == (cu.hinh if cu else 'ho') }}><span><img src="/static/hinh/{{ ma }}.svg" alt="" width="56" height="56">{{ ten }}</span></label>{% endfor %}</div></fieldset>
+        {{ chon_hinh(cu.hinh if cu else 'ho') }}
         <label for="email">Email để con đăng nhập</label><input id="email" name="email" type="email" autocomplete="off" required value="{{ cu.email if cu }}">
         <p class="goi-y">Chỉ dùng làm tên đăng nhập, OGK không gửi thư tới đây.</p>
         <label for="mat_khau">Mật khẩu của con</label><input id="mat_khau" name="mat_khau" type="password" autocomplete="new-password" minlength="10" required>

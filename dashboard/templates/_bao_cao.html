@@ -42,3 +42,14 @@
   {{ bang('Bị chặn', b.bi_chan, 'luot', 'Không có gì bị chặn.', 'Không tính %d lần trình duyệt tự thử đi vòng qua bộ lọc.' % b.chan_nen if b.chan_nen else '') }}</div>
   {{ bang('Trang web mở nhiều nhất', b.ten_mien, 'luot', 'Chưa có trang nào.', ('Còn %d lượt do Windows và trình duyệt tự gọi. ' % b.mien_nen if b.mien_nen else '') ~ 'Đếm theo số lần máy hỏi địa chỉ của trang, không phải số phút. OGK chỉ biết tên trang, không biết ' ~ goi ~ ' xem gì trong đó.') }}
 </div>
+<section class="the khung">
+  <h2>Dòng thời gian {{ 'ngày %s' % ngay.strftime('%d/%m') if ngay else 'hôm nay' }}</h2>
+  {% if b.dong %}<ol class="dong-tg" tabindex="0" aria-label="Dòng thời gian">
+    {% for d in b.dong[:200] %}{% set nhom = nhom_web(d.ten) if d.la_web else b.nhom_app.get(d.ten, 'chua_phan_loai') %}<li>
+      <time>{{ d.tu.strftime('%H:%M') }}</time>
+      {%- if d.kieu in ('khoa', 'cong') %}<span class="hinh-nhom chu-cai" aria-hidden="true">{{ '•' if d.kieu == 'khoa' else '+' if d.giay > 0 else '−' }}</span><p>{{ 'Máy khóa' if d.kieu == 'khoa' else 'Được cộng %d phút' % (d.giay // 60) if d.giay > 0 else 'Bị bớt %d phút' % (-d.giay // 60) }}</p>
+      {%- else %}{{ hinh_ten(d.ten, nhom, d.la_web) }}<p><b class="ten-mien">{{ d.ten }}</b>{% if d.kieu == 'chan' %} <span class="nhan do">Bị chặn</span>{% endif %}
+        <small>{% if d.kieu == 'app' %}dùng {{ (d.giay // 60) | phut if d.giay >= 60 else 'chưa tới 1 phút' }}{% elif d.kieu == 'web' %}trang web{% else %}{{ 'trang web' if d.la_web else 'ứng dụng' }}{% endif %}</small></p>{% endif %}</li>{% endfor %}
+  </ol>{% else %}<p class="mo">Chưa có gì.</p>{% endif %}
+  <p class="chu-thich">{{ 'Ba mẹ và em' if goi == 'em' else 'Con' }} cùng xem được phần này. OGK chỉ ghi tên trang, không ghi {{ goi }} xem gì. Có trang do trình duyệt tự gọi chứ {{ goi }} không mở.</p>
+</section>

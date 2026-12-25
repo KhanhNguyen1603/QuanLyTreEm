@@ -53,7 +53,7 @@ for duoi, kieu in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "i
 mau = Jinja2Templates(directory=GIAO_DIEN / "templates")
 mau.env.filters.update(phut=tinh.chu_phut, gon=tinh.chu_gon, lich=tinh.chu_lich, moc=tinh.chu_moc)
 mau.env.globals.update(MENU=MENU, THU=tinh.THU, TEN_NHOM=tinh.TEN_NHOM, GIOI_HAN_NHOM=tinh.GIOI_HAN_NHOM,
-                       hinh_app=mac_dinh.hinh_app, hinh_web=mac_dinh.hinh_web, nhom_web=nhom_cua)
+                       hinh_app=mac_dinh.hinh_app, hinh_web=mac_dinh.hinh_web, nhom_web=nhom_cua, trong_nhom=mac_dinh.trong_nhom)
 
 
 class ChuaDangNhap(Exception):

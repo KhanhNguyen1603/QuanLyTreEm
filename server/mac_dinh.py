@@ -2,6 +2,8 @@
 
 import re
 
+from agent.tinh_toan.ten_mien import bang_phan_loai
+
 # Sinh viên duyệt danh sách này (Q17). Tính cả tên miền con, ví dụ trang của trường nằm dưới hcm.edu.vn.
 LUON_MO = [
     {"name": "Tổng đài bảo vệ trẻ em 111", "domain": "tongdai111.vn"},
@@ -96,6 +98,26 @@ def hinh_app(ten, nhom):
 def hinh_web(ten, nhom):
     logo = LOGO_WEB.get(ten.lower())
     return f"logo/{logo}" if logo else "web-khac.svg" if nhom == "chua_phan_loai" else f"nhom-{nhom}.svg"
+
+
+# Tên để đọc của các ứng dụng trong NHOM_APP, hiện ở ô "Xem có gì"
+TEN_TRONG_NHOM = {
+    "giao_duc": "Google Chrome|Microsoft Edge|Firefox|Cốc Cốc|Opera|Brave|Microsoft Word|Microsoft Excel|Microsoft PowerPoint|Microsoft OneNote|Microsoft Teams|Zoom|Scratch|GeoGebra|GCompris|LibreOffice|Máy tính|Notepad|WordPad|Adobe Acrobat",
+    "giai_tri": "Paint|Tux Paint|VLC|Windows Media Player|Photos|Spotify|iTunes|Netflix",
+    "tro_choi": "Minecraft|Roblox|Steam|Epic Games Launcher|League of Legends|Valorant|FIFA|Cờ vua|Solitaire|osu!|Genshin Impact|Free Fire|Play Together",
+    "mang_xa_hoi": "Facebook|Messenger|Zalo|TikTok|Instagram|Discord|Telegram|WhatsApp|Viber|Skype",
+}
+# Tên miền phụ chỉ để tải ảnh, video của trang chính. Vẫn chặn theo nhóm, nhưng liệt kê ra thì chỉ thêm rối.
+MIEN_PHU = set("""fbcdn.net fb.com cdninstagram.com tiktokcdn.com tiktokv.com twimg.com t.co redd.it redditmedia.com discordapp.com discord.gg t.me zaloapp.com
+    rbxcdn.com steamstatic.com ytimg.com googlevideo.com threads.net kahoot.it""".split())
+
+
+def trong_nhom(nhom, luat):
+    """(tên ứng dụng, tên trang web) thuộc một nhóm, gồm cả ứng dụng đã thấy trên máy của trẻ."""
+    app = TEN_TRONG_NHOM.get(nhom, "").split("|") if nhom in TEN_TRONG_NHOM else []
+    co = {a.lower() for a in app}
+    app += sorted({a["name"] for a in luat["apps"] if a["category"] == nhom and a["name"].lower() not in co and not la_he_thong(a["name"])})
+    return app, [t for t, n in bang_phan_loai().items() if n == nhom and t not in MIEN_PHU and not t.endswith(".example")]
 
 
 def nhom_app(exe):

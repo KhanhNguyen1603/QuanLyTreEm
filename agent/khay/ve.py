@@ -169,7 +169,8 @@ class Canh(ctk.CTkCanvas):
         return self.create_image(self._d(x), self._d(y), image=self._anh[-1], anchor=neo)
 
     def hinh(self, x, y, ten, rong, neo="nw"):
-        a = Image.open(GOC / "hinh" / f"{ten}.png").convert("RGBA")
+        tep = GOC / "hinh" / f"{ten}.png"
+        a = Image.open(tep if tep.exists() else GOC / "hinh" / "gau.png").convert("RGBA")  # server mới hơn, có con vật máy này chưa có
         w = self._d(rong)
         return self.anh(x, y, a.resize((w, round(a.height * w / a.width)), Image.LANCZOS), neo)
 

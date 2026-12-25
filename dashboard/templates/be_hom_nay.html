@@ -16,7 +16,8 @@
         {%- endif %}</p></div>
     {{ vong(t) }}
     <dl class="be-tong"><div><dt><span class="cham-dung"></span>Đã dùng</dt><dd>{{ t.da_dung | phut }}</dd></div><div><dt>Được dùng</dt><dd>{{ t.tong | phut }}</dd></div></dl>
-    {% if t.cong_them %}<p class="mo giua">{{ ten_ph }} đã cho thêm {{ t.cong_them }} phút hôm nay.</p>{% endif %}
+    {% if t.cong_them %}<p class="mo giua">{{ ten_ph }} đã {{ 'cho thêm %d' % t.cong_them if t.cong_them > 0 else 'bớt %d' % -t.cong_them }} phút hôm nay.</p>{% endif %}
+    {% for m in t.may if m.app or m.trang %}<p class="mo giua">Ba mẹ đang thấy: {{ m.app or '' }}{{ ', ' if m.app and m.trang }}{{ m.trang or '' }}</p>{% endfor %}
     {% if t.may %}<a class="nut vang rong" href="/be/yeu-cau">{{ bt('cong') }}Xin thêm giờ</a>{% endif %}
   </section>
   <div class="chong">

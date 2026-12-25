@@ -18,6 +18,7 @@ HAN_ACCESS = timedelta(minutes=15)
 LECH_TOI_DA = timedelta(minutes=5)  # sự kiện ghi giờ ở tương lai quá chừng này thì bỏ
 DAI_TOI_DA = 3600  # giây của một đoạn dùng ứng dụng
 APP_TOI_DA = 300  # số ứng dụng nhớ cho mỗi bé
+HINH_CU = {"ho", "gau", "gau-truc", "tho"}
 TU_MAY = {"app_start", "app_stop", "domain_query", "blocked_app", "blocked_domain", "quota_warning", "locked"}  # hai loại còn lại do server ghi
 LA_TEN_MIEN = {"domain_query", "blocked_domain"}
 
@@ -44,7 +45,8 @@ class KhoThietBi:
                 raise DuLieuSai("Mã chưa đúng hoặc đã hết hạn. Bạn xem lại trên web, mục Con và máy.")
             r = c.execute(select(b.children.c.name, b.children.c.avatar, b.accounts.c.name.label("ten_ph"))
                           .join(b.accounts, b.accounts.c.id == b.children.c.parent_id).where(b.children.c.id == id_)).one()
-            return {"ten": r.name, "hinh": r.avatar, "ten_ph": r.ten_ph}
+            # Bản agent cũ chỉ có bốn hình đầu và đọc "hinh"; bản mới đọc "hinh_moi"
+            return {"ten": r.name, "hinh": r.avatar if r.avatar in HINH_CU else "gau", "hinh_moi": r.avatar, "ten_ph": r.ten_ph}
 
     def ghep_may(self, ma, ten_may, tai_khoan, van_tay, ip):
         """Đổi mã ghép lấy bí mật của máy. Mã dùng xong là mất. Trả (device_id, refresh token)."""
@@ -116,7 +118,7 @@ class KhoThietBi:
             return {
                 "gio": nay.isoformat(), "ngay": ngay.isoformat(), "khoa": may["locked_by_parent"], "dung_may_nay": cua_may, "dung_noi_khac": max(0, tong - cua_may),
                 "nhom_may_nay": nhom_may, "nhom_noi_khac": {ma: g - nhom_may.get(ma, 0) for ma, g in nhom.items()},
-                "phien_ban": luat["version"],
+                "phien_ban": luat["version"], "hinh": c.scalar(select(b.children.c.avatar).where(b.children.c.id == child_id)),
                 "cong": [[luc.isoformat(), phut] for luc, phut in self._cong_hom_nay(c, child_id, nay)],
                 "cho": [{"loai": y["kind"], "phut": y["minutes"], "ten": y["subject"], "luc": y["created_at"]} for y in yeu_cau if y["status"] == "pending"],
                 "tra_loi": [{"id": y["id"], "loai": y["kind"], "dong_y": y["status"] == "approved", "phut": y["granted_minutes"], "ten": y["subject"],

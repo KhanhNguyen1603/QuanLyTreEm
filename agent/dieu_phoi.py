@@ -334,7 +334,7 @@ class DieuPhoi:
         """Đúng hình dạng mà các cửa sổ cần, xem agent/khay/noi_dung.py."""
         nay, ch = self.nay(), self.cau_hinh
         t = tom_tat(self.luat, nay, self._da_dung(nay.date()), self._cong(nay.date()), self._khoa(nay))
-        return {**t, "nhom": tinh.gio_nhom(self.luat, self._giay_nhom(nay.date())), "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
+        return {**t, "nhom": tinh.gio_nhom(self.luat, self._giay_nhom(nay.date())), "ten": ch.get("ten", "Em"), "hinh": ch.get("hinh_moi") or ch.get("hinh", "gau"), "ten_ph": ch.get("ten_ph", "Ba mẹ"), "da_ghep": bool(ch.get("server")),
                 "bay_gio": nay.isoformat(), "moc_lich": t["moc_lich"] and t["moc_lich"].isoformat(), "co_mang": self.co_mang}
 
     # ---------- yêu cầu của bé ----------
@@ -549,6 +549,9 @@ class DieuPhoi:
             self.kho.dat("cong", y["cong"])
             self.kho.dat("yeu_cau_cho", y["cho"])
             self.kho.dat("lien_lac", y["gio"])
+            if y.get("hinh") and y["hinh"] != self.cau_hinh.get("hinh_moi"):  # ba mẹ đổi bạn đồng hành trên web
+                self.cau_hinh = {**self.cau_hinh, "hinh_moi": y["hinh"]}
+                self.kho.dat("cau_hinh", self.cau_hinh)
             da_biet, ids = self.kho.doc("da_tra_loi"), [t["id"] for t in y["tra_loi"]]
             self.kho.dat("da_tra_loi", ids)
             if da_biet is not None:  # nhịp đầu sau khi ghép thì chỉ ghi nhớ, không hiện lại câu trả lời cũ

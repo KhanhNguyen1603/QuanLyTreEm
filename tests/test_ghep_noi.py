@@ -18,6 +18,7 @@ from agent.ket_noi import MayChu, TuChoi, ghep, lay_ca, sach_dia_chi
 from agent.kho_may import KhoMay
 from agent.may_gia import SID_BE, MayGia
 from demo.agent_gia_lap import GiaLap
+from server.trang_phu_huynh import HINH
 from server import bang as b
 from server import chung_chi
 from server.app import tao_app
@@ -61,7 +62,7 @@ def may(app, ma):
 # ---------- ghép đôi ----------
 def test_ma_ghep_dung_mot_lan_va_het_han(app, kho, dong_ho, ma):
     c = TestClient(app, base_url="https://testserver")
-    assert c.post("/api/enroll/check", json={"ma": f"{ma[:4]}-{ma[4:].lower()}"}).json() == {"ten": "An", "hinh": "ho", "ten_ph": "Mẹ Lan"}
+    assert c.post("/api/enroll/check", json={"ma": f"{ma[:4]}-{ma[4:].lower()}"}).json() == {"ten": "An", "hinh": "ho", "hinh_moi": "ho", "ten_ph": "Mẹ Lan"}
     May(app, ma)
     assert c.post("/api/enroll/check", json={"ma": ma}).status_code == 400
     moi = kho.tao_ma_ghep(1, 1, "")["code"]
@@ -433,6 +434,10 @@ def test_khoa_mo_cong_gio_doi_luat_deu_toi_may_duoi_5_giay(nha):
     doi(lambda: not nha.g.may.khoa)
     k.cong_gio(nha.me, nha.con, 15, "")
     doi(lambda: dp.tinh_trang()["cong_them"] == 15)
+    k.bot_gio(nha.me, nha.con, 15, "")
+    doi(lambda: dp.tinh_trang()["cong_them"] == 0)
+    k.doi_hinh(nha.me, nha.con, "ky-lan", HINH, "")
+    doi(lambda: dp.tinh_trang()["hinh"] == "ky-lan" and nha.kho.doc("cau_hinh")["hinh_moi"] == "ky-lan")
     k.dat_ten_mien(nha.me, nha.con, "example.org", False, "")
     doi(lambda: not dp.hoi_ten_mien("www.example.org")["cho"])
 

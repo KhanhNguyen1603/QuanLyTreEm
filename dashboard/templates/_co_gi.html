@@ -1,0 +1,9 @@
+{# Trong nhóm `ma` có những gì. Dùng chung cho web ba mẹ và web của trẻ. #}
+{% from "_ve.html" import hinh_ten %}{% set app, web = trong_nhom(ma, luat) %}
+<details class="co-gi"><summary>Xem có gì{% if app or web %} <small>{{ app | length }} ứng dụng, {{ web | length }} trang web</small>{% endif %}</summary>
+  {% if ma == 'chua_phan_loai' %}<p>Ứng dụng và trang web OGK chưa biết thuộc nhóm nào. Vẫn mở được, có ghi lại để {{ 'ba mẹ xem' if cho_be else 'bạn xem và chặn nếu cần' }}.</p>
+  {% elif ma == 'khong_phu_hop' %}<p>{{ 'Những trang dành cho người lớn. Em lỡ gặp thì tắt đi và kể với ba mẹ nhé.' if cho_be else 'Bản này chỉ có tên miền thử nghiệm, chưa có danh sách trang thật. Trang nào cần chặn, bạn thêm ở mục Trang web riêng.' }}</p>{% endif %}
+  {% for ten_loai, ds, la_web in (('Ứng dụng', app, False), ('Trang web', web, True)) if ds %}<h3>{{ ten_loai }}</h3>
+  <ul>{% for t in ds %}<li>{{ hinh_ten(t, ma, la_web) }}{{ t }}</li>{% endfor %}</ul>{% endfor %}
+  {% if web %}<p class="mo">Tính cả trang con, ví dụ m.{{ web[0] }}. Trang không có ở đây thì chưa thuộc nhóm này.</p>{% endif %}
+</details>

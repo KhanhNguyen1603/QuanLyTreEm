@@ -9,7 +9,8 @@ from server import tinh
 from server.chung import DuLieuSai, KhongCo
 from server.trang_tai_khoan import loi_mat_khau
 
-HINH = {"ho": "Hổ", "gau": "Gấu", "gau-truc": "Gấu trúc", "tho": "Thỏ"}
+HINH = {"ho": "Hổ", "gau": "Gấu", "gau-truc": "Gấu trúc", "tho": "Thỏ", "meo": "Mèo", "cho": "Chó", "cao": "Cáo", "heo": "Heo", "ech": "Ếch", "khi": "Khỉ",
+        "koala": "Koala", "su-tu": "Sư tử", "canh-cut": "Cánh cụt", "bo": "Bò sữa", "ga": "Gà con", "voi": "Voi", "ky-lan": "Kỳ lân"}
 
 
 def gan(app, c):
@@ -33,6 +34,11 @@ def gan(app, c):
         if lenh == "cong-gio":
             kho.cong_gio(nguoi["id"], child_id, 15, ip(request))
             tin = "Đã cộng 15 phút."
+        elif lenh == "bot-gio":
+            try:
+                tin = f"Đã bớt {kho.bot_gio(nguoi['id'], child_id, 15, ip(request))} phút."
+            except DuLieuSai as loi:
+                tin = str(loi)
         elif lenh in ("khoa", "mo-khoa"):
             kho.dat_khoa(nguoi["id"], child_id, lenh == "khoa", ip(request))
             tin = "Đã gửi lệnh khóa." if lenh == "khoa" else "Đã mở khóa."
@@ -164,6 +170,14 @@ def gan(app, c):
     def ghep_may(request: Request, child_id: int, nguoi=phu_huynh):
         ma = kho.tao_ma_ghep(nguoi["id"], child_id, ip(request))
         return ve(request, "ma_ghep.html", nguoi, x=kho.mot_con(nguoi["id"], child_id), ma_ghep=ma)
+
+    @app.post("/con-va-may/{child_id}/hinh")
+    def doi_hinh(request: Request, child_id: int, hinh: str = Form(""), nguoi=phu_huynh):
+        ten = kho.mot_con(nguoi["id"], child_id)["name"]
+        if hinh not in HINH:
+            return c.ve_trang(request, "/con-va-may", "Bạn chọn một hình cho con.", True)
+        kho.doi_hinh(nguoi["id"], child_id, hinh, HINH, ip(request))
+        return c.ve_trang(request, "/con-va-may", f"Bạn đồng hành của {ten} giờ là {HINH[hinh]}.")
 
     @app.post("/con-va-may/{child_id}/mat-khau", dependencies=[c.han_che])
     def mat_khau_con(request: Request, child_id: int, mat_khau: str = Form(""), moi: str = Form(""), nhap_lai: str = Form(""),

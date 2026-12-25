@@ -36,7 +36,7 @@ class NguonGhep:
 
     def kiem_ma(self, ma):
         con = noi_loi(self.may_chu.goi, "POST", "/enroll/check", {"ma": ma})
-        return con["ten"], con["hinh"]
+        return con["ten"], con.get("hinh_moi") or con["hinh"]
 
     def tai_khoan_windows(self):
         return self._tai_khoan
