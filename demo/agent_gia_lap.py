@@ -38,6 +38,7 @@ class GiaLap:
 
     def __init__(self, kho, bao=print):
         self.bao, self.lech, self.ngat, self.pid = bao, timedelta(), False, 1
+        self.xong = 0  # đã làm tới việc số mấy, như khay thật
         self.may = MayGia(gio=lambda: datetime.now(GIO_VN) + self.lech, mono=time.monotonic)
         self.dp = DieuPhoi(self.may, kho)
         self.noi = self.dp.noi = KetNoi(self.dp)
@@ -58,8 +59,10 @@ class GiaLap:
                 self.bao(f"đã tắt {x[1]}")
         if not self.may.khay:
             return
-        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": self.pid, "cua_so": self.dp.may.mono()})
-        for v in tra["viec"]:
+        tra = self.dp.khay_goi({"viec": "nhip", "hien": True, "ranh": 0, "pid": self.pid, "cua_so": self.dp.may.mono(), "xong": self.xong})
+        # Dịch vụ giao lại việc nào khay chưa báo xong; việc đã làm rồi thì bỏ qua (giống agent/khay/nguon_that.py)
+        moi, self.xong = max(0, tra["so"] - self.xong), tra["so"]
+        for v in tra["viec"][-moi:] if moi else []:
             if v[0] == "khoa":
                 self.may.khoa = True
                 self.bao("MÁY KHÓA")

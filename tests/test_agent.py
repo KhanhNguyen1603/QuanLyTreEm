@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.dieu_phoi import CHO_KHAY_HIEN, LUAT_THU, DieuPhoi
+from agent.dieu_phoi import CHO_KHAY_HIEN, DON_MOI, HAN_KHOA, LUAT_THU, DieuPhoi
 from agent.khay.nguon_gia import Loi
 from agent.khay.nguon_that import NguonThat
 from agent.kho_may import KhoMay
@@ -69,7 +69,7 @@ def test_han_muc_3_phut_canh_bao_roi_khoa_dung_luc(tmp_path):
     dem_nguoc, khoa = be.lan("mo", "dem_nguoc")[0][0], be.lan("khoa")[0][0]
     assert abs(khoa - dem_nguoc - 60) <= 1 and abs(khoa - 180) <= 5 and be.may.khoa
     assert be.dp.dem.da_dung(be.dp.nay().date()) == 180
-    assert [e["subject"] for e in be.su_kien("locked")] == ["het_gio"] and "ngat_phien" not in be.may.da_lam
+    assert [e["subject"] for e in be.su_kien("locked")] == [""] and "ngat_phien" not in be.may.da_lam  # subject chỉ để tên ứng dụng, tên miền
 
 
 def test_khoa_ngay_trong_5_giay_va_mo_khoa(be):
@@ -109,11 +109,47 @@ def test_dang_nhap_luc_khong_duoc_dung_thi_doi_khay_roi_moi_khoa(be):
     assert be.lan("mo", "con_gio") and be.may.khoa and "ngat_phien" not in be.may.da_lam
 
 
-def test_khay_khong_len_thi_dang_nhap_van_bi_khoa(be):
+def test_dang_nhap_ngoai_gio_thi_khoa_trong_5_giay_ke_ca_khi_khay_len_cham(be):
     be.dp.dat_khoa(True)
-    be.khay_hien = False
-    be.chay(CHO_KHAY_HIEN + 15)
+    be.chay(5)
+    assert be.may.khoa and be.lan("mo", "con_gio") and "ngat_phien" not in be.may.da_lam  # khay lên kịp: có lý do rồi mới khóa
+    be.mo_lai()
+    be.viec.clear()
+    be.may.khoa, be.khay_hien = False, False
+    be.chay(5)
+    assert be.may.khoa and be.may.da_lam.count("ngat_phien") == 1  # khay chưa lên: dịch vụ tự khóa
+    be.khay_hien = True
+    be.chay(3)
+    be.viec.clear()
+    be.may.khoa = False
+    be.chay(5)
+    assert be.lan("mo", "con_gio") and be.may.khoa  # vào lại thì thấy lý do
+
+
+def test_man_hinh_nen_chua_hien_thi_chua_tinh_5_giay(be):
+    be.dp.dat_khoa(True)
+    be.may.co_explorer = be.khay_hien = False
+    be.chay(12)
+    assert not be.may.khoa
+    be.may.co_explorer = True
+    be.chay(HAN_KHOA + 1)
     assert be.may.khoa
+
+
+def test_man_hinh_nen_mai_khong_hien_thi_van_bi_khoa(be):
+    be.dp.dat_khoa(True)
+    be.may.co_explorer = be.khay_hien = False
+    be.chay(CHO_KHAY_HIEN + 2)
+    assert be.may.khoa
+
+
+def test_may_bat_lien_tuc_van_tu_xoa_du_lieu_qua_90_ngay(be):
+    be.kho.xep_hang("su_kien", "2026-01-01T10:00:00+07:00", {"type": "app_stop", "subject": "rất cũ"})
+    be.chay(5)
+    assert any(e["subject"] == "rất cũ" for e in be.su_kien())
+    be.dp._don_luc -= DON_MOI
+    be.chay(1)
+    assert be.su_kien() and not any(e["subject"] == "rất cũ" for e in be.su_kien())
 
 
 def test_chi_ap_cho_tai_khoan_cua_be(be):

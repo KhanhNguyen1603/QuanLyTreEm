@@ -49,7 +49,7 @@ def test_het_gio_thi_bao_truoc_cho_luu_bai_roi_dong_va_chan_ca_web(be):
     assert not be.lan("mo", "canh_bao_nhom") and be.dp.hoi_ten_mien("roblox.com")["cho"]
     be.chay(2 * 60)
     (b,) = be.lan("mo", "canh_bao_nhom")
-    assert b[3] == {"nhom": "Trò chơi", "phut": 5} and be.su_kien("quota_warning")[0]["subject"] == "Trò chơi"
+    assert b[3] == {"nhom": "Trò chơi", "phut": 5} and be.su_kien("quota_warning")[0]["subject"] == be.may.app  # tên ứng dụng, không phải tên nhóm
     be.chay(4 * 60 + 10)
     assert be.may.chuong_trinh and be.lan("mo", "bi_chan")[0][3] == {"ten": "Trò chơi thử", "con": LUU_BAI}
     be.chay(LUU_BAI)

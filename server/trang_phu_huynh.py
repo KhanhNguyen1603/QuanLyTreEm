@@ -66,15 +66,17 @@ def gan(app, c):
         nhan = kho.loi_nhan(x["id"], 30) if x else []
         if x:
             kho.da_doc(nguoi["id"], x["id"])
+        nhiem_vu = [{**n, "con": k} for k in ds for n in kho.nhiem_vu(k["id"])]
+        da_thuong = sorted((n for n in nhiem_vu if n["status"] == "approved"), key=lambda n: n["answered_at"], reverse=True)[:10]
         return ve(request, "yeu_cau.html", nguoi, dang_cho=kho.yeu_cau(nguoi["id"], True), da_xong=kho.yeu_cau(nguoi["id"], False, trang), ds_con=ds, x=x,
                   chua_doc={k["id"]: len(kho.chua_doc(k["id"])) for k in ds}, nhan=nhan, PHUT_THUONG=PHUT_THUONG,
-                  nhiem_vu=[{**n, "con": k} for k in ds for n in kho.nhiem_vu(k["id"])])
+                  nhiem_vu=nhiem_vu, da_thuong=da_thuong)
 
     @app.post("/nhiem-vu")
     def giao_nhiem_vu(request: Request, con: int = Form(...), chu: str = Form(""), phut: int = Form(15), nguoi=phu_huynh):
         ten = kho.mot_con(nguoi["id"], con)["name"]
         try:
-            kho.giao_nhiem_vu(nguoi["id"], con, chu, phut)
+            kho.giao_nhiem_vu(nguoi["id"], con, chu, phut, ip(request))
         except DuLieuSai as loi:
             return c.ve_trang(request, f"/yeu-cau?con={con}#nhiem-vu", str(loi), True)
         return c.ve_trang(request, f"/yeu-cau?con={con}#nhiem-vu", f"Đã giao cho {ten}.")

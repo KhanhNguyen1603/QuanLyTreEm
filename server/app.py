@@ -30,8 +30,9 @@ from server.gioi_han import GioiHan, QuaNhieu
 from server.kho import HAN_PHIEN
 
 GIAO_DIEN = Path(__file__).resolve().parent.parent / "dashboard"
-COOKIE = "ogk_phien"
-COOKIE_KHACH = "ogk_khach"  # chỉ để chống CSRF cho form đăng nhập, đăng ký khi chưa có phiên
+# Tiền tố __Host-: trình duyệt chỉ nhận cookie này qua HTTPS và từ đúng máy chủ này, tên miền con khác không ghi đè được.
+COOKIE = "__Host-ogk_phien"
+COOKIE_KHACH = "__Host-ogk_khach"  # chỉ để chống CSRF cho form đăng nhập, đăng ký khi chưa có phiên
 DON_MOI = 6 * 3600  # giây giữa hai lần dọn dữ liệu cũ
 MENU = {  # vai: [(địa chỉ, tên, biểu tượng)]. Trên điện thoại, quá bốn mục thì chỉ ba mục đầu nằm ở thanh dưới.
     "parent": [
@@ -196,6 +197,8 @@ def tao_app(kho, tep_ca=None):
             "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         tra.headers["Referrer-Policy"] = "no-referrer"
         tra.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.hostname != "localhost":  # localhost dùng chung cho mọi chương trình trên máy, không ép HTTPS giùm chúng
+            tra.headers["Strict-Transport-Security"] = "max-age=15724800"  # nửa năm, chỉ có tác dụng khi mở bằng tên miền
         if not request.url.path.startswith("/static"):
             tra.headers["Cache-Control"] = "no-store"
         return tra

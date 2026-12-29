@@ -97,7 +97,7 @@ def test_moi_ngay_co_gioi_han(kho, dong_ho):
 
 # ---------- nhiệm vụ ----------
 def test_nop_anh_chung_minh(kho, me, an, binh):
-    kho.giao_nhiem_vu(1, 1, "Dọn phòng", 15)
+    kho.giao_nhiem_vu(1, 1, "Dọn phòng", 15, "")
     id_ = kho.nhiem_vu(1)[0]["id"]
     assert 'name="anh"' in an.get("/be").text
     assert gui(binh, f"/be/nhiem-vu/{id_}", ANH).status_code == 404 and not cac_dong(kho, "files")
@@ -112,8 +112,28 @@ def test_nop_anh_chung_minh(kho, me, an, binh):
     assert moi != cu and me.get(f"/tep/{cu}").status_code == 404  # nộp lại thì ảnh cũ bị xóa
 
 
+def test_thuong_roi_van_xem_lai_duoc_anh_va_tu_cap_nhat(kho, me, an):
+    kho.giao_nhiem_vu(1, 1, "Gấp chăn", 15, "")
+    id_ = kho.nhiem_vu(1)[0]["id"]
+    gui(an, f"/be/nhiem-vu/{id_}", ANH)
+    assert "Xem ảnh em nộp" in an.get("/be").text
+    me.post(f"/nhiem-vu/{id_}", data={"viec": "thuong"})
+    chu = me.get("/yeu-cau").text
+    dang_cho, da_thuong = chu.split('id="ds-nhiem-vu"')[1].split('id="ds-da-thuong"')
+    assert "Gấp chăn" not in dang_cho and "Gấp chăn" in da_thuong and "đã thưởng 15 phút" in da_thuong
+    (tep_cu,) = id_tep(da_thuong)
+    assert me.get(f"/tep/{tep_cu}").content == SACH
+    assert "#ds-nhiem-vu, #ds-da-thuong" in chu.split("hx-select-oob=")[1][:120]  # 15 giây tự lấy một lần
+
+
+def test_giao_va_bo_nhiem_vu_co_trong_nhat_ky(me, an):
+    me.post("/nhiem-vu", data={"con": 1, "chu": "Lau bàn", "phut": 15})
+    for trang in (me.get("/audit?con=1").text, an.get("/be/luat").text):  # con cũng xem được (NT5)
+        assert "giao: Lau bàn, thưởng 15 phút" in trang
+
+
 def test_khong_co_anh_van_bao_xong_duoc(kho, me, an):
-    kho.giao_nhiem_vu(1, 1, "Rửa bát", 15)
+    kho.giao_nhiem_vu(1, 1, "Rửa bát", 15, "")
     an.post(f"/be/nhiem-vu/{kho.nhiem_vu(1)[0]['id']}")
     assert kho.nhiem_vu(1)[0]["status"] == "done" and "không kèm ảnh" in me.get("/yeu-cau").text
 
@@ -131,7 +151,7 @@ def test_ma_hoa_va_tu_xoa(kho, dong_ho, tmp_path):
 
 def test_xoa_du_lieu_cua_con_thi_mat_ca_anh(kho):
     kho.con_nhan(1, "", [(tep.TIENG, "audio/webm", WEBM)])
-    kho.giao_nhiem_vu(1, 1, "Tưới cây", 5)
+    kho.giao_nhiem_vu(1, 1, "Tưới cây", 5, "")
     kho.bao_xong(1, kho.nhiem_vu(1)[0]["id"], [(tep.ANH, "image/jpeg", SACH)])
     kho.con_nhan(2, "", [(tep.ANH, "image/jpeg", SACH)])
     kho.xoa_du_lieu(1, 1, "")

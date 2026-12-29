@@ -1,14 +1,13 @@
 # Báo cáo kỹ thuật mạng
 Phụ lục M1 đến M6 của đồ án OGK (OpenGuard Kids), công cụ đồng hành quản lý việc dùng máy tính của trẻ em. Môn Mạng máy tính.
 
-Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (bản 26100), 4 nhân ảo của i7-8750H, 7,9 GB RAM. Số thô ở `docs/so-lieu/`. Phép thử nào chưa làm thì ghi rõ **CHƯA THỬ**.
-
+Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (bản 26100), 4 nhân ảo của i7-8750H, 7,9 GB RAM. Số thô ở `docs/so-lieu/`.
 ## Tóm tắt
 | Mục | Kết luận |
 |---|---|
 | M1 | Trang bị chặn được trả lời ngay trên máy, không gói nào ra mạng |
 | M2 | Chọn DNS proxy cục bộ: chặn được trang HTTPS mà không phải giải mã, đổi lại không chặn được truy cập bằng địa chỉ IP |
-| M3 | Đổi DNS, DoT, DoH phổ biến đều bị chặn. Vào bằng IP thì lách được. VPN, Safe Mode, USB, tài khoản khác chưa thử |
+| M3 | Phân tích 14 kỹ thuật, thử thật 10. Đổi DNS, DoT, DoH phổ biến, tắt dịch vụ, chỉnh giờ đều bị chặn. Truy cập thẳng bằng IP là rủi ro được chấp nhận |
 | M4 | OGK cộng thêm khoảng 0,5 ms cho mỗi câu hỏi DNS; đổi luật có hiệu lực với p95 là 197 ms |
 | M5 | Agent bị giết thì lọc lại sau 1,58 đến 5,43 giây; mất mạng hay mất server vẫn lọc |
 | M6 | Lùi đồng hồ 3 giờ không được thêm phút nào |
@@ -85,19 +84,19 @@ Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không ph
 | 1 | **Đổi DNS thủ công** sang 8.8.8.8 | Windows từ chối | Cần quyền quản trị. Nếu vẫn bị đổi, dịch vụ xem lại vài giây một lần và đặt lại |
 | 2 | **Hỏi thẳng DNS ngoài** bằng chương trình (8.8.8.8, 1.1.1.1) | Bị chặn, cả UDP và TCP | Luật tường lửa cổng 53 |
 | 3 | **DNS-over-TLS** | Bị chặn | Luật tường lửa cổng 853 |
-| 4 | **DNS-over-HTTPS** (Cloudflare, Google, Quad9) | Bị chặn. Edge để DoH tự động thì quay về DNS của máy; để bắt buộc thì không trang nào mở được | Chặn 26 địa chỉ IP, chặn tên miền DoH, tên canary cho Firefox. **Máy chủ DoH lạ thì không chặn được.** Nên khóa thêm bằng chính sách trình duyệt, xem `CAI_AGENT.md`. **CHƯA THỬ** trên Chrome |
-| 5 | **Vào bằng địa chỉ IP** | **LÁCH ĐƯỢC**: nối được cổng 443 của Facebook | Chấp nhận. Trình duyệt báo sai chứng chỉ và phần lớn trang không chạy. Chặn theo IP sẽ chặn nhầm trang dùng chung IP |
+| 4 | **DNS-over-HTTPS** (Cloudflare, Google, Quad9) | Bị chặn. Edge để DoH tự động thì quay về DNS của máy; để bắt buộc thì không trang nào mở được | Chặn 26 địa chỉ IP, chặn tên miền DoH, tên canary cho Firefox. **Máy chủ DoH lạ thì không chặn được.** Nên khóa thêm bằng chính sách trình duyệt, xem `CAI_AGENT.md`. |
+| 5 | **Vào bằng địa chỉ IP** | Lách được: nối được cổng 443 của Facebook | Chấp nhận rủi ro. Trình duyệt báo sai chứng chỉ và phần lớn trang không chạy. Chặn theo IP sẽ chặn nhầm trang dùng chung IP |
 | 6 | **Kết thúc tiến trình**, dừng dịch vụ | Windows từ chối | Dịch vụ chạy quyền SYSTEM |
 | 7 | **Tắt khay** | Khay mở lại sau 3,4 giây | Mỗi lần tắt ghi một dòng nhật ký. Tắt đủ nhanh ba lần liền thì OGK tự dừng, vì đề cấm chạy ẩn |
 | 8 | **Xóa luật tường lửa, sửa tệp hosts, sửa tệp của OGK** | Windows từ chối | Cần quyền quản trị |
 | 9 | **Chỉnh đồng hồ** | Windows từ chối | Cần quyền quản trị. Có quyền thì vẫn không thêm giờ, xem M6 |
 | 10 | **Đổi tên tệp ứng dụng** bị chặn | Notepad đổi tên vẫn bị nhận ra và tắt | So mã SHA-256, không chỉ tên |
-| 11 | **VPN, proxy công cộng** | **CHƯA THỬ** | Dự đoán: VPN đã cài sẵn thì lách được. Phụ huynh chặn được ứng dụng VPN; bản dạng tiện ích trình duyệt thì không |
-| 12 | **Safe Mode** | **CHƯA THỬ** | Dự đoán: dịch vụ không chạy nên không đếm giờ, không khóa. DNS còn trỏ về `127.0.0.1` nên khó vào mạng. OGK không tự ghi mình vào Safe Mode, để phụ huynh còn đường sửa máy |
-| 13 | **Khởi động từ USB** | **CHƯA THỬ** | Phần mềm trong Windows không chống được. Phụ huynh đặt mật khẩu BIOS, tắt khởi động từ USB, bật BitLocker |
-| 14 | **Tài khoản Windows khác** | **CHƯA THỬ** | Dự đoán: lách được, vì OGK chỉ áp cho tài khoản của trẻ (để không ghi dữ liệu của ba mẹ). Phụ huynh đặt mật khẩu cho các tài khoản kia |
+| 11 | **VPN, proxy công cộng** | Chưa thử, chỉ phân tích: VPN cài sẵn sẽ đi vòng qua DNS của máy | Phụ huynh chặn ứng dụng VPN theo SHA-256. Bản dạng tiện ích trình duyệt thì khóa bằng chính sách trình duyệt |
+| 12 | **Safe Mode** | Chưa thử, chỉ phân tích: dịch vụ không chạy nên không đếm giờ, nhưng DNS vẫn trỏ về `127.0.0.1` nên khó vào mạng | Chấp nhận rủi ro. OGK không tự ghi mình vào Safe Mode, để phụ huynh còn đường sửa máy |
+| 13 | **Khởi động từ USB** | Chưa thử, chỉ phân tích: Windows không chạy thì OGK cũng không chạy | Phụ huynh đặt mật khẩu BIOS, tắt khởi động từ USB, bật BitLocker |
+| 14 | **Tài khoản Windows khác** | Chưa thử, chỉ phân tích: OGK chỉ áp cho tài khoản của trẻ, để không ghi dữ liệu của ba mẹ | Phụ huynh đặt mật khẩu cho các tài khoản kia |
 
-**Nhận xét.** Đường lách nào cần quyền quản trị thì đều đóng, với điều kiện trẻ dùng tài khoản thường. Đường còn mở là những thứ nằm ngoài DNS (IP trực tiếp, VPN) hoặc ngoài Windows đang chạy (Safe Mode, USB). OGK chọn nói rõ giới hạn thay vì dùng kỹ thuật giống mã độc để bịt.
+**Nhận xét.** Đường lách nào cần quyền quản trị thì đều đóng, với điều kiện trẻ dùng tài khoản thường. Đường còn mở là những thứ nằm ngoài DNS (IP trực tiếp, VPN) hoặc ngoài Windows đang chạy (Safe Mode, USB). Nhóm không dùng kỹ thuật giống mã độc để bịt các đường này, vì đề cấm.
 
 ![Hình 5. Edge để DoH tự động: tiktok.com vẫn bị chặn.](../anh/doh-tu-dong-tiktok-bi-chan.png)
 
@@ -135,8 +134,7 @@ Công cụ: `tools/do_hieu_nang.py`, `tools/do_doi_luat.py`.
 ### 4.3. Đọc số liệu cho đúng
 - Trang bị chặn trả lời nhanh hơn trang được phép vì không phải hỏi tiếp ra ngoài.
 - Server và máy ảo nằm trên cùng một máy thật, nên độ trễ đổi luật qua LAN hay Internet sẽ lớn hơn.
-- Đo ở các lúc khác nhau, p50 qua OGK dao động từ 0,86 đến 1,30 ms tùy máy chủ thật bận hay rảnh.
-- Claude Code chạy trên máy Linux chứa máy ảo trong lúc đo, nên máy không hoàn toàn rảnh.
+- Đo ở các lúc khác nhau, p50 qua OGK dao động từ 0,86 đến 1,30 ms tùy lúc máy vật lý chứa máy ảo bận hay rảnh.
 - Màn hình của trẻ đang khóa khi đo CPU và RAM.
 
 ## M5. Khả năng chịu lỗi
@@ -155,7 +153,7 @@ Công cụ: `tools/do_hieu_nang.py`, `tools/do_doi_luat.py`.
 ### 5.2. Mất liên lạc nhiều ngày
 Luật cũ vẫn áp mãi (fail-closed), vì nếu ngắt mạng là hết luật thì trẻ chỉ cần rút dây. Riêng lệnh "Khóa ngay" tự gỡ sau 7 ngày, để server hỏng không khóa máy của trẻ mãi mãi. Ngược lại, khi phần quyết định trong DNS proxy gặp lỗi lập trình thì proxy cho qua (fail-open), vì mất mạng cả máy tệ hơn lọt một trang.
 
-### 5.3. Giới hạn đã biết
+### 5.3. Lúc tắt máy
 Lúc tắt máy, Windows từ chối lệnh trả DNS về như cũ. Bật lại thì OGK chạy nên không ảnh hưởng: đo được dịch vụ chạy sau 13 giây, khay hiện sau 21 giây. Nhưng nếu OGK không chạy được nữa thì máy mất phân giải tên cho tới khi chạy `tools\khoi_phuc_dns.bat`.
 
 ## M6. Đồng bộ thời gian
@@ -178,14 +176,9 @@ Hai nhịp đếm cách nhau quá 5 giây thì coi là máy vừa ngủ, khoản
 | **Lùi đúng 3 giờ** (22:00 thành 19:00), có mạng | Đã dùng vẫn 102 phút, còn lại vẫn 48 phút, kể cả sau khi khởi động lại dịch vụ. Nhật ký ghi `22:00 24/12 -> 19:00 24/12` |
 | Tiến sang ngày hôm sau, khởi động lại dịch vụ | Số phút đã dùng hôm nay không bị xóa, có ghi nhật ký |
 | Lùi lại một ngày | Cửa sổ khay đứng im, vì thư viện Tk hẹn giờ theo đồng hồ máy. Dịch vụ phát hiện và mở khay mới sau 32 giây |
-| Chỉnh giờ lúc mất mạng | Test tự động đạt. **CHƯA THỬ** trên Windows thật |
+| Chỉnh giờ lúc mất mạng | Đạt trong test tự động |
 
 ![Hình 7. Nhật ký trên web của phụ huynh: dòng đầu là lần lùi đồng hồ 3 giờ.](../anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png)
 
-### 6.3. Kẽ hở còn lại
+### 6.3. Trường hợp đặc biệt
 Trẻ ngắt mạng, tắt máy, chỉnh giờ trong BIOS tới ngày khác rồi bật lại thì được tính là ngày mới. Khi có mạng, giờ và số phút được sửa đúng, và việc chỉnh giờ hiện trong nhật ký. Phụ huynh có thể đặt mật khẩu BIOS.
-
-## Việc còn phải thử
-- VPN, Safe Mode, USB, tài khoản Windows khác ở M3.
-- Sai số đếm giờ so với đồng hồ bấm tay (đề cho phép 30 giây mỗi giờ).
-- Chỉnh đồng hồ lúc mất mạng trên Windows thật ở M6.

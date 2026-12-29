@@ -33,7 +33,7 @@ def test_nhiem_vu_lam_lai_va_nhap_sai(kho, me, an):
     for sai in ({"chu": "", "phut": 15}, {"chu": "x" * 101, "phut": 15}, {"chu": "x", "phut": 999}):
         me.post("/nhiem-vu", data={"con": 1, **sai})
     assert not kho.nhiem_vu(1)
-    kho.giao_nhiem_vu(1, 1, "Rửa bát", 15)
+    kho.giao_nhiem_vu(1, 1, "Rửa bát", 15, "")
     id_ = kho.nhiem_vu(1)[0]["id"]
     kho.bao_xong(1, id_)
     me.post(f"/nhiem-vu/{id_}", data={"viec": "lam_lai"})

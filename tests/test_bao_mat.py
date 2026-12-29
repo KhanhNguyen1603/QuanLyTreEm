@@ -97,12 +97,18 @@ def test_ma_khoi_phuc_mo_duoc_tai_khoan_dang_khoa(app, kho):
 
 
 # ---------- phiên ----------
+def test_hsts_nhung_khong_ep_localhost(app):
+    c = Khach(app)
+    assert c.get("/auth/login").headers["strict-transport-security"].startswith("max-age=")
+    assert "strict-transport-security" not in c.get("https://localhost:8443/auth/login").headers
+
+
 def test_cookie_va_phien_12_gio(app, kho, dong_ho):
     c = Khach(app)
     r = c.post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU}, follow_redirects=False)
-    ck = next(x for x in r.headers.get_list("set-cookie") if x.startswith("ogk_phien="))
+    ck = next(x for x in r.headers.get_list("set-cookie") if x.startswith("__Host-ogk_phien="))
     assert all(x in ck for x in ("HttpOnly", "Secure", "SameSite=lax", "Max-Age=43200"))
-    assert c.cookies["ogk_phien"] not in str(cac_dong(kho, "sessions"))  # database chỉ có dấu vân
+    assert c.cookies["__Host-ogk_phien"] not in str(cac_dong(kho, "sessions"))  # database chỉ có dấu vân
     dong_ho.them(hours=11, minutes=59)
     assert c.get("/tong-quan", follow_redirects=False).status_code == 200
     dong_ho.them(minutes=2)
@@ -111,10 +117,10 @@ def test_cookie_va_phien_12_gio(app, kho, dong_ho):
 
 
 def test_moi_lan_dang_nhap_doi_ma_phien_va_huy_ma_cu(app, me):
-    cu = me.cookies["ogk_phien"]
+    cu = me.cookies["__Host-ogk_phien"]
     me.post("/auth/login", data={"email": LAN, "mat_khau": MAT_KHAU})
-    assert me.cookies["ogk_phien"] != cu
-    assert Khach(app, cookies={"ogk_phien": cu}).get("/tong-quan", follow_redirects=False).status_code == 303
+    assert me.cookies["__Host-ogk_phien"] != cu
+    assert Khach(app, cookies={"__Host-ogk_phien": cu}).get("/tong-quan", follow_redirects=False).status_code == 303
 
 
 def test_tat_server_mo_lai_van_con(app, kho, me, dong_ho):
@@ -123,11 +129,11 @@ def test_tat_server_mo_lai_van_con(app, kho, me, dong_ho):
     me.post("/con-va-may", data={"ten": "Chi", "tuoi": 6, "hinh": "tho", "email": "be.chi@example.com",
                                  "mat_khau": MAT_KHAU, "nhap_lai": MAT_KHAU})
     me.post("/yeu-cau/5", data={"quyet_dinh": "dong_y", "phut": 30, "loi_nhan": "Vẽ xong nhé"})
-    phien = me.cookies["ogk_phien"]
+    phien = me.cookies["__Host-ogk_phien"]
     kho.engine.dispose()
     moi = Kho(kho.tep, dong_ho)
     app2 = tao_app(moi)
-    c = Khach(app2, cookies={"ogk_phien": phien})  # không phải đăng nhập lại
+    c = Khach(app2, cookies={"__Host-ogk_phien": phien})  # không phải đăng nhập lại
     assert "45 phút" in c.get("/gio-dung").text and "Chi" in c.get("/con-va-may").text and "Vẽ xong nhé" in c.get("/yeu-cau").text
     assert "Chào Chi!" in vao(app2, "be.chi@example.com").get("/be").text
     moi.engine.dispose()
@@ -198,7 +204,7 @@ def test_nguoi_ngoai_khong_dung_duoc_vao_con_cua_me_lan(app, kho, email, ma):
 @pytest.mark.parametrize("ham,them", [
     ("mot_con", ()), ("tinh_hinh", ()), ("bao_cao", ()), ("nhat_ky", ()), ("dat_gio", (0, 0, ["0" * 48] * 7, "")),
     ("dat_nhom", ("tro_choi", False, "")), ("dat_ung_dung", ("x", False, "")), ("dat_ten_mien", ("a.example", False, "")),
-    ("bo_ten_mien", ("tiktok.com", "")), ("cong_gio", (15, "")), ("bot_gio", (15, "")), ("dat_khoa", (True, "")), ("doi_hinh", ("meo", {"meo": "Mèo"}, "")), ("dat_nhom_web", ("a.example", "tro_choi", True, "")), ("nhan_con", ("x",)), ("giao_nhiem_vu", ("x", 15)), ("tam_nghi", (True, "")), ("dat_nghi_mat", (False, "")), ("tao_ma_ghep", ("",)),
+    ("bo_ten_mien", ("tiktok.com", "")), ("cong_gio", (15, "")), ("bot_gio", (15, "")), ("dat_khoa", (True, "")), ("doi_hinh", ("meo", {"meo": "Mèo"}, "")), ("dat_nhom_web", ("a.example", "tro_choi", True, "")), ("nhan_con", ("x",)), ("giao_nhiem_vu", ("x", 15, "")), ("tam_nghi", (True, "")), ("dat_nghi_mat", (False, "")), ("tao_ma_ghep", ("",)),
     ("dat_lai_mat_khau_con", ("x" * 10, "")), ("xoa_du_lieu", ("",))])
 def test_kho_tu_kiem_quyen_khong_trong_vao_trang_web(kho, ham, them):
     from server.chung import KhongCo

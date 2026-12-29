@@ -158,7 +158,8 @@ def test_cong_tac(app, me):
 # ---------- con và máy ----------
 def test_them_con_roi_con_dang_nhap_duoc(app, me):
     con = {"ten": "Chi", "tuoi": 6, "hinh": "tho", "email": "be.chi@example.com", **MK}
-    assert me.post("/con-va-may", data={**con, "tuoi": 25}).status_code == 400
+    for tuoi in (2, 16, 25):  # trẻ em là người dưới 16 tuổi
+        assert me.post("/con-va-may", data={**con, "tuoi": tuoi}).status_code == 400
     assert me.post("/con-va-may", data={**con, "email": "be.an@example.com"}).status_code == 400
     assert "Đã thêm Chi" in me.post("/con-va-may", data=con).text
     for duong in ("/tong-quan", "/reports?con=3", "/gio-dung?con=3", "/ung-dung?con=3"):

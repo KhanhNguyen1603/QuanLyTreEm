@@ -231,7 +231,7 @@ TEN_NHOM = {
 }
 TEN_MUC = {
     "quota_weekday": "Hạn mức ngày thường", "quota_weekend": "Hạn mức cuối tuần", "schedule": "Lịch tuần",
-    "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "limits": "Giới hạn theo nhóm", "command": "Lệnh ngay",
+    "domains": "Trang web", "apps": "Ứng dụng", "categories": "Nhóm nội dung", "limits": "Giới hạn theo nhóm", "command": "Lệnh ngay", "task": "Nhiệm vụ",
     "child": "Tài khoản của con", "device": "Máy của con", "data": "Dữ liệu", "recovery": "Mã khôi phục", "totp": "Xác thực hai bước", "eye_break": "Nhắc nghỉ mắt",
     "clock": "Đồng hồ máy của con", "tray": "Biểu tượng khay", "uninstall": "Gỡ cài đặt OGK",  # do máy của con báo lên (Q9)
 }

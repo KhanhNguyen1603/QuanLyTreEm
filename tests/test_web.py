@@ -94,9 +94,9 @@ def test_loi_nhan_khong_chen_duoc_ma(me):
 
 
 def test_dang_xuat_huy_phien_o_server(me):
-    cu = me.cookies["ogk_phien"]
+    cu = me.cookies["__Host-ogk_phien"]
     me.post("/auth/logout")
-    me.cookies.set("ogk_phien", cu)
+    me.cookies.set("__Host-ogk_phien", cu)
     assert me.get("/tong-quan", follow_redirects=False).status_code == 303
 
 

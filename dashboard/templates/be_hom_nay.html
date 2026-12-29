@@ -24,7 +24,7 @@
   <div class="chong">
     {% if nhiem_vu %}<section class="the khung"><h2>Nhiệm vụ của em</h2>
       <ul class="nhiem-vu">{% for n in nhiem_vu %}<li><p>{{ n.text }}<small>Thưởng {{ n.minutes }} phút</small></p>
-        {% if n.status == 'done' %}<span class="nhan cho">Đợi {{ ten_ph }} xem{{ ', đã nộp ảnh' if n.tep }}</span>{% else %}<form class="nop" method="post" action="/be/nhiem-vu/{{ n.id }}" enctype="multipart/form-data" data-tep><input type="hidden" name="csrf" value="{{ csrf }}"><small>Em chụp ảnh cho {{ ten_ph }} xem nhé, không có cũng được.</small>{{ nut_tep(False) }}<button class="nut xanh nho">Em làm xong</button></form>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+        {% if n.status == 'done' %}<span class="nhan cho">Đợi {{ ten_ph }} xem{{ ', đã nộp ảnh' if n.tep }}</span>{% for f in n.tep %}<a href="/tep/{{ f.id }}" target="_blank" rel="noopener">Xem ảnh em nộp</a>{% endfor %}{% else %}<form class="nop" method="post" action="/be/nhiem-vu/{{ n.id }}" enctype="multipart/form-data" data-tep><input type="hidden" name="csrf" value="{{ csrf }}"><small>Em chụp ảnh cho {{ ten_ph }} xem nhé, không có cũng được.</small>{{ nut_tep(False) }}<button class="nut xanh nho">Em làm xong</button></form>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
     <section class="the khung"><h2>Nhắn tin với {{ ten_ph }}</h2>{% with toi_la_con = True, ten_kia = ten_ph, gon = True %}{% include "_tro_chuyen.html" %}{% endwith %}
       <p class="giua"><a class="nut vang nho" href="/be/yeu-cau#nhan">{{ bt('gui') }}Nhắn cho {{ ten_ph }}</a></p></section>
     {% for y in yeu_cau %}<section class="the khung"><h2>Yêu cầu mới nhất</h2>{% include "_yeu_cau_be.html" %}

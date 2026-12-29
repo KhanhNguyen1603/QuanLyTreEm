@@ -95,9 +95,17 @@ Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do
 - **Lùi đúng 3 giờ** (22:00 thành 19:00, 24/12, có mạng): số phút đã dùng giữ 102, còn lại giữ 48, cả sau khi khởi động lại dịch vụ. Web ghi `22:00 24/12 -> 19:00 24/12`. Lúc thử, màn hình của Be đang khóa nên đồng hồ đếm không chạy. Ảnh: `anh/web-lui-dong-ho-3-gio-va-go-cai-dat.png`.
 - Chưa thử chỉnh đồng hồ trong lúc mất mạng.
 
-## Kết quả test tự động, 25/12
-- Linux: 431 đạt, 3 bỏ qua. Bảng ở `so-lieu/ket_qua_test_linux.txt`, ảnh `anh/ket-qua-test-linux.png` dựng từ tệp đó.
-- Windows 11: 434 đạt, gồm 330 phần chung và 104 phần cửa sổ chạy trong phiên của tài khoản Be. Bảng ở `so-lieu/ket_qua_test_windows.txt`, ảnh `anh/ket-qua-test-windows.png` dựng từ tệp đó.
+## Sai số đếm giờ (F1), 29/12
+Lệnh: `python -m tools.do_dem_gio --phut 10 --ra dem_gio.csv`, chạy trên Windows 11. Bộ điều phối thật chạy theo đồng hồ thật, phiên của bé là giả lập. Giữa buổi có một đoạn khóa màn hình và một đoạn rời máy.
+
+| Chạy | Dùng thật | OGK đếm | Lệch lớn nhất |
+| :-- | --: | --: | --: |
+| 10 phút | 480 giây | 479 giây | 1 giây |
+
+Đối chiếu với đồng hồ hệ thống. Đo 60 phút bằng đồng hồ bấm tay thì CHƯA ĐO: chạy `ogk.bat trang-thai` lúc đầu và lúc cuối, so mục "Đã dùng (giây)".
+
+## Kết quả test tự động, 29/12
+- Windows 11: 508 đạt, gồm 396 phần chung và 112 phần cửa sổ chạy trong phiên của tài khoản Be. Bảng ở `so-lieu/ket_qua_test_windows.txt`, ảnh `anh/ket-qua-test-windows.png` dựng từ tệp đó.
 
 ## Còn CHƯA ĐO
 Giới hạn giờ theo nhóm với một trò chơi thật trên Windows: CHƯA THỬ TRÊN WINDOWS.

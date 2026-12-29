@@ -646,7 +646,7 @@ def tao_docx(nguon, dich, trang=None):
     vach = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="18" w:space="4" w:color="{CAM[1:]}"/></w:pBdr>')
     kieu1 = tl.styles["Heading 1"].element.get_or_add_pPr()
     kieu1.insert_element_before(vach, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:spacing", "w:ind", "w:jc", "w:outlineLvl")
-    tl.styles["Normal"].paragraph_format.line_spacing = 1.25
+    tl.styles["Normal"].paragraph_format.line_spacing = 1.5
     tl.styles["Normal"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     for ten_kieu in ("Heading 1", "Heading 2", "Heading 3"):
         tl.styles[ten_kieu].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -710,7 +710,9 @@ def tao_docx(nguon, dich, trang=None):
         if p.text == "Tài liệu tham khảo":
             nguon_dan = True
         elif nguon_dan:  # địa chỉ web dài mà căn đều hai bên thì chữ bị giãn
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.alignment, p.paragraph_format.line_spacing = WD_ALIGN_PARAGRAPH.LEFT, 1.0
+            for r in p.runs:
+                r.font.size = Pt(11.5)
         elif p.style.name == "Normal" and "\t" not in p.text and re.match(r"Bảng \d+\.\d+\. ", p.text):
             so, _, con = p.text.partition(". ")
             p.clear()

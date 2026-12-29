@@ -307,10 +307,10 @@ def test_bam_khay_luc_me_dang_dang_nhap_thi_hoi_truoc(app, kho, me):
     assert "Mẹ Lan đang đăng nhập ở đây" in r.text and "vao=" not in str(r.url)
     assert 'href="/tong-quan"' not in r.text and 'href="/"' not in r.text  # không mời bé bấm vào trang của mẹ
     assert me.get("/tong-quan").status_code == 200  # chưa bấm thì phiên của mẹ còn nguyên
-    phien_me = me.cookies["ogk_phien"]
+    phien_me = me.cookies["__Host-ogk_phien"]
     assert "Chào An!" in me.post("/doi-tai-khoan").text
     assert me.get("/tong-quan").status_code == 403
-    cu = Khach(app, cookies={"ogk_phien": phien_me}, follow_redirects=False)
+    cu = Khach(app, cookies={"__Host-ogk_phien": phien_me}, follow_redirects=False)
     assert cu.get("/tong-quan").headers["location"] == "/auth/login"  # phiên của mẹ đã hủy ở server
 
 

@@ -300,8 +300,8 @@ class Kho(KhoThietBi):
         ten = ten.strip()
         if not ten or len(ten) > 40:
             raise DuLieuSai("Cho biết tên của con.")
-        if not 3 <= tuoi <= 17:
-            raise DuLieuSai("OGK chỉ dùng cho con từ 3 đến 17 tuổi.")
+        if not 3 <= tuoi <= 15:  # Luật Trẻ em: trẻ em là người dưới 16 tuổi
+            raise DuLieuSai("OGK chỉ dùng cho con từ 3 đến 15 tuổi.")
         if "@" not in email.strip("@ ") or len(email) > 254:
             raise DuLieuSai("Email chưa đúng, ví dụ con@example.com.")
         with self.ghi() as c:
@@ -680,7 +680,7 @@ class Kho(KhoThietBi):
                 self._doi_luat(c, parent_id, child_id, "eye_break", "tắt" if bat else "bật", "bật" if bat else "tắt", ip, eye_break=bat)
 
     # --- nhiệm vụ thưởng giờ (Q36) ---
-    def giao_nhiem_vu(self, parent_id, child_id, chu, phut):
+    def giao_nhiem_vu(self, parent_id, child_id, chu, phut, ip):
         chu = " ".join(chu.split())
         if not 1 <= len(chu) <= 100 or phut not in PHUT_THUONG:
             raise DuLieuSai("Bạn viết nhiệm vụ từ 1 đến 100 chữ cái và chọn số phút thưởng.")
@@ -689,6 +689,7 @@ class Kho(KhoThietBi):
             if len([n for n in self.nhiem_vu(child_id) if n["status"] in ("open", "done")]) >= 10:
                 raise DuLieuSai("Con đang có 10 nhiệm vụ. Bạn đợi con làm bớt rồi giao thêm.")
             c.execute(insert(b.tasks).values(child_id=child_id, text=chu, minutes=phut, created_at=_iso(self.nay), status="open"))
+            self._nhat_ky(c, parent_id, child_id, "task", "", f"giao: {chu}, thưởng {phut} phút", ip)
             self.nhan_con(parent_id, child_id, f"Nhiệm vụ mới: {chu}. Xong được thưởng {phut} phút!")
 
     def nhiem_vu(self, child_id, so=20):
@@ -722,6 +723,8 @@ class Kho(KhoThietBi):
                 self.nhan_con(parent_id, n.child_id, f"Giỏi lắm! Em được thưởng {n.minutes} phút vì: {n.text}.")
             elif viec == "lam_lai":
                 self.nhan_con(parent_id, n.child_id, f"Em xem lại nhiệm vụ này nhé: {n.text}.")
+            else:
+                self._nhat_ky(c, parent_id, n.child_id, "task", f"giao: {n.text}, thưởng {n.minutes} phút", "đã bỏ", ip)
             c.execute(update(b.tasks).where(t.id == id_).values(status={"thuong": "approved", "lam_lai": "open", "huy": "cancelled"}[viec],
                                                                 done_at=None if viec == "lam_lai" else t.done_at, answered_at=_iso(self.nay)))
             return True

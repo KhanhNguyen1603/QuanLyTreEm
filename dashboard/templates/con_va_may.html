@@ -41,7 +41,7 @@
       {% if loi %}<p class="bao-loi" role="alert">{{ loi }}</p>{% endif %}
       <form method="post" action="/con-va-may"><input type="hidden" name="csrf" value="{{ csrf }}">
         <div class="hai-o"><div><label for="ten">Tên con</label><input id="ten" name="ten" required maxlength="40" value="{{ cu.ten if cu }}"></div>
-          <div><label for="tuoi">Tuổi</label><input id="tuoi" name="tuoi" type="number" min="3" max="17" required value="{{ cu.tuoi if cu }}"></div></div>
+          <div><label for="tuoi">Tuổi</label><input id="tuoi" name="tuoi" type="number" min="3" max="15" required value="{{ cu.tuoi if cu }}"></div></div>
         {{ chon_hinh(cu.hinh if cu else 'ho') }}
         <label for="email">Email để con đăng nhập</label><input id="email" name="email" type="email" autocomplete="off" required value="{{ cu.email if cu }}">
         <p class="goi-y">Chỉ dùng làm tên đăng nhập, OGK không gửi thư tới đây.</p>

@@ -35,6 +35,7 @@ KHAY_IM = 15         # khay không báo gì quá lâu thì coi như treo
 CUA_SO_IM = 30       # khay vẫn báo đều nhưng luồng cửa sổ đứng im chừng này giây thì cũng là treo
 CHO_MAN_HINH = 60    # lúc mới đăng nhập, chờ màn hình nền có khay rồi mới mở biểu tượng
 DE_DOC = 4           # giây cho bé đọc lý do khi mở khóa lại lúc không được dùng
+HAN_KHOA = 4         # ngoài giờ mà màn hình đã mở ra thì chừng này giây là ra lệnh khóa, kể cả khi khay chưa kịp lên; chừa một giây cho khay nhận lệnh, đề cho 5 giây (F1)
 CHO_KHOA = 6         # khay không khóa được máy sau chừng này giây thì dịch vụ tự ngắt phiên
 LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
 DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
@@ -54,6 +55,7 @@ LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng
 NGHI_MAT, ROI_MAT = 1200, 20  # nhìn màn hình liền 20 phút thì nhắc; rời máy 20 giây là đếm lại (Q37)
 BAO_NHOM = 300       # một nhóm còn 5 phút thì báo bé một lần (Q29)
 GIU_NGAY = 90
+DON_MOI = 6 * 3600   # giây giữa hai lần xóa dữ liệu quá 90 ngày, cho máy bật nhiều tuần không tắt
 LOI_DAI = 4000       # chữ cuối của một lỗi do khay báo lên
 HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
 KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
@@ -115,6 +117,7 @@ class DieuPhoi:
         self.nghi = False  # True: máy đã bị gỡ khỏi OGK, chỉ còn biểu tượng, không đếm, không lọc, không ghi
         self._viec, self._mono_cu, self._luu_luc = [], mono, mono
         self.phien, self._phien_tu, self._ngat_luc = None, mono, None
+        self._man_tu, self._don_luc = None, mono  # lúc màn hình nền của phiên này hiện ra; lần dọn gần nhất
         # khay
         self.khay_hien, self._nhip_khay, self._ranh, self._pid = False, mono, 0, None
         self._mo_khay_luc, self._hong, self._mat_tu = None, 0, None
@@ -208,7 +211,7 @@ class DieuPhoi:
 
             phien = self.may.phien(self.cau_hinh.get("sid"))
             if (phien and phien[0]) != (self.phien and self.phien[0]):
-                self._phien_tu, self._mat_tu, self._hong = mono, None, 0
+                self._phien_tu, self._man_tu, self._mat_tu, self._hong = mono, None, None, 0
                 self.khay_hien = self.khay_hien and self.may.khay_song()  # bé đăng xuất thì khay tắt theo, không phải bị tắt
                 self.may.xoa_dem_dns()  # bé vừa ngồi vào hoặc vừa rời đi: luật lọc web đổi theo (Q8)
             self.phien = phien
@@ -233,6 +236,8 @@ class DieuPhoi:
             self._ep_khoa(t, mono)
             if mono - self._luu_luc >= LUU_MOI:
                 self.luu()
+            if mono - self._don_luc >= DON_MOI:
+                self.don_cu()
 
     def luu(self):
         with self._khoa_luong, self.kho.ghi():
@@ -263,7 +268,7 @@ class DieuPhoi:
         if not viec:
             return
         if viec[0] == "khoa":
-            self.su_kien("locked", viec[1])
+            self.su_kien("locked")  # subject chỉ dành cho tên ứng dụng và tên miền (F3), lý do khóa không ghi vào đó
         elif viec[0] == "canh_bao":
             self.su_kien("quota_warning", "", t["con_lai"])
             if viec[1] == 1:
@@ -280,17 +285,24 @@ class DieuPhoi:
         if self._sai_tu is None:
             self._sai_tu = mono
             self._han_khoa = mono if cu == "mo" and self._phien_tu != mono else None
+        if self._man_tu is None and self.may.co_man_hinh(self.phien[0]):
+            self._man_tu = mono
         if self._han_khoa is None:  # bé vừa mở khóa lại hoặc vừa đăng nhập: nói lý do trước khi khóa (NT4)
-            if not self.khay_hien and mono - self._phien_tu < CHO_KHAY_HIEN:
-                return  # mới đăng nhập, khay chưa lên thì chưa có gì để nói
-            self._gui("mo", "con_gio", {})
-            self._han_khoa = mono + DE_DOC
+            # Đếm từ lúc bé thật sự dùng được máy. Màn hình nền mãi không lên thì chờ tối đa CHO_KHAY_HIEN.
+            han = self._phien_tu + CHO_KHAY_HIEN if self._man_tu is None else max(self._sai_tu, self._man_tu) + HAN_KHOA
+            if self.khay_hien:
+                self._gui("mo", "con_gio", {})
+                self._han_khoa = min(mono + DE_DOC, max(mono, han))
+            elif mono < han:
+                return  # khay chưa lên thì chưa có gì để nói
+            else:
+                self._han_khoa = mono  # hết hạn chờ: khóa trước, bé vào lại thì khay đã lên và nói lý do
         if mono < self._han_khoa:
             return
         if self._gui_khoa_luc is None or mono - self._gui_khoa_luc >= 2:
             self._gui("khoa")
             self._gui_khoa_luc = mono
-        if mono - self._han_khoa >= CHO_KHOA and (self._ngat_luc is None or mono - self._ngat_luc >= CHO_KHOA):
+        if mono - self._han_khoa >= (CHO_KHOA if self.khay_hien else 0) and (self._ngat_luc is None or mono - self._ngat_luc >= CHO_KHOA):
             log.warning("Khay không khóa được máy, dịch vụ ngắt phiên của bé")
             self._ngat_luc = mono
             self.may.ngat_phien(self.phien[0])
@@ -553,7 +565,7 @@ class DieuPhoi:
         if 0 < con <= BAO_NHOM:
             self._da_bao_nhom = {k for k in self._da_bao_nhom if k[0] == ngay} | {khoa}
             ten = tinh.TEN_NHOM[self._nhom]
-            self.su_kien("quota_warning", ten, con)
+            self.su_kien("quota_warning", self._app or "", con)  # ứng dụng đang dùng, không phải tên nhóm (F3)
             self._gui("mo", "canh_bao_nhom", {"nhom": ten, "phut": -int(-con // 60)})
 
     def _ghi_doan(self):
@@ -655,4 +667,5 @@ class DieuPhoi:
             self.kho.dat("cong", [(l.isoformat(), p) for l, p in self._cong(nay.date())] + [((luc or nay).isoformat(), int(phut))])
 
     def don_cu(self):
+        self._don_luc = self.may.mono()
         self.kho.don_cu((self.nay() - timedelta(days=GIU_NGAY)).isoformat(timespec="seconds"))

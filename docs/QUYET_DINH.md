@@ -260,6 +260,15 @@ Tất cả mục dưới đây: **AI tạm chọn, chờ sinh viên chốt.** Đ
 - **Nhược điểm còn lại:** trang có nhúng vẫn làm bật cửa sổ lớn, một lần mỗi ngày cho mỗi tên miền (xem Q22).
 - **Đổi ở đâu:** `CuaSo.hien` trong `agent/khay/cua_so.py`, `giu_ban_phim` trong `agent/may_windows.py`, `_bao_chan_trang` trong `agent/dieu_phoi.py`.
 
+## Sửa cho khớp đề, ngày 29/12/2026
+
+### Q41. Đăng nhập lúc ngoài giờ mà khay chưa kịp lên
+- **Tạm chọn:** hết 5 giây từ lúc màn hình nền hiện thì dịch vụ tự khóa, dù chưa kịp hiện lý do. Lần đăng nhập sau khay đã chạy nên trẻ thấy lý do rồi mới khóa.
+- **Lý do:** đề ghi khóa trong 5 giây (F1). Bản cũ chờ khay tối đa 30 giây để nói lý do trước (NT4), nên trễ hơn đề.
+- **Nhược điểm:** máy chậm thì lần đầu trẻ bị khóa mà chưa thấy lý do.
+- **Ai chốt:** sinh viên đồng ý sửa chỗ khóa chậm; cách xử lý khi khay chưa lên do AI chọn, chờ sinh viên duyệt.
+- **Đổi ở đâu:** `HAN_KHOA` và `_ep_khoa` trong `agent/dieu_phoi.py`.
+
 ## Phiên 7, ngày 25/12/2026
 
 ### Q32. Cho ba mẹ xem con đang dùng gì tới mức nào

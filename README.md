@@ -128,7 +128,7 @@ Mở `OGK-CaiMayBe.exe`, chọn **4**. Hoặc chuột phải `C:\Program Files\O
 .venv-win\Scripts\python -m pip install -r requirements-dev.txt
 .venv-win\Scripts\python -m pytest
 ```
-Kết quả ngày 25/12/2026: Windows 11: 434 đạt, gồm 330 phần chung và 104 phần cửa sổ chạy trong phiên của tài khoản Be. Linux (phần gọi Windows được giả lập): 431 đạt, 3 bỏ qua.
+Kết quả ngày 29/12/2026 trên Windows 11: 508 đạt, gồm 396 phần chung và 112 phần cửa sổ chạy trong phiên của tài khoản Be.
 
 ## Phạm vi sử dụng
 Chỉ dùng trên máy của gia đình mình, cho con dưới 16 tuổi mà mình là cha mẹ hoặc người giám hộ, và con được biết. Không dùng để theo dõi người lớn, người yêu, vợ chồng hay nhân viên. OGK không có chế độ ẩn: không hiện được biểu tượng thì tự dừng. Chi tiết: [docs/THREATMODEL.md](docs/THREATMODEL.md).

@@ -105,8 +105,8 @@ def nhac_chan(ten, ly_do, ten_ph):
 
 # ---------- ghi nhận gì về em (NT1, NT2): viết cho học sinh cấp 1 ----------
 CO_GHI = ["Tên ứng dụng và em dùng bao lâu", "Tên trang web, không ghi em xem gì", "Thứ bị chặn và lần em xin thêm giờ",
-          "Lúc nào em dùng, lúc nào máy khóa"]
-KHONG_GHI = ["Đọc tin nhắn hay bài của em", "Chụp màn hình, ghi phím em gõ", "Gửi cho công ty nào khác"]
+          "Lúc nào em dùng, lúc nào máy khóa", "Tin nhắn, ảnh, giọng nói em tự gửi ba mẹ"]
+KHONG_GHI = ["Đọc tin nhắn ở chỗ khác hay bài của em", "Chụp màn hình, ghi phím em gõ", "Gửi cho công ty nào khác"]
 
 # ---------- ghép đôi ----------
 CHU_MA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # giống bảng chữ của server

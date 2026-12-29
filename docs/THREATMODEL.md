@@ -72,7 +72,7 @@ Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong c
 | 3.2.1 | Đăng nhập thì cấp mã phiên mới | Đạt | `test_bao_mat.py` |
 | 3.3.1 | Đăng xuất thì phiên hết hiệu lực ở server | Đạt | `test_bao_mat.py` |
 | 3.4.1, 3.4.2, 3.4.3 | Cookie Secure, HttpOnly, SameSite | Đạt | `test_bao_mat.py` |
-| 3.4.4 | Tên cookie có tiền tố `__Host-` | **Chưa đạt** | đọc code |
+| 3.4.4 | Tên cookie có tiền tố `__Host-` | Đạt | `test_bao_mat.py` |
 | 4.1.1 | Kiểm quyền ở server | Đạt | `test_bao_mat.py` |
 | 4.2.1 | Chống IDOR | Đạt | `test_bao_mat.py` |
 | 4.2.2 | Chống CSRF | Đạt | `test_bao_mat.py` |
@@ -87,6 +87,6 @@ Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong c
 | 13.2.3 | API không bị CSRF | Đạt, dùng token trong header, không dùng cookie | `test_ghep_noi.py` |
 | 14.4.3 | Content-Security-Policy | Đạt | đọc code |
 | 14.4.4, 14.4.6, 14.4.7 | nosniff, Referrer-Policy, chống nhúng khung | Đạt | đọc code |
-| 14.4.5 | Strict-Transport-Security | **Chưa đạt**: server chỉ mở cổng HTTPS nhưng chưa gửi header này. Khi mở bằng địa chỉ IP thì trình duyệt cũng bỏ qua header này | đọc code |
+| 14.4.5 | Strict-Transport-Security | Đạt, nửa năm. Không gửi khi mở bằng `localhost`. Mở bằng địa chỉ IP thì trình duyệt bỏ qua header này | `test_bao_mat.py` |
 
-**Nên làm tiếp:** header HSTS và tiền tố `__Host-` (sửa ít), mật khẩu 12 ký tự, nút xóa hẳn tài khoản.
+**Nên làm tiếp:** mật khẩu 12 ký tự, nút xóa hẳn tài khoản.

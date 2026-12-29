@@ -454,6 +454,7 @@ def test_ba_me_nhan_thi_hien_mot_lan_tren_may_con(nha):
     nha.g.noi.gui_ngay()
     doi(lambda: k.loi_nhan(nha.con)[0]["shown_at"])
     nha.g.noi.gui_ngay()
+    time.sleep(1)  # năm nhịp nữa cũng không được hiện lại
     assert sum("Ăn cơm nào con ơi!" in x for x in nha.bao) == 1
 
 
