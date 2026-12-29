@@ -28,7 +28,7 @@ class DemGio:
     def nhip(self, mono, ngay, dang_mo=True, ranh=0):
         """`dang_mo`: bé đang ngồi ở phiên của mình và màn hình không khóa. `ranh`: số giây không chạm chuột, phím.
 
-        Năm phút rảnh đầu tiên vẫn tính, vì bé có thể đang xem phim (Q21, AI tạm chọn).
+        Năm phút rảnh đầu tiên vẫn tính, vì bé có thể đang xem phim (Q21).
         """
         truoc, self._mono = self._mono, mono
         if truoc is None or not dang_mo or ranh > RANH_TOI_DA:

@@ -18,7 +18,7 @@ LUON_MO = [
 ]
 
 NHOM = {"giao_duc": "allow", "giai_tri": "allow", "tro_choi": "allow", "mang_xa_hoi": "block",
-        "khong_phu_hop": "block", "chua_phan_loai": None}  # None: chờ sinh viên chốt Q11
+        "khong_phu_hop": "block", "chua_phan_loai": None}  # None: cho qua, có ghi lại (Q11)
 
 HAN_THUONG, HAN_CUOI_TUAN = 60, 90  # phút một ngày
 MUI_GIO = "Asia/Ho_Chi_Minh"

@@ -51,7 +51,8 @@ Edge 159 chạy bằng tài khoản Be, ở chế độ không hiện cửa sổ
 | Chỉnh đồng hồ | Windows từ chối |
 | Vào trang cấm bằng địa chỉ IP | **LÁCH ĐƯỢC**: nối được máy chủ của Facebook qua cổng 443. Bộ lọc chỉ xem câu hỏi DNS. Trình duyệt sẽ báo sai chứng chỉ và phần lớn trang không chạy, nhưng chương trình tự viết thì vào được |
 | VPN, proxy công cộng | CHƯA THỬ |
-| Safe Mode, USB khởi động, tài khoản Windows khác | CHƯA THỬ |
+| Safe Mode, USB khởi động | CHƯA THỬ |
+| Tài khoản Windows khác (29/12, ngắt phiên của Be rồi thử bằng tài khoản quản trị qua SSH) | **Không bị lọc**, đúng thiết kế: `tiktok.com`, `facebook.com` phân giải được; nối được 8.8.8.8:53 và 1.1.1.1:853 |
 
 ## M4: Hiệu năng
 Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do_doi_luat` (trên máy chạy server).

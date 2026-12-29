@@ -7,7 +7,7 @@ Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (b�
 |---|---|
 | M1 | Trang bị chặn được trả lời ngay trên máy, không gói nào ra mạng |
 | M2 | Chọn DNS proxy cục bộ: chặn được trang HTTPS mà không phải giải mã, đổi lại không chặn được truy cập bằng địa chỉ IP |
-| M3 | Phân tích 14 kỹ thuật, thử thật 10. Đổi DNS, DoT, DoH phổ biến, tắt dịch vụ, chỉnh giờ đều bị chặn. Truy cập thẳng bằng IP là rủi ro được chấp nhận |
+| M3 | Phân tích 14 kỹ thuật, thử thật 11. Đổi DNS, DoT, DoH phổ biến, tắt dịch vụ, chỉnh giờ đều bị chặn. Truy cập thẳng bằng IP là rủi ro được chấp nhận |
 | M4 | OGK cộng thêm khoảng 0,5 ms cho mỗi câu hỏi DNS; đổi luật có hiệu lực với p95 là 197 ms |
 | M5 | Agent bị giết thì lọc lại sau 1,58 đến 5,43 giây; mất mạng hay mất server vẫn lọc |
 | M6 | Lùi đồng hồ 3 giờ không được thêm phút nào |
@@ -75,9 +75,9 @@ Cột DNS proxy dựa trên kết quả đo của nhóm. Ba cột còn lại d�
 **Nhược điểm chấp nhận:** không lọc được theo đường dẫn, không chặn được truy cập bằng IP, và cả máy phụ thuộc vào OGK để phân giải tên (xem M5).
 
 ## M3. Phân tích đường vòng
-Đề yêu cầu tối thiểu 7 kỹ thuật. Bảng dưới có 14, trong đó 10 kỹ thuật đã thử thật.
+Đề yêu cầu tối thiểu 7 kỹ thuật. Bảng dưới có 14, trong đó 11 kỹ thuật đã thử thật.
 
-Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không phải quản trị) trong máy ảo.
+Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không phải quản trị) trong máy ảo. Riêng kỹ thuật 14 chạy bằng tài khoản khác.
 
 | # | Kỹ thuật | Kết quả thử thật | Đối phó hoặc lý do chấp nhận |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không ph
 | 11 | **VPN, proxy công cộng** | Chưa thử, chỉ phân tích: VPN cài sẵn sẽ đi vòng qua DNS của máy | Phụ huynh chặn ứng dụng VPN theo SHA-256. Bản dạng tiện ích trình duyệt thì khóa bằng chính sách trình duyệt |
 | 12 | **Safe Mode** | Chưa thử, chỉ phân tích: dịch vụ không chạy nên không đếm giờ, nhưng DNS vẫn trỏ về `127.0.0.1` nên khó vào mạng | Chấp nhận rủi ro. OGK không tự ghi mình vào Safe Mode, để phụ huynh còn đường sửa máy |
 | 13 | **Khởi động từ USB** | Chưa thử, chỉ phân tích: Windows không chạy thì OGK cũng không chạy | Phụ huynh đặt mật khẩu BIOS, tắt khởi động từ USB, bật BitLocker |
-| 14 | **Tài khoản Windows khác** | Chưa thử, chỉ phân tích: OGK chỉ áp cho tài khoản của trẻ, để không ghi dữ liệu của ba mẹ | Phụ huynh đặt mật khẩu cho các tài khoản kia |
+| 14 | **Tài khoản Windows khác** | Không bị lọc: khi `Be` rời máy, tài khoản khác mở được `tiktok.com` và nối được 8.8.8.8 cổng 53 | Chấp nhận rủi ro, vì OGK chỉ áp cho tài khoản của trẻ để không ghi dữ liệu của ba mẹ. Phụ huynh đặt mật khẩu cho các tài khoản kia |
 
 **Nhận xét.** Đường lách nào cần quyền quản trị thì đều đóng, với điều kiện trẻ dùng tài khoản thường. Đường còn mở là những thứ nằm ngoài DNS (IP trực tiếp, VPN) hoặc ngoài Windows đang chạy (Safe Mode, USB). Nhóm không dùng kỹ thuật giống mã độc để bịt các đường này, vì đề cấm.
 

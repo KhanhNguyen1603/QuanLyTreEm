@@ -34,10 +34,10 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 |---|---|---|---|
 | LO1 Kiến trúc agent, server, web và đặc tả giao thức | Đủ |  | `docs/GIAO_THUC.md`, báo cáo chương 3 |
 | LO2 Kiểm soát ở tầng DNS và tầng tiến trình | Đủ |  | `agent/dns_proxy.py`, `agent/dieu_phoi.py` |
-| LO3 Phân tích đường vòng, nêu giới hạn | **Chưa đủ** | Còn 4 cách đề nêu tên chưa thử thật, xem M3 | M3 |
+| LO3 Phân tích đường vòng, nêu giới hạn | **Chưa đủ** | Còn 3 cách đề nêu tên chưa thử thật, xem M3 | M3 |
 | LO4 Xác thực, mã hóa, phân quyền, kiểm toán, tối thiểu dữ liệu | Đủ, có hạn chế | Ảnh và giọng nói trong tin nhắn dễ bị hỏi về tối thiểu dữ liệu, xem NT2 | `docs/THREATMODEL.md` |
 | LO5 Đưa pháp luật Việt Nam vào quyết định trong code | Đủ, có hạn chế | Đọc qua tài liệu giới thiệu, chưa đối chiếu bản công báo | Báo cáo mục 5.4, `docs/PRIVACY.md` mục 8 |
-| LO6 Đo lường, kiểm thử, bảo vệ được lựa chọn | Đủ, có hạn chế | Còn phép đo giờ bằng đồng hồ bấm tay. Nhiều quyết định vẫn ghi "AI tạm chọn" | `docs/DO_DAC.md`, `docs/QUYET_DINH.md` |
+| LO6 Đo lường, kiểm thử, bảo vệ được lựa chọn | Đủ, có hạn chế | Còn phép đo giờ bằng đồng hồ bấm tay | `docs/DO_DAC.md` |
 
 ## Mục 2. Sáu nguyên tắc và danh mục cấm
 | Đề yêu cầu | Đúng, đủ chưa | Lệch hoặc hạn chế | Nằm ở |
@@ -135,7 +135,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 |---|---|---|---|
 | M1 Sơ đồ gói tin, ảnh Wireshark hoặc tcpdump | Đủ, có hạn chế | Câu hỏi DNS trong ảnh do công cụ gửi, không phải trình duyệt | Phụ lục M1 |
 | M2 So sánh 4 phương án theo 5 tiêu chí | Đủ, có hạn chế | Ba phương án kia dựa trên lý thuyết, nhóm không cài và đo | Phụ lục M2 |
-| M3 Từ 7 đường vòng, có kết quả thử thật | **Chưa đủ** | Đã thử 10 cách, nhưng trong 9 cách đề nêu tên mới thử 5. Còn VPN, Safe Mode, USB, tài khoản Windows khác | Phụ lục M3 |
+| M3 Từ 7 đường vòng, có kết quả thử thật | **Chưa đủ** | Đã thử 11 cách; trong 9 cách đề nêu tên đã thử 6. Còn VPN, Safe Mode, USB | Phụ lục M3 |
 | M4 CPU, RAM, DNS p50/p95, độ trễ chính sách, từ 30 mẫu | Đủ, có hạn chế | Đo ngày 24/12, sau đó agent đã thay đổi. Lúc đo màn hình của trẻ đang khóa | Phụ lục M4, `docs/so-lieu/` |
 | M5 Ba kịch bản lỗi | Đủ | Mỗi kịch bản thử 3 đến 5 lần | Phụ lục M5 |
 | M6 Chống chỉnh đồng hồ, đối chiếu giờ server, ngưỡng | Đủ, có hạn chế | Mất mạng rồi chỉnh giờ trong BIOS thì được tính sang ngày mới, tới khi có mạng | Phụ lục M6 |
@@ -147,7 +147,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 | `/server`: FastAPI, migration, seed, tài khoản demo trong README | Đủ, có hạn chế | README có email, còn mật khẩu sinh ngẫu nhiên và in ra lúc chạy | `server/migrations/`, `README.md` |
 | `/dashboard`: web phụ huynh và màn hình cho trẻ | Đủ, có hạn chế | Chưa thử điện thoại thật | `dashboard/` |
 | `/tests`: từ 15 unit test và 5 kịch bản tích hợp, kèm ảnh | Đủ | Windows 11 ngày 29/12: 508 đạt (396 phần chung, 112 phần cửa sổ) | `tests/`, `docs/anh/` |
-| `BaoCao.docx` 20–30 trang, có phân công và phần trăm | **Chưa đủ** | Đã viết lại, 29 trang khi đếm bằng OnlyOffice, cần mở Word xem lại. Tên, giảng viên, phân công, phần trăm còn trống | `docs/BaoCao.docx` |
+| `BaoCao.docx` 20–30 trang, có phân công và phần trăm | **Chưa đủ** | Đã sắp lại theo đúng thứ tự mục của đề, 26 trang khi đếm bằng OnlyOffice. Tên, giảng viên, phân công, phần trăm, thời lượng video còn trống | `docs/BaoCao.docx` |
 | `BaoCaoKyThuatMang.pdf` M1–M6 | Đủ, có hạn chế | Đủ sáu mục, 11 trang. M3 còn thiếu phép thử | `docs/BaoCaoKyThuatMang.pdf` |
 | `PRIVACY.md` và bản cho trẻ đọc | Đủ |  | `docs/PRIVACY_CHO_TRE.md` |
 | `THREATMODEL.md`: STRIDE và checklist ASVS | Đủ, có hạn chế | Đã thêm HSTS và `__Host-`. Còn mật khẩu 12 ký tự, danh sách mật khẩu lộ, xóa tài khoản. AI tự đánh giá, chờ sinh viên rà | `docs/THREATMODEL.md` |

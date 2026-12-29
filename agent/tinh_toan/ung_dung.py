@@ -43,7 +43,7 @@ def xet(luat, duong_dan, bam):
     cung_ten = next((a for a in cung if a["action"] == "block"), cung[0] if cung else None)
     a = app or cung_ten
     if not a:
-        return tra(True, moi_gap=True)  # Q14, AI tạm chọn: cho chạy và báo ba mẹ
+        return tra(True, moi_gap=True)  # Q14: cho chạy và báo ba mẹ
     nhom = a["category"]
     if a["action"] == "block":
         return tra(False, f"thuộc nhóm {TEN_NHOM[nhom]}" if luat["categories"][nhom] == "block" else "ba mẹ chặn riêng ứng dụng này",

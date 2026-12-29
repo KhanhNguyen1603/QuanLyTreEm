@@ -87,7 +87,7 @@ def test_me_tang_gioi_han_thi_mo_lai_ngay(be):
 
 
 def test_cong_15_phut_chi_cong_tong_gio(be):
-    """Q30, AI tạm chọn."""
+    """Q30."""
     be.dp.dem_nhom.them(be.dp.nay().date(), "tro_choi", 15 * 60)
     be.dp.cong_gio(15)
     be.chay(2)

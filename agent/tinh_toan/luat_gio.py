@@ -6,11 +6,11 @@ from datetime import timedelta
 from server import tinh
 
 MOC_CANH_BAO = (10, 5, 1)  # phút
-AN_HAN = 60  # giây cuối TRƯỚC mốc khóa (Q10, AI tạm chọn), nên vẫn khóa đúng mốc
+AN_HAN = 60  # giây cuối TRƯỚC mốc khóa (Q10), nên vẫn khóa đúng mốc
 
 
 def phan_cong(luat, cong):
-    """"+15 phút" thắng luật nào (Q13, AI tạm chọn). `cong` là [(lúc mẹ bấm, số phút)] của hôm nay.
+    """"+15 phút" thắng luật nào (Q13). `cong` là [(lúc mẹ bấm, số phút)] của hôm nay.
 
     Trả (máy chắc chắn mở tới lúc nào, giờ nghỉ theo lịch lùi tới lúc nào), có thể là None:
     - Từ lúc mẹ bấm, bé chắc chắn được dùng đủ số phút đó, dù hết hạn mức hay ngoài lịch.

@@ -1,4 +1,4 @@
-"""Named pipe giữa dịch vụ và khay (Q2, tạm chọn). Mỗi câu hỏi là một gói JSON, mỗi câu trả lời là một gói JSON.
+"""Named pipe giữa dịch vụ và khay (Q2). Mỗi câu hỏi là một gói JSON, mỗi câu trả lời là một gói JSON.
 
 - Tên pipe có phần ngẫu nhiên, mỗi lần dịch vụ chạy một khác, nên không ai mở sẵn pipe giả để đón khay.
 - Chỉ SYSTEM, Administrators và tài khoản của bé mở được, và không mở được từ máy khác.

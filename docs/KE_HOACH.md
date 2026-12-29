@@ -254,12 +254,12 @@ Cập nhật 29/12/2026: AI đã sửa phần code và chạy lại toàn bộ t
 **Đo và thử**
 - [~] Sai số đếm giờ, đo tự động trên Windows: 10 phút lệch 1 giây (`tools/do_dem_gio.py`)
 - [ ] Sai số đếm giờ so với đồng hồ bấm tay (BẮT BUỘC, F1), cách đo ở `DO_DAC.md`
-- [ ] M3: VPN, Safe Mode, USB khởi động, tài khoản Windows khác. Mới thử 5 trong 9 cách đề nêu tên
+- [ ] M3: VPN, Safe Mode, USB khởi động. Đã thử 6 trong 9 cách đề nêu tên
 - [~] Chạy lại toàn bộ test trên Windows: 508 đạt, đã thay số và ảnh
 - [ ] Cài theo README trên máy sạch trong 15 phút
 
 **Tài liệu và nộp**
-- [~] `BaoCao.docx`: đã viết lại, 29 trang khi đếm bằng OnlyOffice, chờ sinh viên đọc
+- [~] `BaoCao.docx`: đã viết lại, 26 trang khi đếm bằng OnlyOffice, theo đúng thứ tự mục của đề, chờ sinh viên đọc
 - [ ] `BaoCao.docx`: điền tên, giảng viên, phân công, phần trăm; mở bằng Word xem số trang
 - [ ] Cho thầy vào được kho GitHub và tệp cài, vì kho đang riêng tư
 - [ ] Quay `demo/video.mp4`, dùng bản rút gọn 6:51 vì đề ghi 5-7 phút

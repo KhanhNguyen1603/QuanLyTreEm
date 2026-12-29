@@ -29,7 +29,7 @@ from agent.tinh_toan.ten_mien import BoLoc, la_doh, sach
 from agent.tinh_toan.thoi_gian import NGUONG_CHINH, DemGio, DemNhom, DongHoTin
 from server import mac_dinh, tinh
 
-LAN_MO_KHAY = 3      # Q3, tạm chọn: ba lần liền không hiện được biểu tượng thì agent dừng
+LAN_MO_KHAY = 3      # Q3: ba lần liền không hiện được biểu tượng thì agent dừng
 CHO_KHAY_HIEN = 30   # giây chờ biểu tượng hiện ra ở mỗi lần mở
 KHAY_IM = 15         # khay không báo gì quá lâu thì coi như treo
 CUA_SO_IM = 30       # khay vẫn báo đều nhưng luồng cửa sổ đứng im chừng này giây thì cũng là treo
@@ -51,13 +51,13 @@ TIM_KIEM = {"google.com", "google.com.vn", "bing.com", "duckduckgo.com", "coccoc
 IM_LANG = 3          # im chừng này giây rồi hỏi lại mới tính là bé mở lại; hỏi dồn dập là do trang khác nhúng tên này
 BAO_APP_LAI = 2      # mở lại ứng dụng bị chặn thì lần nào cũng phải giải thích
 BAO_APP_DON = 10      # nhưng một phút không quá chừng này lần, phòng khi ứng dụng tự mở lại liên tục
-LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25, tạm chọn)
+LUU_BAI = 30         # ứng dụng đang mở mà ba mẹ vừa chặn: chừng này giây cho bé lưu bài (Q25)
 NGHI_MAT, ROI_MAT = 1200, 20  # nhìn màn hình liền 20 phút thì nhắc; rời máy 20 giây là đếm lại (Q37)
 BAO_NHOM = 300       # một nhóm còn 5 phút thì báo bé một lần (Q29)
 GIU_NGAY = 90
 DON_MOI = 6 * 3600   # giây giữa hai lần xóa dữ liệu quá 90 ngày, cho máy bật nhiều tuần không tắt
 LOI_DAI = 4000       # chữ cuối của một lỗi do khay báo lên
-HAN_LIEN_LAC = timedelta(days=7)  # Q7, tạm chọn: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
+HAN_LIEN_LAC = timedelta(days=7)  # Q7: mất liên lạc quá lâu thì "Khóa ngay" tự gỡ, luật khác vẫn áp
 KHONG_GHI = (".arpa", ".local", ".lan", ".home", ".internal", ".localdomain")  # tên trong mạng nhà, không phải trang web
 log = logging.getLogger("ogk")
 
@@ -166,7 +166,7 @@ class DieuPhoi:
         return [(luc, p) for luc, p in ((datetime.fromisoformat(l), p) for l, p in self.kho.doc("cong", [])) if luc.date() == ngay]
 
     def _da_dung(self, ngay):
-        """Số giây đã dùng hôm nay, gồm cả ở máy khác của bé (Q12, tạm chọn)."""
+        """Số giây đã dùng hôm nay, gồm cả ở máy khác của bé (Q12)."""
         n, giay = self.kho.doc("dung_noi_khac", ["", 0])
         return self.dem.da_dung(ngay) + (giay if n == ngay.isoformat() else 0)
 
@@ -429,7 +429,7 @@ class DieuPhoi:
 
     # ---------- DNS proxy hỏi vào ----------
     def hoi_ten_mien(self, ten):
-        """Quyết định cho một tên miền. Chỉ lọc khi bé đang ngồi trước máy (Q8, tạm chọn); lúc khác trả None và không ghi gì."""
+        """Quyết định cho một tên miền. Chỉ lọc khi bé đang ngồi trước máy (Q8); lúc khác trả None và không ghi gì."""
         if not self.phien or self.nghi or self._dang_nghi:
             return None
         q = self.loc.hoi(ten)

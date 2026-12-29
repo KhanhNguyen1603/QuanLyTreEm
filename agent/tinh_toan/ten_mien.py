@@ -97,4 +97,4 @@ class BoLoc:
             return tra(False, f"thuộc nhóm {TEN_NHOM[nhom]}")
         if rieng != "allow" and (het := ly_do_het_gio(self.luat, nhom)):
             return tra(False, het, het_gio=True)
-        return tra(True, doi_sang=_safesearch(ten))  # chưa phân loại: cho qua, vẫn ghi lại để ba mẹ thấy (Q11, AI tạm chọn)
+        return tra(True, doi_sang=_safesearch(ten))  # chưa phân loại: cho qua, vẫn ghi lại để ba mẹ thấy (Q11)

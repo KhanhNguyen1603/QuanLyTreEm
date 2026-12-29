@@ -68,7 +68,7 @@ def test_gio_khoa_khong_bi_hut_mot_phut_vi_phan_le_cua_giay(luat):
     assert f"{t['moc_lich']:%H:%M}" == "20:30" and t["con_lai"] == 53
 
 
-# ---------- +15 phút (Q13, tạm chọn) ----------
+# ---------- +15 phút (Q13) ----------
 def test_cong_gio_khi_het_han_muc(luat):
     cong = [(luc("19:00"), 15)]
     assert tt(luat, "19:00", 90, cong=cong) == ("mo", 15, "han_muc")

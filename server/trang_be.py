@@ -81,7 +81,7 @@ def gan(app, c):
         return c.ve_trang(request, "/be/yeu-cau", f"Đã gửi cho {ten_ph}. {ten_ph} trả lời thì em thấy ngay ở đây.")
 
     # ---------- mở web từ khay (G5) ----------
-    # Khay xin vé qua dịch vụ, dịch vụ gọi POST /api/ticket bằng token của máy (Q5, tạm chọn).
+    # Khay xin vé qua dịch vụ, dịch vụ gọi POST /api/ticket bằng token của máy (Q5).
     @app.get("/tu-khay", response_class=HTMLResponse)
     def tu_khay(request: Request, vao: str = "", toi: str = ""):
         be_moi = kho.dung_ve_khay(vao)
