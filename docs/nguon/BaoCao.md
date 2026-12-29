@@ -181,27 +181,29 @@ Bảng 5.1. Đáp ứng yêu cầu F1
 | BB | Hạn mức theo ngày, riêng ngày thường và cuối tuần | Mặc định 60 và 90 phút, phụ huynh đổi trên web | Đạt: đặt 3 phút, khóa đúng hạn |
 | BB | Lịch tuần 7 × 48, ngoài giờ khóa trong 5 giây | Ma trận 7 ngày × 48 ô, mỗi ô 30 phút | Đạt: hết giờ, khóa sau 1 giây; vào máy lúc ngoài giờ, 20/20 lần khóa trong 5 giây, chậm nhất 4,28 giây |
 | BB | Đếm thời gian thực, sai số tối đa 30 giây mỗi giờ | Đếm mỗi giây bằng đồng hồ đơn điệu; không tính khi máy khóa hoặc không thao tác quá 5 phút | Đạt: chạy 60 phút, dùng thật 3.420 giây, OGK đếm 3.420 giây, sai số dưới 0,1 giây (đo tự động, so với đồng hồ hệ thống) |
-| BB | Cảnh báo 10, 5, 1 phút; ân hạn 60 giây | Cửa sổ cảnh báo và đồng hồ đếm ngược | Đạt |
+| BB | Cảnh báo 10, 5, 1 phút; ân hạn 60 giây | Cửa sổ cảnh báo và đồng hồ đếm ngược | Đạt (Hình 5.2, Hình 5.3) |
 | BB | Chống chỉnh đồng hồ | Đối chiếu giờ máy chủ, xem Mục 6.6 | Đạt: lùi 3 giờ, hạn mức không tăng, có ghi nhật ký |
 | NC | Ngân sách theo nhóm ứng dụng | Mỗi nhóm một bộ đếm, ví dụ trò chơi 45 phút, học tập không giới hạn | Đạt ở test tự động |
 | CT | Thưởng giờ khi làm xong nhiệm vụ | Phụ huynh giao việc, trẻ nộp ảnh, phụ huynh duyệt rồi cộng giờ | Đạt |
 
-Phụ huynh đặt hạn mức và lịch tuần trên cùng một trang (Hình 5.1). Trẻ nhận cảnh báo trước khi máy khóa (Hình 5.2).
+Phụ huynh đặt hạn mức và lịch tuần trên cùng một trang (Hình 5.1). Trẻ nhận cảnh báo trước khi máy khóa (Hình 5.2), phút cuối có đồng hồ đếm ngược (Hình 5.3).
 
 ![Hình 5.1. Trang đặt hạn mức và lịch tuần. Dữ liệu mẫu, hạn mức đã được đổi khác mặc định.](../anh/man-gio-dung.jpg "6.7")
 
 ![Hình 5.2. Cảnh báo trước 10 phút trên máy của trẻ.](../anh/man-canh-bao-10.jpg "6.7")
+
+![Hình 5.3. Đếm ngược 60 giây trước khi khóa máy.](../anh/man-dem-nguoc.jpg "6.7")
 
 ## 5.2. F2. Lọc ứng dụng và website theo độ tuổi
 Bảng 5.2. Đáp ứng yêu cầu F2
 
 | Mức | Yêu cầu | Cách làm | Nghiệm thu |
 |---|---|---|---|
-| BB | Kiểm soát ứng dụng theo tên tiến trình và SHA-256 | Quét tiến trình của trẻ mỗi giây, so mã băm của tệp thực thi | Đạt: đổi tên `notepad.exe` thành `game.exe` vẫn bị nhận ra, tắt sau 0,96 giây (Hình 5.3) |
+| BB | Kiểm soát ứng dụng theo tên tiến trình và SHA-256 | Quét tiến trình của trẻ mỗi giây, so mã băm của tệp thực thi | Đạt: đổi tên `notepad.exe` thành `game.exe` vẫn bị nhận ra, tắt sau 0,96 giây (Hình 5.4) |
 | BB | Khi chặn: tắt tiến trình và hiện cửa sổ giải thích | Cửa sổ nêu lý do và người đặt luật | Đạt |
 | BB | DNS proxy tại 127.0.0.1:53, chặn cả tên miền con | UDP và TCP, IPv4 và IPv6; tên bị chặn nhận NXDOMAIN | Đạt: chặn 50/50, nhầm 0/20 trang giáo dục |
 | BB | Phân loại 6 nhóm, tối thiểu 200 mục, có mặc định cho trẻ 6–11 tuổi | Tệp `phan_loai.csv`, xem Bảng 5.3 | Đạt: 224 mục |
-| BB | Cưỡng chế SafeSearch bằng DNS | Ánh xạ Google, Bing, YouTube, DuckDuckGo sang tên miền an toàn | Đạt: DNS của Google trùng `forcesafesearch.google.com`, của Bing trùng `strict.bing.com`; trang kiểm tra của Google và YouTube báo đang lọc (Hình 5.4) |
+| BB | Cưỡng chế SafeSearch bằng DNS | Ánh xạ Google, Bing, YouTube, DuckDuckGo sang tên miền an toàn | Đạt: DNS của Google trùng `forcesafesearch.google.com`, của Bing trùng `strict.bing.com`; trang kiểm tra của Google và YouTube báo đang lọc (Hình 5.5) |
 | NC | Đối phó DNS-over-HTTPS | Chặn danh sách điểm cuối DoH, trả NXDOMAIN cho tên canary, hướng dẫn đặt chính sách trình duyệt | Đạt trên Edge: DoH tự động thì trình duyệt quay về DNS của máy; DoH bắt buộc thì không mở được trang nào |
 | NC | Chặn đổi DNS thủ công | Trẻ không có quyền đổi; tường lửa chặn cổng 53 ra ngoài | Đạt: đổi sang 8.8.8.8 bị Windows từ chối |
 
@@ -216,13 +218,13 @@ Bảng 5.3. Bảng phân loại và chính sách mặc định cho trẻ 6 đế
 | Không phù hợp lứa tuổi | 10 | Chặn |
 | Chưa phân loại | Mọi tên miền còn lại | Cho qua, có ghi nhận |
 
-Khi trẻ mở trang bị chặn, trình duyệt chỉ báo không tìm thấy trang. Để đáp ứng NT4, OGK hiện một cửa sổ riêng nêu lý do và người đặt luật (Hình 5.5).
+Khi trẻ mở trang bị chặn, trình duyệt chỉ báo không tìm thấy trang. Để đáp ứng NT4, OGK hiện một cửa sổ riêng nêu lý do và người đặt luật (Hình 5.6).
 
-![Hình 5.3. Notepad đổi tên thành game.exe vẫn bị nhận ra và tắt.](../anh/man-doi-ten-notepad.jpg "6.7")
+![Hình 5.4. Notepad đổi tên thành game.exe vẫn bị nhận ra và tắt.](../anh/man-doi-ten-notepad.jpg "6.7")
 
-![Hình 5.4. Kiểm chứng SafeSearch và lọc tên miền bằng nslookup.](../anh/man-nslookup.jpg "6.7")
+![Hình 5.5. Kiểm chứng SafeSearch và lọc tên miền bằng nslookup.](../anh/man-nslookup.jpg "6.7")
 
-![Hình 5.5. Trẻ mở trang bị chặn, cửa sổ OGK nêu lý do và người đặt luật.](../anh/man-trang-bi-chan.jpg "6.7")
+![Hình 5.6. Trẻ mở trang bị chặn, cửa sổ OGK nêu lý do và người đặt luật.](../anh/man-trang-bi-chan.jpg "6.7")
 
 **Dữ liệu kiểm thử.** 50 tên miền phải chặn gồm 30 tên miền mạng xã hội, 10 điểm cuối DoH công khai và 10 tên mô phỏng dạng `.example`. Nhóm không sử dụng, không truy cập và không đính kèm tên miền có nội dung người lớn.
 
@@ -239,13 +241,13 @@ Bảng 5.4. Đáp ứng yêu cầu F3
 | NC | Xuất báo cáo tuần | Xuất CSV | Đạt |
 | CT | Nghỉ mắt 20-20-20 | Dùng liền 20 phút thì nhắc nhìn xa 20 giây | Đạt |
 
-Hình 5.6 là báo cáo của phụ huynh, Hình 5.7 là trang của trẻ. Giao diện dùng được trên trình duyệt điện thoại (Hình 5.8).
+Hình 5.7 là báo cáo của phụ huynh, Hình 5.8 là trang của trẻ. Hình 5.9 chụp trên điện thoại Android 14 bằng trình duyệt Chrome.
 
-![Hình 5.6. Trang Báo cáo của phụ huynh. Dữ liệu mẫu.](../anh/man-bao-cao.jpg "6.7")
+![Hình 5.7. Trang Báo cáo của phụ huynh. Dữ liệu mẫu.](../anh/man-bao-cao.jpg "6.7")
 
-![Hình 5.7. Trang Hôm nay của trẻ. Dữ liệu mẫu.](../anh/man-hom-nay.jpg "6.7")
+![Hình 5.8. Trang Hôm nay của trẻ. Dữ liệu mẫu.](../anh/man-hom-nay.jpg "6.7")
 
-![Hình 5.8. Giao diện ở khổ điện thoại 390 × 844. Dữ liệu mẫu.](../anh/man-dien-thoai.jpg "6.7")
+![Hình 5.9. Giao diện trên điện thoại thật. Dữ liệu mẫu.](../anh/man-dien-thoai-that.jpg "8.6")
 
 Khi bấm "Xóa toàn bộ dữ liệu của con tôi", riêng số giây đã dùng trong ngày được giữ tới hết ngày. Đây là ngoại lệ có chủ đích, để việc xóa dữ liệu không đặt lại hạn mức.
 

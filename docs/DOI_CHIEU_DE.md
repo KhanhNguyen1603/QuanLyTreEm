@@ -4,8 +4,8 @@ Lập ngày 25/12/2026 theo `docs/QuanLyMayTinhTreEm.md`. Cập nhật ngày 29/
 
 | Tình trạng | Nghĩa là | Số mục |
 |---|---|---|
-| Đủ | Làm đúng yêu cầu | 46 |
-| Đủ, có hạn chế | Làm rồi, nhưng có giới hạn hoặc chỗ chưa thử, cần biết để trả lời thầy | 39 |
+| Đủ | Làm đúng yêu cầu | 48 |
+| Đủ, có hạn chế | Làm rồi, nhưng có giới hạn hoặc chỗ chưa thử, cần biết để trả lời thầy | 37 |
 | **Lệch** | Có làm nhưng khác lời đề | 2 |
 | **Chưa đủ** | Còn thiếu một phần, phải làm tiếp | 2 |
 | **Thiếu** | Chưa có | 1 |
@@ -59,7 +59,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 | Dịch vụ chạy LocalSystem, tự chạy lại khi bị tắt | Đủ | Đo được 1,58 đến 5,43 giây | `tools/cai_agent.py` |
 | Khay chạy quyền người dùng, nói chuyện qua named pipe hoặc HTTP cục bộ | Đủ | Chọn named pipe | `agent/ong.py` |
 | Server: TLS, SQLite WAL, phân trang, giới hạn tần suất | Đủ |  | `server/co_so.py`, `server/gioi_han.py` |
-| Web Jinja2 + HTMX hoặc React, dùng được trên điện thoại | Đủ, có hạn chế | Mới xem ở khổ 390 × 844 trên trình duyệt, chưa thử điện thoại thật | `dashboard/` |
+| Web Jinja2 + HTMX hoặc React, dùng được trên điện thoại | Đủ | Đã thử trên điện thoại thật (Android 14, Chrome) | `dashboard/` |
 | Kho cục bộ trong ProgramData, chỉ SYSTEM và Administrators ghi được | Đủ | Trẻ cũng không đọc được | `agent/kho_may.py`, `tools/cai_agent.py` |
 | Ghép đôi: mã 8 ký tự, 10 phút, fingerprint, device_id, cặp token, ghi nhận đồng ý | Đủ, có hạn chế | Lần đầu phải so dấu vân CA bằng mắt | `server/kho_thiet_bi.py` |
 | Nhịp tim 60 giây: trạng thái, quota, phiên bản luật | Đủ |  | `agent/ket_noi.py` |
@@ -143,7 +143,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 |---|---|---|---|
 | `/agent`: mã nguồn, requirements, hướng dẫn cài, chạy trên Windows sạch | Đủ, có hạn chế | Chưa thử trên máy chưa có Python | `docs/CAI_AGENT.md` |
 | `/server`: FastAPI, migration, seed, tài khoản demo trong README | Đủ, có hạn chế | README có email, còn mật khẩu sinh ngẫu nhiên và in ra lúc chạy | `server/migrations/`, `README.md` |
-| `/dashboard`: web phụ huynh và màn hình cho trẻ | Đủ, có hạn chế | Chưa thử điện thoại thật | `dashboard/` |
+| `/dashboard`: web phụ huynh và màn hình cho trẻ | Đủ | Đã thử trên điện thoại thật (Android 14, Chrome) ngày 29/12 | `dashboard/` |
 | `/tests`: từ 15 unit test và 5 kịch bản tích hợp, kèm ảnh | Đủ | Windows 11 ngày 29/12: 508 đạt (396 phần chung, 112 phần cửa sổ) | `tests/`, `docs/anh/` |
 | `BaoCao.docx` 20–30 trang, có phân công và phần trăm | **Chưa đủ** | Theo đúng thứ tự mục của đề, hình toàn màn hình có chú thích, 28 trang khi đếm bằng OnlyOffice. Tên, giảng viên, phân công, hoạt động nhóm, thời lượng video còn trống | `docs/BaoCao.docx` |
 | `BaoCaoKyThuatMang.pdf` M1–M6 | Đủ, có hạn chế | Đủ sáu mục, 11 trang. M3 còn thiếu phép thử | `docs/BaoCaoKyThuatMang.pdf` |
