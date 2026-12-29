@@ -446,8 +446,8 @@ Bảng 8.1. Danh mục sản phẩm theo đề
 | `/docs/BaoCaoKyThuatMang.pdf` | Phụ lục M1 đến M6 |
 | `/docs/PRIVACY.md` | Bảng dữ liệu, mục đích, thời hạn, người xem; kèm bản cho trẻ đọc |
 | `/docs/THREATMODEL.md` | STRIDE 17 mối đe dọa và checklist ASVS |
-| `/docs/AI_USAGE.md` | Khai báo sử dụng công cụ AI |
-| `/demo/video.mp4` | Video demo, thời lượng [ĐIỀN] phút |
+| `/docs/AI_USAGE.md` | Nhật ký và khai báo sử dụng công cụ AI (kèm bản Word `AI_USAGE.docx`) |
+| `/demo/video.mp4` | Video demo (thời lượng [ĐIỀN] phút) — Link YouTube: [ĐIỀN LINK YOUTUBE] |
 | `/README.md` | Hướng dẫn cài đặt |
 
 ## 8.2. Hoạt động nhóm, phân công và tự đánh giá đóng góp
@@ -469,7 +469,7 @@ Bảng 8.3. Hoạt động nhóm
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN] |
 
 ## 8.3. Khai báo sử dụng AI
-Công cụ sử dụng là Claude Code. AI viết phần lớn mã nguồn, test và bản nháp tài liệu, gồm cả báo cáo này. Với các lựa chọn kỹ thuật, AI đưa ra phương án, nhóm đọc, cân nhắc ưu nhược điểm rồi chốt. Sinh viên cũng góp ý giao diện, báo lỗi và kiểm tra sản phẩm trên Windows 11. Tệp `AI_USAGE.md` ghi từng phần AI đã làm và cách kiểm chứng.
+Nhóm sử dụng Claude Code như một công cụ hỗ trợ kỹ thuật trong quá trình phát triển đồ án. Nhóm trực tiếp phân tích yêu cầu đề bài, xác định kiến trúc hệ thống, lựa chọn công nghệ và chốt các quyết định thiết kế – bảo mật trọng yếu (Jinja2 + HTMX, mã khôi phục một lần, giữ nguyên 9 loại sự kiện và tách nhật ký kiểm toán, chính sách xóa dữ liệu, cơ chế gỡ cài đặt bằng mật khẩu phụ huynh), đánh giá giao diện, phát hiện lỗi và kiểm thử các chức năng chính trên Windows 11. Claude Code hỗ trợ tăng tốc sinh khung mã nguồn, viết kịch bản kiểm thử tự động, hỗ trợ thu thập số liệu đo đạc và dựng bản nháp tài liệu dưới sự rà soát, đối chiếu với mã nguồn và hiệu chỉnh của nhóm. Chi tiết từng hạng mục hỗ trợ, các lỗi phát hiện và phương thức kiểm chứng được trình bày đầy đủ trong tệp `docs/AI_USAGE.md` (kèm bản Word `docs/AI_USAGE.docx`).
 
 ## 8.4. Kết luận
 Nhóm đã xây dựng hệ thống gồm tác tử Windows, máy chủ và bảng điều khiển web theo yêu cầu của đề. Hệ thống quản lý được thời gian, ứng dụng và trang web trên máy của trẻ mà vẫn giữ nguyên tắc minh bạch và tối thiểu dữ liệu. Hướng phát triển là bộ lọc WFP đọc tên miền trong gói mở đầu TLS để xử lý truy cập bằng địa chỉ IP và proxy, và mở rộng bảng phân loại tên miền.

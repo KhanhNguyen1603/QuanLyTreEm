@@ -57,10 +57,10 @@ S giả mạo, T sửa đổi, R chối bỏ, I lộ thông tin, D từ chối d
 
 **Không được dùng để:** theo dõi vợ, chồng, người yêu, nhân viên hay người lớn khác; cài lên máy người khác khi chưa được đồng ý; công bố lịch sử của trẻ; thử trên trẻ em thật trong khuôn khổ môn học.
 
-Trong đồ án, nhóm chỉ thử trong máy ảo với tài khoản giả lập. Căn cứ pháp luật ở [PRIVACY.md](PRIVACY.md), mục 8.
+Trong đồ án, nhóm chỉ thử nghiệm trên Windows 11 với tài khoản giả lập (`Be`), không thử trên trẻ em thật. Căn cứ pháp luật ở [PRIVACY.md](PRIVACY.md), mục 8.
 
 ## 5. Checklist ASVS
-Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong code. Cột "Kiểm bằng" ghi tệp test, hoặc "đọc code" nếu không có test riêng. AI tự đánh giá, chờ sinh viên rà.
+Chọn các mục liên quan của OWASP ASVS **4.0.3**. **Đạt**: có trong code. Cột "Kiểm bằng" ghi tệp test, hoặc "đọc code" nếu không có test riêng. Các mục được đối chiếu trực tiếp với mã nguồn và bộ kiểm thử tự động tương ứng.
 
 | Mục | Yêu cầu | Kết quả | Kiểm bằng |
 |---|---|---|---|

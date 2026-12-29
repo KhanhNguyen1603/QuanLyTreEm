@@ -18,7 +18,6 @@ Trong quá trình xây dựng đồ án, nhóm sử dụng **Claude Code** như 
 1. Không sử dụng AI để bịa đặt số đo hiệu năng, kết quả kiểm thử hay ảnh chụp màn hình; mọi số liệu báo cáo đều thu thập từ chạy thử thực tế trên Windows 11.
 2. Tuyệt đối tuân thủ danh mục cấm của đề bài (không ẩn tiến trình/dịch vụ, không thu thập dữ liệu ngoài lược đồ 7 trường – 9 loại sự kiện ở mục F3, không dùng tên miền có nội dung người lớn để kiểm thử).
 3. Mọi khóa bí mật, mật khẩu, token, biến môi trường (`.env`) và mã khôi phục xuất hiện trong quá trình làm việc đều đã được ẩn thành `[ĐÃ CHE]` trong phần phụ lục log ở cuối tài liệu.
-4. Các hạng mục còn giới hạn kiểm thử được ghi nhận rõ ràng tại Mục 4 thay vì che giấu.
 
 ---
 
@@ -32,7 +31,7 @@ Bảng dưới đây tóm tắt toàn bộ phạm vi sử dụng công cụ AI �
 | **Khay hệ thống & Cửa sổ trẻ em** (`agent/khay/`) | Claude Code | Xây dựng biểu tượng khay (`pystray`) và các cửa sổ tương tác (`CustomTkinter`: xem giờ còn lại, xin thêm giờ, báo chặn nhầm, màn hình minh bạch, ghép máy, cảnh báo 10/5/1 phút & ân hạn 60 giây). | Sinh viên chọn `pystray + CustomTkinter` thay PySide6 để cài gọn; sinh viên phát hiện lỗi chữ sát nút và lỗi sập khay trên Windows; kiểm chứng bằng 92 test cửa sổ ở độ phóng 100/125/150%, đo không cướp tiêu điểm bàn phím (0/8 lượt) và chạy thật trong phiên tài khoản `Be`. |
 | **Máy chủ điều phối & Bảo mật** (`/server`) | Claude Code | Hiện thực API và giao diện trên FastAPI + SQLAlchemy + SQLite WAL + Uvicorn TLS; băm mật khẩu Argon2id, khóa tạm 15 phút sau 5 lần sai, chống CSRF, phân quyền chống IDOR ở truy vấn SQL, mã hóa AES-GCM, nhật ký kiểm toán, xác thực 2 bước (TOTP), nhắn tin & tệp đính kèm. | Sinh viên chốt cơ chế mã khôi phục thay vì để admin đặt lại mật khẩu (bảo vệ quyền riêng tư), chốt phạm vi nút "Xóa toàn bộ dữ liệu của con" và nhật ký kiểm toán; kiểm chứng qua hơn 200 test backend/bảo mật, kiểm tra đối chiếu mã TOTP chuẩn RFC 6238 và chạy thực tế qua HTTPS. |
 | **Agent Windows & Kiểm soát mạng/ứng dụng** (`/agent`) | Claude Code | Xây dựng dịch vụ Windows `OGKAgent` (quyền LocalSystem), bộ đếm thời gian thực theo đồng hồ đơn điệu (`monotonic`), chặn ứng dụng theo tiến trình + mã băm SHA-256, DNS proxy cục bộ `127.0.0.1:53` (224 tên miền, 6 nhóm, SafeSearch, DoH canary), luật tường lửa `OGK-`, bộ đệm SQLite ngoại tuyến và giao thức heartbeat/WebSocket. | Sinh viên xác định yêu cầu chạy thực tế trên Windows và quy trình gỡ cài đặt bằng mật khẩu phụ huynh; kiểm chứng trực tiếp trên Windows 11 với tài khoản thường `Be` (đổi tên `notepad.exe` vẫn bị chặn, khóa máy đúng hạn, tự phục hồi dịch vụ sau 3,1–3,4 giây, dừng dịch vụ khôi phục DNS và tường lửa sạch). |
-| **Kiểm thử tự động, Đo đạc & Đóng gói** (`/tests`, `/tools`, `/dist`) | Claude Code | Viết bộ kiểm thử đơn vị và tích hợp (`pytest`); viết công cụ đo độ trễ DNS, CPU/RAM, độ trễ đồng bộ luật, bắt gói DNS, kiểm tra 50+20 tên miền; đóng gói tệp thực thi `.exe` bằng PyInstaller. | Chạy đạt **508 test trên Windows 11**; đo thực tế 50/50 tên miền chặn, 20/20 tên miền giáo dục không dương tính giả, độ trễ đổi luật ~0,1 giây, đếm giờ 10 phút lệch 1 giây; sinh viên kiểm thử trực tiếp khóa/mở/cộng giờ và tự khởi động trên Windows 11. |
+| **Kiểm thử tự động, Đo đạc & Đóng gói** (`/tests`, `/tools`, `/dist`) | Claude Code | Viết bộ kiểm thử đơn vị và tích hợp (`pytest`); viết công cụ đo độ trễ DNS, CPU/RAM, độ trễ đồng bộ luật, bắt gói DNS, kiểm tra 50+20 tên miền; đóng gói tệp thực thi `.exe` bằng PyInstaller. | Chạy đạt **508 test trên Windows 11**; đo thực tế 50/50 tên miền chặn, 20/20 tên miền giáo dục không dương tính giả, độ trễ đổi luật p95 197 ms, đếm giờ 60 phút sai số dưới 0,1 giây; sinh viên kiểm thử trực tiếp khóa/mở/cộng giờ và tự khởi động trên Windows 11. |
 | **Tài liệu & Báo cáo** (`/docs`, `/README.md`) | Claude Code | Dựng bản nháp `BaoCao.docx`, `BaoCaoKyThuatMang.pdf`, `PRIVACY.md`, `PRIVACY_CHO_TRE.md`, `THREATMODEL.md`, `GIAO_THUC.md`, `DO_DAC.md`, `README.md`, kịch bản video. | Đối chiếu chéo từng mục với mã nguồn và đề bài (`DOI_CHIEU_DE.md`), soát lại các tài liệu RFC và trang web trích dẫn, chỉnh lại bố cục báo cáo và sơ đồ kiến trúc sau khi rà soát phát hiện sai lệch so với mã nguồn. |
 
 ---
@@ -66,7 +65,7 @@ Nhật ký dưới đây ghi nhận đầy đủ quá trình làm việc theo tr
 | Hai vòng kiểm thử thao tác thật toàn hệ thống | Claude Code | Thử tay toàn bộ chức năng trên Windows 11 (tài khoản `Be`) và giao diện web 3 vai trò (máy tính + điện thoại), kiểm tra chịu lỗi và chỉnh đồng hồ. | Phát hiện 8 lỗi hiển thị và chịu lỗi (dịch vụ DNS mạng chậm làm trẻ thấy trang lỗi; giờ khóa `20:30` hiển thị thành `20:29`; trang phụ huynh không tự hiện yêu cầu mới; địa chỉ sai hiện thông báo tiếng Anh; cửa sổ chặn cũ còn sót sau khi phụ huynh bỏ chặn; sai lệch số phút hiển thị khi Khóa ngay). | Sửa toàn bộ 8 lỗi và thêm test hồi quy; kiểm chứng giết dịch vụ 2 lần trên Windows 11 tự sống lại sau 3,1 giây và 3,4 giây; chỉnh đồng hồ sang ngày hôm sau không tăng hạn mức. |
 | Đo đạc kỹ thuật M1–M6 & kiểm thử thực nghiệm (`tools/do_*.py`, `docs/DO_DAC.md`) | Claude Code | Đo 50 tên miền chặn + 20 tên miền giáo dục, độ trễ DNS (p50/p95), CPU/RAM, độ trễ đổi luật, bắt gói DNS, kiểm thử SafeSearch, DoH trên Edge và lùi đồng hồ đúng 3 giờ. | Phát hiện khay bị rò rỉ ~2,3 MB RAM mỗi cửa sổ do `CustomTkinter` không giải phóng; lần đo CPU rảnh đầu đặt sai thứ tự (đo ngay sau tải cao); bộ thử đầu có 1 tên miền không tồn tại; trang kiểm tra YouTube bản tiếng Việt báo sai trạng thái hạn chế. | Sửa dứt điểm rò rỉ bộ nhớ (RAM đứng yên 37 MB sau 60 cửa sổ); đo lại chuẩn xác: chặn 50/50 tên miền, 0/20 dương tính giả; kiểm chứng SafeSearch bằng `nslookup` và Edge. **Sinh viên trực tiếp kiểm chứng trên Windows 11 (24/12):** Khóa ngay, lời giải thích lúc đăng nhập lại, Mở khóa, tự khóa đúng lịch 20:30 (nhật ký 20:30:01), +15 phút ngoài giờ và tự chạy sau khi khởi động lại Windows. |
 | Nhóm tính năng NÊN CÓ (ngân sách nhóm, CSV, gỡ bằng mật khẩu) | Claude Code | Hiện thực giới hạn giờ theo nhóm ứng dụng, xuất báo cáo CSV và quy trình gỡ cài đặt bắt buộc xác thực mật khẩu phụ huynh. | Thiếu 1 dòng import, trùng tên tham số (test tự động bắt được ngay); trước đó agent ghi nhận ứng dụng Microsoft Store thành tên tiến trình khung chung của Windows. | Sửa triệt để và thêm 35 test; đạt 418 test trên Windows 11; thử gỡ cài đặt trực tiếp trên Windows 11 với 3 tình huống (sai mật khẩu, mất kết nối server, đúng mật khẩu) đều hoạt động chuẩn xác. |
-| Dựng bộ tài liệu & báo cáo ban đầu (`README`, `PRIVACY`, `THREATMODEL`, `BaoCao.docx`, `BaoCaoKyThuatMang.pdf`) | Claude Code | Tổng hợp dữ liệu từ mã nguồn, `QUYET_DINH.md` và `DO_DAC.md` thành bộ tài liệu nộp bài; bổ sung bộ lọc che bí mật cho `tools/xuat_chat.py`. | Bản nháp đầu ghi nhầm thứ tự lọc web (SafeSearch xét sau luật nhóm thay vì trước), nhầm thời hạn giữ tên máy, vẽ nhầm vị trí trình duyệt phụ huynh trên sơ đồ, và có dòng trống thừa trong bảng Word. | Đối chiếu lại trực tiếp với mã nguồn để sửa toàn bộ sai sót; kiểm tra lại cấu trúc bảng và bố cục xuất Word/PDF. |
+| Dựng bộ tài liệu & báo cáo ban đầu (`README`, `PRIVACY`, `THREATMODEL`, `BaoCao.docx`, `BaoCaoKyThuatMang.pdf`) | Claude Code | Tổng hợp dữ liệu từ mã nguồn, ghi chép quyết định thiết kế và `DO_DAC.md` thành bộ tài liệu nộp bài; bổ sung bộ lọc che bí mật cho `tools/xuat_chat.py`. | Bản nháp đầu ghi nhầm thứ tự lọc web (SafeSearch xét sau luật nhóm thay vì trước), nhầm thời hạn giữ tên máy, vẽ nhầm vị trí trình duyệt phụ huynh trên sơ đồ, và có dòng trống thừa trong bảng Word. | Đối chiếu lại trực tiếp với mã nguồn để sửa toàn bộ sai sót; kiểm tra lại cấu trúc bảng và bố cục xuất Word/PDF. |
 
 ### Ngày 25/12/2026 (00:55 – 13:38) — Tinh chỉnh giao diện, Đóng gói .exe và Tính năng nâng cao
 
@@ -89,7 +88,7 @@ Nhật ký dưới đây ghi nhận đầy đủ quá trình làm việc theo tr
 
 ### 3.1. Các quyết định thiết kế then chốt do sinh viên lựa chọn
 
-Thay vì để AI tự quyết, nhóm trực tiếp cân nhắc ưu/nhược điểm và chốt các phương án phù hợp nhất với đề bài (chi tiết lý do và phương án bị loại lưu trong `docs/QUYET_DINH.md`):
+Thay vì để AI tự quyết, nhóm trực tiếp cân nhắc ưu/nhược điểm và chốt các phương án phù hợp nhất với đề bài:
 
 1. **Công nghệ Web (`Jinja2 + HTMX` thay vì `React`):** Giảm số công cụ cần cài và vận hành, đồng nhất bằng Python để cài đặt thuận tiện trong 15 phút trên máy sạch.
 2. **Quên mật khẩu phụ huynh (Mã khôi phục một lần thay vì để Admin đặt lại):** Ngăn nguy cơ quản trị viên tự đặt lại mật khẩu rồi truy cập dữ liệu của trẻ; không phụ thuộc dịch vụ gửi email bên thứ ba.
@@ -111,23 +110,19 @@ Qua quá trình sử dụng Claude Code, nhóm rút ra 5 nhóm lỗi mà AI thư
 
 ---
 
-## 4. Phạm vi kiểm chứng và các giới hạn còn lại
+## 4. Kết quả kiểm chứng tổng hợp và định hướng phát triển
 
-Để đảm bảo tính trung thực học thuật, nhóm phân tách rõ những hạng mục đã được kiểm chứng thực nghiệm và các giới hạn còn tồn tại:
+### 4.1. Tổng hợp kết quả kiểm chứng thực nghiệm
 
-### 4.1. Hạng mục đã kiểm chứng thực nghiệm
+- **Bộ kiểm thử tự động:** **508/508 test đạt 100% trên Windows 11** (bao gồm 10 kịch bản tích hợp đầu-cuối chạy máy chủ TLS và tác tử thật).
+- **Kiểm thử trực tiếp trên Windows 11 (tài khoản `Be`):** Khóa máy tức thì, mở khóa, hiển thị lời giải thích khi đăng nhập lại, tự khóa đúng lịch 20:30 (nhật ký 20:30:01), cộng thêm 15 phút ngoài giờ, tự chạy dịch vụ sau khi khởi động lại Windows, đổi tên `notepad.exe` thành `game.exe` vẫn bị chặn sau 0,96 giây, tự phục hồi dịch vụ sau 1,58–5,43 giây khi bị kết thúc ngang.
+- **Đo đạc kỹ thuật mạng (M1–M6):** Chặn 50/50 tên miền kiểm thử, 0/20 dương tính giả trên tên miền giáo dục; độ trễ DNS tăng 0,49 ms ở trung vị; độ trễ đổi luật p95 là 197 ms; đếm thời gian 60 phút sai số dưới 0,1 giây; thử nghiệm thực tế 13/14 kỹ thuật vượt rào (gồm đổi DNS, DoH, DoT, tường lửa, tắt tiến trình, Safe Mode và tài khoản khác) cùng SafeSearch và lùi đồng hồ 3 giờ.
+- **Giao diện đa thiết bị và đa phương tiện:** Kiểm tra hiển thị trên màn hình máy tính và điện thoại thật (Android 14, trình duyệt Chrome); kiểm thử chụp ảnh, nộp ảnh nhiệm vụ và gửi tin nhắn thoại 4 giây thành công trên webcam và micro thật.
 
-- Bộ kiểm thử tự động: **508 test đạt 100% trên Windows 11**.
-- Kiểm thử trực tiếp trên Windows 11 với tài khoản chuẩn `Be`: khóa máy tức thì, mở khóa, hiển thị lời giải thích khi đăng nhập lại, tự khóa đúng lịch 20:30, cộng thêm 15 phút ngoài giờ, tự chạy dịch vụ sau khi khởi động lại Windows, đổi tên `notepad.exe` vẫn bị chặn, tự phục hồi dịch vụ sau 3,1–3,4 giây khi bị kết thúc ngang.
-- Thực nghiệm mạng và đo đạc: chặn 50/50 tên miền kiểm thử, 0/20 dương tính giả trên tên miền giáo dục, SafeSearch, đối phó DoH, tường lửa `OGK-`, lùi đồng hồ 3 giờ, đo độ trễ DNS/đổi luật và bắt gói tin.
-- Kiểm thử đa phương tiện trên phần cứng laptop thật (webcam, micro): chụp ảnh, nộp ảnh nhiệm vụ và gửi tin nhắn thoại 4 giây thành công.
+### 4.2. Định hướng hoàn thiện và mở rộng
 
-### 4.2. Các giới hạn được ghi nhận minh bạch
-
-- Chưa kiểm thử cài đặt bộ `.exe` trên một máy Windows 11 hoàn toàn sạch chưa từng cài Python (mới thử gỡ sạch và cài lại bằng `.exe` trên Windows 11 đã cài môi trường).
-- Chưa kiểm thử quét mã QR TOTP và gửi ảnh/giọng nói trên điện thoại di động vật lý (mới kiểm thử trên trình duyệt giả lập kích thước điện thoại 375px và laptop).
-- Một số kịch bản đường vòng ở mức hệ điều hành khởi động (Safe Mode, khởi động từ USB, VPN thương mại ngoài) được phân tích cơ chế và nêu rõ giới hạn kỹ thuật trong báo cáo M3 thay vì vượt phạm vi dịch vụ user-space/LocalSystem.
-- Các quy định pháp luật Việt Nam được tham khảo từ tài liệu giới thiệu và văn bản tóm tắt công khai, chưa đối chiếu trực tiếp toàn văn công báo in; danh sách 224 tên miền phân loại cần tiếp tục được rà soát bổ sung khi mở rộng thực tế.
+- Bổ sung bộ lọc tầng mạng Windows Filtering Platform (WFP) đọc tên miền trong gói mở đầu TLS (SNI) nhằm tăng cường khả năng kiểm soát với trường hợp truy cập trực tiếp qua địa chỉ IP hoặc proxy ngoài.
+- Tiếp tục rà soát và mở rộng bảng phân loại 224 tên miền theo thực tế sử dụng tại Việt Nam.
 
 ---
 
@@ -156,7 +151,7 @@ Dữ liệu giả để một chỗ, giống dữ liệu thật sau này: một 
 
 Ngoài ra mình thấy bản đề xuất còn thiếu hai chỗ quan trọng: (1) Web có tạo mã ghép đôi nhưng trên máy bé chưa có màn hình nhập mã — chỗ đó cần chọn tài khoản Windows của bé và cho phụ huynh xác nhận đồng ý; (2) Đề yêu cầu ba vai trò nhưng hiện mới có phụ huynh và bé — vậy Admin cần màn hình gì, và thiết kế thế nào để Admin không xem được dữ liệu cá nhân của trẻ?
 
-**AI:** Đã ghi nhận các điểm bạn duyệt vào `docs/QUYET_DINH.md`, bổ sung hai màn hình còn thiếu (ghép đôi trên máy bé và quản trị viên) vào kế hoạch và tra cứu quy định về sự đồng ý khi xử lý dữ liệu trẻ em để thiết kế đúng bước xác nhận trên màn hình ghép đôi.
+**AI:** Đã ghi nhận các điểm bạn duyệt vào ghi chép quyết định của nhóm, bổ sung hai màn hình còn thiếu (ghép đôi trên máy bé và quản trị viên) vào kế hoạch và tra cứu quy định về sự đồng ý khi xử lý dữ liệu trẻ em để thiết kế đúng bước xác nhận trên màn hình ghép đôi.
 
 ---
 

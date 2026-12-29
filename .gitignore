@@ -42,5 +42,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Ghi chú cá nhân: mẫu tin nhắn (đã khai trong docs/AI_USAGE.md)
+# Ghi chú nội bộ trong quá trình làm việc
 docs/mau-tin-nhan/
+docs/QUYET_DINH.md

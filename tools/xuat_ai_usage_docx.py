@@ -467,7 +467,7 @@ def ve_bia(tl):
         ("Thời gian thực hiện", "24/12/2026 – 29/12/2026"),
         ("Nội dung tài liệu", "Khai báo phạm vi AI, nhật ký theo mốc thời gian, tổng hợp lỗi & kiểm chứng, phụ lục trích đoạn hội thoại tiêu biểu"),
         ("Giảng viên hướng dẫn", "[ĐIỀN TÊN GIẢNG VIÊN]"),
-        ("Nhóm sinh viên", "[ĐIỀN HỌ TÊN & MSSV 2 THÀNH VIÊN]"),
+        ("Nhóm sinh viên", "[ĐIỀN HỌ TÊN & MSSV CÁC THÀNH VIÊN]"),
     ]
     t = tl.add_table(len(thong_tin), 2)
     t.autofit = False
