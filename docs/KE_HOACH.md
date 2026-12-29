@@ -243,7 +243,7 @@ Các mục CÓ THÌ TỐT (TOTP, thưởng giờ, nhắc nghỉ mắt, tạm ngh
 Cập nhật 29/12/2026: AI đã sửa phần code và chạy lại toàn bộ test trên Windows 11 (508 đạt). Bảng đối chiếu từng mục của đề: `DOI_CHIEU_DE.md`.
 
 **Sửa code cho khớp đề**
-- [~] Đăng nhập lúc ngoài giờ: khóa trong 5 giây từ lúc màn hình nền hiện. Chưa bấm giờ bằng tay (`_ep_khoa` trong `agent/dieu_phoi.py`)
+- [~] Đăng nhập lúc ngoài giờ: khóa trong 5 giây từ lúc màn hình nền hiện. Đo thật 20 lần, chậm nhất 4,28 giây (`_ep_khoa` trong `agent/dieu_phoi.py`)
 - [~] Trường `subject`: chỉ còn tên ứng dụng, tên miền hoặc để trống
 - [~] Tuổi của con: web nhận từ 3 đến 15, khớp tài liệu ghi dưới 16
 - [~] Tự xóa sau 90 ngày trên máy trẻ chạy mỗi 6 giờ
@@ -252,14 +252,14 @@ Cập nhật 29/12/2026: AI đã sửa phần code và chạy lại toàn bộ t
 - [~] Header HSTS và cookie có tiền tố `__Host-` (mọi người phải đăng nhập lại một lần)
 
 **Đo và thử**
-- [~] Sai số đếm giờ, đo tự động trên Windows: 10 phút lệch 1 giây (`tools/do_dem_gio.py`)
+- [~] Sai số đếm giờ, đo tự động trên Windows: 60 phút lệch dưới 0,1 giây (`tools/do_dem_gio.py`)
 - [ ] Sai số đếm giờ so với đồng hồ bấm tay (BẮT BUỘC, F1), cách đo ở `DO_DAC.md`
-- [ ] M3: VPN, Safe Mode, USB khởi động. Đã thử 6 trong 9 cách đề nêu tên
+- [ ] M3: USB khởi động, VPN thật. Đã thử 8 trong 9 cách đề nêu tên
 - [~] Chạy lại toàn bộ test trên Windows: 508 đạt, đã thay số và ảnh
 - [ ] Cài theo README trên máy sạch trong 15 phút
 
 **Tài liệu và nộp**
-- [~] `BaoCao.docx`: đã viết lại, 26 trang khi đếm bằng OnlyOffice, theo đúng thứ tự mục của đề, chờ sinh viên đọc
+- [~] `BaoCao.docx`: đã viết lại, 28 trang khi đếm bằng OnlyOffice, theo đúng thứ tự mục của đề, chờ sinh viên đọc
 - [ ] `BaoCao.docx`: điền tên, giảng viên, phân công, phần trăm; mở bằng Word xem số trang
 - [ ] Cho thầy vào được kho GitHub và tệp cài, vì kho đang riêng tư
 - [ ] Quay `demo/video.mp4`, dùng bản rút gọn 6:51 vì đề ghi 5-7 phút

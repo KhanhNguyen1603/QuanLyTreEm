@@ -98,4 +98,4 @@ Get-Content -Encoding utf8 C:\ProgramData\OGKAgent\ogk.log -Tail 20
 |---|---|
 | `cổng 53 đang bị chiếm bởi ...` | Chương trình khác đang làm máy chủ DNS. OGK vẫn đếm giờ và khóa máy nhưng chưa lọc web, 30 giây thử lại một lần |
 | `Không giữ được biểu tượng khay nên OGK dừng hẳn` | Ba lần liền không hiện được biểu tượng. OGK cam kết không chạy ẩn nên tự dừng. Bật lại: `sc.exe start OGKAgent` |
-| `Khay không khóa được máy, dịch vụ ngắt phiên của bé` | Khay không trả lời, dịch vụ đưa máy về màn hình đăng nhập. Ứng dụng của bé vẫn còn nguyên |
+| `Khay chưa khóa kịp, dịch vụ tự khóa máy` | Khay chậm hoặc không trả lời, dịch vụ đưa máy về màn hình đăng nhập. Ứng dụng của bé vẫn còn nguyên |

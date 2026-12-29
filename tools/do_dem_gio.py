@@ -9,6 +9,7 @@ Số đối chiếu lấy từ đồng hồ hệ thống. Phép đo bằng đồ
 
 import argparse
 import csv
+import sys
 import tempfile
 import time
 from datetime import datetime
@@ -23,6 +24,7 @@ NGHI = 300  # giây không chạm chuột phím thì agent thôi đếm (đề F
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # cửa sổ lệnh Windows mặc định không in được tiếng Việt
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--phut", type=float, default=60)
     ap.add_argument("--ra", required=True)

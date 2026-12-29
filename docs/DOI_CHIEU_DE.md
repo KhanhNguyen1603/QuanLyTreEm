@@ -4,10 +4,10 @@ Lập ngày 25/12/2026 theo `docs/QuanLyMayTinhTreEm.md`. Cập nhật ngày 29/
 
 | Tình trạng | Nghĩa là | Số mục |
 |---|---|---|
-| Đủ | Làm đúng yêu cầu | 44 |
+| Đủ | Làm đúng yêu cầu | 46 |
 | Đủ, có hạn chế | Làm rồi, nhưng có giới hạn hoặc chỗ chưa thử, cần biết để trả lời thầy | 39 |
 | **Lệch** | Có làm nhưng khác lời đề | 2 |
-| **Chưa đủ** | Còn thiếu một phần, phải làm tiếp | 4 |
+| **Chưa đủ** | Còn thiếu một phần, phải làm tiếp | 2 |
 | **Thiếu** | Chưa có | 1 |
 | Không làm | Mục không bắt buộc, có nêu lý do | 1 |
 
@@ -15,9 +15,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 
 ## Phải xử lý trước khi nộp
 - **Lệch** (Hình thức chung): Nhóm 02 sinh viên
-- **Chưa đủ** (Mục 1): LO3 Phân tích đường vòng, nêu giới hạn
 - **Lệch** (Mục 2): NT2 Chỉ thu thập siêu dữ liệu sử dụng
-- **Chưa đủ** (Mục 6): M3 Từ 7 đường vòng, có kết quả thử thật
 - **Chưa đủ** (Mục 8): `BaoCao.docx` 20–30 trang, có phân công và phần trăm
 - **Thiếu** (Mục 8): `demo/video.mp4` 5–7 phút, tiếng Việt
 - **Chưa đủ** (Mục 8): `README.md`: cài trong 15 phút trên máy sạch
@@ -34,7 +32,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 |---|---|---|---|
 | LO1 Kiến trúc agent, server, web và đặc tả giao thức | Đủ |  | `docs/GIAO_THUC.md`, báo cáo chương 3 |
 | LO2 Kiểm soát ở tầng DNS và tầng tiến trình | Đủ |  | `agent/dns_proxy.py`, `agent/dieu_phoi.py` |
-| LO3 Phân tích đường vòng, nêu giới hạn | **Chưa đủ** | Còn 3 cách đề nêu tên chưa thử thật, xem M3 | M3 |
+| LO3 Phân tích đường vòng, nêu giới hạn | Đủ | Xem M3 | M3 |
 | LO4 Xác thực, mã hóa, phân quyền, kiểm toán, tối thiểu dữ liệu | Đủ, có hạn chế | Ảnh và giọng nói trong tin nhắn dễ bị hỏi về tối thiểu dữ liệu, xem NT2 | `docs/THREATMODEL.md` |
 | LO5 Đưa pháp luật Việt Nam vào quyết định trong code | Đủ, có hạn chế | Đọc qua tài liệu giới thiệu, chưa đối chiếu bản công báo | Báo cáo mục 5.4, `docs/PRIVACY.md` mục 8 |
 | LO6 Đo lường, kiểm thử, bảo vệ được lựa chọn | Đủ, có hạn chế | Còn phép đo giờ bằng đồng hồ bấm tay | `docs/DO_DAC.md` |
@@ -73,8 +71,8 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 | Đề yêu cầu | Đúng, đủ chưa | Lệch hoặc hạn chế | Nằm ở |
 |---|---|---|---|
 | BẮT BUỘC: hạn mức ngày thường và cuối tuần | Đủ | Quota 3 phút khóa đúng hạn trong test tự động | `agent/tinh_toan/luat_gio.py` |
-| BẮT BUỘC: lịch 7 × 48, ngoài giờ khóa trong 5 giây | Đủ, có hạn chế | Đang dùng mà tới giờ: 20:30:01. Vừa đăng nhập ngoài giờ: khóa trong 5 giây từ lúc màn hình nền hiện, đạt trong test tự động, chưa bấm giờ bằng tay. Khay lên chậm thì lần đầu khóa trước, lần sau mới thấy lý do | `_ep_khoa` trong `agent/dieu_phoi.py` |
-| BẮT BUỘC: đếm giờ thực, sai số tối đa ±30 giây mỗi giờ | Đủ, có hạn chế | Đo tự động trên Windows 11: 10 phút lệch 1 giây. Chưa đo 60 phút bằng đồng hồ bấm tay. Năm phút rảnh đầu tiên vẫn tính giờ (Q21) | `agent/tinh_toan/thoi_gian.py` |
+| BẮT BUỘC: lịch 7 × 48, ngoài giờ khóa trong 5 giây | Đủ | Đang dùng mà tới giờ: khóa sau 1 giây. Vào máy lúc ngoài giờ: 20/20 lần dưới 5 giây, chậm nhất 4,28 giây | `_ep_khoa` trong `agent/dieu_phoi.py` |
+| BẮT BUỘC: đếm giờ thực, sai số tối đa ±30 giây mỗi giờ | Đủ, có hạn chế | Đo tự động 60 phút trên Windows 11: lệch dưới 0,1 giây. Chưa đo bằng đồng hồ bấm tay. Năm phút rảnh đầu tiên vẫn tính giờ (Q21) | `agent/tinh_toan/thoi_gian.py` |
 | BẮT BUỘC: cảnh báo 10, 5, 1 phút và ân hạn 60 giây | Đủ | Ân hạn là phút cuối, nằm trước lúc khóa | `BaoGio` |
 | BẮT BUỘC: lùi đồng hồ 3 giờ không được thêm giờ, có ghi nhận | Đủ, có hạn chế | Đạt khi có mạng. Lúc mất mạng chưa thử trên Windows. Ghi ở nhật ký kiểm toán, vì 9 loại sự kiện không có loại này | `DongHoTin` |
 | NÊN CÓ: ngân sách theo nhóm ứng dụng | Đủ, có hạn chế | Chưa thử với trò chơi thật trên Windows. Chơi trên web không bị trừ phút của nhóm | `DemNhom` |
@@ -135,7 +133,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 |---|---|---|---|
 | M1 Sơ đồ gói tin, ảnh Wireshark hoặc tcpdump | Đủ, có hạn chế | Câu hỏi DNS trong ảnh do công cụ gửi, không phải trình duyệt | Phụ lục M1 |
 | M2 So sánh 4 phương án theo 5 tiêu chí | Đủ, có hạn chế | Ba phương án kia dựa trên lý thuyết, nhóm không cài và đo | Phụ lục M2 |
-| M3 Từ 7 đường vòng, có kết quả thử thật | **Chưa đủ** | Đã thử 11 cách; trong 9 cách đề nêu tên đã thử 6. Còn VPN, Safe Mode, USB | Phụ lục M3 |
+| M3 Từ 7 đường vòng, có kết quả thử thật | Đủ, có hạn chế | Phân tích 14 cách, đã thử thật 13. Còn USB; VPN mới thử qua proxy | Phụ lục M3 |
 | M4 CPU, RAM, DNS p50/p95, độ trễ chính sách, từ 30 mẫu | Đủ, có hạn chế | Đo ngày 24/12, sau đó agent đã thay đổi. Lúc đo màn hình của trẻ đang khóa | Phụ lục M4, `docs/so-lieu/` |
 | M5 Ba kịch bản lỗi | Đủ | Mỗi kịch bản thử 3 đến 5 lần | Phụ lục M5 |
 | M6 Chống chỉnh đồng hồ, đối chiếu giờ server, ngưỡng | Đủ, có hạn chế | Mất mạng rồi chỉnh giờ trong BIOS thì được tính sang ngày mới, tới khi có mạng | Phụ lục M6 |
@@ -147,7 +145,7 @@ Tổng cộng 91 mục. Đề (cả bản `.docx`) không có mục 3 và mục 
 | `/server`: FastAPI, migration, seed, tài khoản demo trong README | Đủ, có hạn chế | README có email, còn mật khẩu sinh ngẫu nhiên và in ra lúc chạy | `server/migrations/`, `README.md` |
 | `/dashboard`: web phụ huynh và màn hình cho trẻ | Đủ, có hạn chế | Chưa thử điện thoại thật | `dashboard/` |
 | `/tests`: từ 15 unit test và 5 kịch bản tích hợp, kèm ảnh | Đủ | Windows 11 ngày 29/12: 508 đạt (396 phần chung, 112 phần cửa sổ) | `tests/`, `docs/anh/` |
-| `BaoCao.docx` 20–30 trang, có phân công và phần trăm | **Chưa đủ** | Đã sắp lại theo đúng thứ tự mục của đề, 26 trang khi đếm bằng OnlyOffice. Tên, giảng viên, phân công, phần trăm, thời lượng video còn trống | `docs/BaoCao.docx` |
+| `BaoCao.docx` 20–30 trang, có phân công và phần trăm | **Chưa đủ** | Theo đúng thứ tự mục của đề, hình toàn màn hình có chú thích, 28 trang khi đếm bằng OnlyOffice. Tên, giảng viên, phân công, hoạt động nhóm, thời lượng video còn trống | `docs/BaoCao.docx` |
 | `BaoCaoKyThuatMang.pdf` M1–M6 | Đủ, có hạn chế | Đủ sáu mục, 11 trang. M3 còn thiếu phép thử | `docs/BaoCaoKyThuatMang.pdf` |
 | `PRIVACY.md` và bản cho trẻ đọc | Đủ |  | `docs/PRIVACY_CHO_TRE.md` |
 | `THREATMODEL.md`: STRIDE và checklist ASVS | Đủ, có hạn chế | Đã thêm HSTS và `__Host-`. Còn mật khẩu 12 ký tự, danh sách mật khẩu lộ, xóa tài khoản. AI tự đánh giá, chờ sinh viên rà | `docs/THREATMODEL.md` |

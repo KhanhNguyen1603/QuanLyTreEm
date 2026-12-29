@@ -34,8 +34,8 @@ CHO_KHAY_HIEN = 30   # giây chờ biểu tượng hiện ra ở mỗi lần m�
 KHAY_IM = 15         # khay không báo gì quá lâu thì coi như treo
 CUA_SO_IM = 30       # khay vẫn báo đều nhưng luồng cửa sổ đứng im chừng này giây thì cũng là treo
 CHO_MAN_HINH = 60    # lúc mới đăng nhập, chờ màn hình nền có khay rồi mới mở biểu tượng
-DE_DOC = 4           # giây cho bé đọc lý do khi mở khóa lại lúc không được dùng
-HAN_KHOA = 4         # ngoài giờ mà màn hình đã mở ra thì chừng này giây là ra lệnh khóa, kể cả khi khay chưa kịp lên; chừa một giây cho khay nhận lệnh, đề cho 5 giây (F1)
+DE_DOC = 2           # giây cho bé đọc lý do khi mở khóa lại lúc không được dùng
+HAN_KHOA = 3         # ngoài giờ mà màn hình đã mở ra thì tới chừng này giây dịch vụ tự khóa, không chờ khay nữa; đề cho 5 giây (F1), đo thật trễ thêm tới 1,3 giây
 CHO_KHOA = 6         # khay không khóa được máy sau chừng này giây thì dịch vụ tự ngắt phiên
 LUU_MOI = 5          # giây giữa hai lần ghi số đã dùng
 DOAN = 300           # dùng liền một ứng dụng thì cứ 5 phút ghi một đoạn
@@ -123,7 +123,7 @@ class DieuPhoi:
         self._mo_khay_luc, self._hong, self._mat_tu = None, 0, None
         self._nhip_cua_so, self._cua_so_luc = None, mono  # số vòng luồng cửa sổ báo lên, và lần cuối số đó đổi
         # khóa máy
-        self._sai_tu, self._han_khoa, self._gui_khoa_luc, self._trang_thai = None, None, None, None
+        self._sai_tu, self._han_khoa, self._han_ngat, self._gui_khoa_luc, self._trang_thai = None, None, 0, None, None
         # ghi nhận
         self._app, self._app_giay, self._da_ghi, self._da_bao, self._chan_trang = None, 0.0, {}, {}, {}
         self._app_dang_chay, self._app_da_gui = {}, set()
@@ -285,6 +285,7 @@ class DieuPhoi:
         if self._sai_tu is None:
             self._sai_tu = mono
             self._han_khoa = mono if cu == "mo" and self._phien_tu != mono else None
+            self._han_ngat = mono + (CHO_KHOA if self.khay_hien else 0)
         if self._man_tu is None and self.may.co_man_hinh(self.phien[0]):
             self._man_tu = mono
         if self._han_khoa is None:  # bé vừa mở khóa lại hoặc vừa đăng nhập: nói lý do trước khi khóa (NT4)
@@ -293,17 +294,18 @@ class DieuPhoi:
             if self.khay_hien:
                 self._gui("mo", "con_gio", {})
                 self._han_khoa = min(mono + DE_DOC, max(mono, han))
+                self._han_ngat = max(mono, han)
             elif mono < han:
                 return  # khay chưa lên thì chưa có gì để nói
             else:
-                self._han_khoa = mono  # hết hạn chờ: khóa trước, bé vào lại thì khay đã lên và nói lý do
+                self._han_khoa = self._han_ngat = mono  # hết hạn chờ: khóa trước, bé vào lại thì khay đã lên và nói lý do
         if mono < self._han_khoa:
             return
         if self._gui_khoa_luc is None or mono - self._gui_khoa_luc >= 2:
             self._gui("khoa")
             self._gui_khoa_luc = mono
-        if mono - self._han_khoa >= (CHO_KHOA if self.khay_hien else 0) and (self._ngat_luc is None or mono - self._ngat_luc >= CHO_KHOA):
-            log.warning("Khay không khóa được máy, dịch vụ ngắt phiên của bé")
+        if mono >= self._han_ngat and (self._ngat_luc is None or mono - self._ngat_luc >= CHO_KHOA):
+            log.warning("Khay chưa khóa kịp, dịch vụ tự khóa máy")
             self._ngat_luc = mono
             self.may.ngat_phien(self.phien[0])
 

@@ -41,12 +41,12 @@ Kết quả trên Windows 11: chặn đúng 50/50 tên miền kiểm thử, khô
 
 ---
 
-# Chương 1. Mục tiêu và phạm vi
+# Chương 1. Mục tiêu học tập
 
 ## 1.1. Bài toán
 Trẻ tiểu học cần máy tính để học nhưng dễ dùng quá giờ hoặc vào nội dung không hợp tuổi. Đồ án xây dựng một công cụ giúp cha mẹ đặt giờ dùng máy, lọc ứng dụng và trang web, đồng thời để trẻ thấy và hiểu mọi việc công cụ làm.
 
-## 1.2. Mục tiêu học tập
+## 1.2. Các mục tiêu LO1 đến LO6
 Bảng 1.1 cho biết mỗi mục tiêu học tập của đề được đáp ứng ở đâu.
 
 Bảng 1.1. Mục tiêu học tập và phần đáp ứng
@@ -63,10 +63,10 @@ Bảng 1.1. Mục tiêu học tập và phần đáp ứng
 ## 1.3. Phạm vi sử dụng
 OGK chạy trên Windows 10/11 (x64), dành cho cha mẹ hoặc người giám hộ dùng với con dưới 16 tuổi, trên máy của gia đình và có cho trẻ biết trước. OGK không được dùng để theo dõi người lớn hay cài lên máy của người khác khi chưa có sự đồng ý.
 
-# Chương 2. Triết lý thiết kế: minh bạch với trẻ
+# Chương 2. Triết lý thiết kế bắt buộc: minh bạch với trẻ
 
 ## 2.1. Sáu nguyên tắc
-Bảng 2.1 trình bày biểu hiện của sáu nguyên tắc bắt buộc trong sản phẩm. Hình 2.1 là hai cửa sổ của nguyên tắc NT3.
+Bảng 2.1 trình bày biểu hiện của sáu nguyên tắc bắt buộc trong sản phẩm. Hình 2.1 minh họa NT1 và NT3, Hình 2.2 là màn hình minh bạch của NT1.
 
 Bảng 2.1. Sáu nguyên tắc và biểu hiện trong OGK
 
@@ -79,7 +79,9 @@ Bảng 2.1. Sáu nguyên tắc và biểu hiện trong OGK
 | **NT5. Minh bạch hai chiều** | Trẻ xem cùng bộ báo cáo với phụ huynh và xem được nhật ký thay đổi luật |
 | **NT6. An toàn có ưu tiên tuyệt đối** | Cổng thông tin trường học, Tổng đài 111 và dịch vụ khẩn cấp luôn mở, được xét trước mọi luật. Khóa máy dùng màn hình khóa của Windows nên không chặn chức năng khẩn cấp |
 
-![Hình 2.1. Cửa sổ xin thêm giờ và báo chặn nhầm trên máy của trẻ.](../anh/khay-xin-gio-bao-nham.png "6.2")
+![Hình 2.1. Cửa sổ xin thêm giờ và báo chặn nhầm trên máy của trẻ.](../anh/man-xin-gio-bao-nham.jpg "6.7")
+
+![Hình 2.2. Màn hình "Ứng dụng này ghi nhận gì về em".](../anh/man-ghi-nhan.jpg "6.7")
 
 ## 2.2. Tuân thủ danh mục cấm
 Bảng 2.2. Danh mục cấm của đề và cách tuân thủ
@@ -89,7 +91,7 @@ Bảng 2.2. Danh mục cấm của đề và cách tuân thủ
 | Đọc nội dung tin nhắn, email, tài liệu | Không có chức năng này. DNS proxy chỉ thấy tên miền, không giải mã HTTPS |
 | Ẩn tiến trình, ẩn dịch vụ, chống gỡ kiểu mã độc | Không có chế độ ẩn. Không hiện được biểu tượng ba lần liền thì tác tử tự dừng. Phụ huynh gỡ được bằng mật khẩu |
 | Gửi dữ liệu tới bên thứ ba | Dữ liệu chỉ đi giữa máy trẻ và máy chủ của gia đình. Thư viện và phông chữ của web nằm trong dự án |
-| Thử nghiệm trên trẻ em thật hoặc máy người khác | Chỉ thử trong máy ảo của nhóm với tài khoản giả lập |
+| Thử nghiệm trên trẻ em thật hoặc máy người khác | Chỉ thử trên máy của nhóm với tài khoản giả lập |
 
 # Chương 3. Cơ sở lý thuyết
 
@@ -177,8 +179,8 @@ Bảng 5.1. Đáp ứng yêu cầu F1
 | Mức | Yêu cầu | Cách làm | Nghiệm thu |
 |---|---|---|---|
 | BB | Hạn mức theo ngày, riêng ngày thường và cuối tuần | Mặc định 60 và 90 phút, phụ huynh đổi trên web | Đạt: đặt 3 phút, khóa đúng hạn |
-| BB | Lịch tuần 7 × 48, ngoài giờ khóa trong 5 giây | Ma trận 7 ngày × 48 ô, mỗi ô 30 phút | Đạt: giờ nghỉ 20:30, máy khóa lúc 20:30:01 |
-| BB | Đếm thời gian thực, sai số tối đa 30 giây mỗi giờ | Đếm mỗi giây bằng đồng hồ đơn điệu; không tính khi máy khóa hoặc không thao tác quá 5 phút | Đạt ở phép đo tự động: chạy 10 phút, lệch 1 giây |
+| BB | Lịch tuần 7 × 48, ngoài giờ khóa trong 5 giây | Ma trận 7 ngày × 48 ô, mỗi ô 30 phút | Đạt: hết giờ, khóa sau 1 giây; vào máy lúc ngoài giờ, 20/20 lần khóa trong 5 giây, chậm nhất 4,28 giây |
+| BB | Đếm thời gian thực, sai số tối đa 30 giây mỗi giờ | Đếm mỗi giây bằng đồng hồ đơn điệu; không tính khi máy khóa hoặc không thao tác quá 5 phút | Đạt: chạy 60 phút, dùng thật 3.420 giây, OGK đếm 3.420 giây, sai số dưới 0,1 giây (đo tự động, so với đồng hồ hệ thống) |
 | BB | Cảnh báo 10, 5, 1 phút; ân hạn 60 giây | Cửa sổ cảnh báo và đồng hồ đếm ngược | Đạt |
 | BB | Chống chỉnh đồng hồ | Đối chiếu giờ máy chủ, xem Mục 6.6 | Đạt: lùi 3 giờ, hạn mức không tăng, có ghi nhật ký |
 | NC | Ngân sách theo nhóm ứng dụng | Mỗi nhóm một bộ đếm, ví dụ trò chơi 45 phút, học tập không giới hạn | Đạt ở test tự động |
@@ -186,20 +188,20 @@ Bảng 5.1. Đáp ứng yêu cầu F1
 
 Phụ huynh đặt hạn mức và lịch tuần trên cùng một trang (Hình 5.1). Trẻ nhận cảnh báo trước khi máy khóa (Hình 5.2).
 
-![Hình 5.1. Trang đặt hạn mức và lịch tuần. Dữ liệu mẫu, hạn mức đã được đổi khác mặc định.](../anh/web-gio-dung.png "7.4")
+![Hình 5.1. Trang đặt hạn mức và lịch tuần. Dữ liệu mẫu, hạn mức đã được đổi khác mặc định.](../anh/man-gio-dung.jpg "6.7")
 
-![Hình 5.2. Cảnh báo còn 10 phút, 5 phút và đếm ngược 60 giây. Chế độ xem thử trên Windows.](../anh/khay-canh-bao-dem-nguoc.png "5.4")
+![Hình 5.2. Cảnh báo trước 10 phút trên máy của trẻ.](../anh/man-canh-bao-10.jpg "6.7")
 
 ## 5.2. F2. Lọc ứng dụng và website theo độ tuổi
 Bảng 5.2. Đáp ứng yêu cầu F2
 
 | Mức | Yêu cầu | Cách làm | Nghiệm thu |
 |---|---|---|---|
-| BB | Kiểm soát ứng dụng theo tên tiến trình và SHA-256 | Quét tiến trình của trẻ mỗi giây, so mã băm của tệp thực thi | Đạt: đổi tên `notepad.exe` vẫn bị nhận ra |
+| BB | Kiểm soát ứng dụng theo tên tiến trình và SHA-256 | Quét tiến trình của trẻ mỗi giây, so mã băm của tệp thực thi | Đạt: đổi tên `notepad.exe` thành `game.exe` vẫn bị nhận ra, tắt sau 0,96 giây (Hình 5.3) |
 | BB | Khi chặn: tắt tiến trình và hiện cửa sổ giải thích | Cửa sổ nêu lý do và người đặt luật | Đạt |
 | BB | DNS proxy tại 127.0.0.1:53, chặn cả tên miền con | UDP và TCP, IPv4 và IPv6; tên bị chặn nhận NXDOMAIN | Đạt: chặn 50/50, nhầm 0/20 trang giáo dục |
 | BB | Phân loại 6 nhóm, tối thiểu 200 mục, có mặc định cho trẻ 6–11 tuổi | Tệp `phan_loai.csv`, xem Bảng 5.3 | Đạt: 224 mục |
-| BB | Cưỡng chế SafeSearch bằng DNS | Ánh xạ Google, Bing, YouTube, DuckDuckGo sang tên miền an toàn | Đạt: DNS của Google trùng `forcesafesearch.google.com`, của Bing trùng `strict.bing.com`; trang kiểm tra của Google và YouTube báo đang lọc |
+| BB | Cưỡng chế SafeSearch bằng DNS | Ánh xạ Google, Bing, YouTube, DuckDuckGo sang tên miền an toàn | Đạt: DNS của Google trùng `forcesafesearch.google.com`, của Bing trùng `strict.bing.com`; trang kiểm tra của Google và YouTube báo đang lọc (Hình 5.4) |
 | NC | Đối phó DNS-over-HTTPS | Chặn danh sách điểm cuối DoH, trả NXDOMAIN cho tên canary, hướng dẫn đặt chính sách trình duyệt | Đạt trên Edge: DoH tự động thì trình duyệt quay về DNS của máy; DoH bắt buộc thì không mở được trang nào |
 | NC | Chặn đổi DNS thủ công | Trẻ không có quyền đổi; tường lửa chặn cổng 53 ra ngoài | Đạt: đổi sang 8.8.8.8 bị Windows từ chối |
 
@@ -214,9 +216,13 @@ Bảng 5.3. Bảng phân loại và chính sách mặc định cho trẻ 6 đế
 | Không phù hợp lứa tuổi | 10 | Chặn |
 | Chưa phân loại | Mọi tên miền còn lại | Cho qua, có ghi nhận |
 
-Khi trẻ mở trang bị chặn, trình duyệt chỉ báo không tìm thấy trang. Để đáp ứng NT4, OGK hiện một cửa sổ riêng nêu lý do và người đặt luật (Hình 5.3).
+Khi trẻ mở trang bị chặn, trình duyệt chỉ báo không tìm thấy trang. Để đáp ứng NT4, OGK hiện một cửa sổ riêng nêu lý do và người đặt luật (Hình 5.5).
 
-![Hình 5.3. Trẻ mở trang bị chặn, cửa sổ ở góc phải nêu lý do và người đặt luật.](../anh/khay-trang-bi-chan.png "6.6")
+![Hình 5.3. Notepad đổi tên thành game.exe vẫn bị nhận ra và tắt.](../anh/man-doi-ten-notepad.jpg "6.7")
+
+![Hình 5.4. Kiểm chứng SafeSearch và lọc tên miền bằng nslookup.](../anh/man-nslookup.jpg "6.7")
+
+![Hình 5.5. Trẻ mở trang bị chặn, cửa sổ OGK nêu lý do và người đặt luật.](../anh/man-trang-bi-chan.jpg "6.7")
 
 **Dữ liệu kiểm thử.** 50 tên miền phải chặn gồm 30 tên miền mạng xã hội, 10 điểm cuối DoH công khai và 10 tên mô phỏng dạng `.example`. Nhóm không sử dụng, không truy cập và không đính kèm tên miền có nội dung người lớn.
 
@@ -233,11 +239,13 @@ Bảng 5.4. Đáp ứng yêu cầu F3
 | NC | Xuất báo cáo tuần | Xuất CSV | Đạt |
 | CT | Nghỉ mắt 20-20-20 | Dùng liền 20 phút thì nhắc nhìn xa 20 giây | Đạt |
 
-Hình 5.4 cho thấy hai phía dùng cùng số liệu. Giao diện cũng dùng được trên điện thoại (Hình 5.5).
+Hình 5.6 là báo cáo của phụ huynh, Hình 5.7 là trang của trẻ. Giao diện dùng được trên trình duyệt điện thoại (Hình 5.8).
 
-![Hình 5.4. Trang Báo cáo của phụ huynh (trái) và trang Hôm nay của trẻ (phải). Dữ liệu mẫu.](../anh/web-hai-ben-cung-so-lieu.png "8")
+![Hình 5.6. Trang Báo cáo của phụ huynh. Dữ liệu mẫu.](../anh/man-bao-cao.jpg "6.7")
 
-![Hình 5.5. Giao diện ở khổ điện thoại 390 điểm ảnh. Dữ liệu mẫu.](../anh/web-dien-thoai.png "8")
+![Hình 5.7. Trang Hôm nay của trẻ. Dữ liệu mẫu.](../anh/man-hom-nay.jpg "6.7")
+
+![Hình 5.8. Giao diện ở khổ điện thoại 390 × 844. Dữ liệu mẫu.](../anh/man-dien-thoai.jpg "6.7")
 
 Khi bấm "Xóa toàn bộ dữ liệu của con tôi", riêng số giây đã dùng trong ngày được giữ tới hết ngày. Đây là ngoại lệ có chủ đích, để việc xóa dữ liệu không đặt lại hạn mức.
 
@@ -300,7 +308,7 @@ Bảng 5.8. Quy định pháp lý và quyết định thiết kế
 | Trẻ em có quyền bí mật đời sống riêng tư (Điều 21), được bảo vệ trên môi trường mạng (Điều 54) [19] | Không đọc nội dung; Tổng đài 111 luôn mở |
 | Luật An ninh mạng số 116/2025/QH15 có quy định phòng, chống xâm hại trẻ em trên mạng [20] | Lọc theo độ tuổi, SafeSearch |
 
-# Chương 6. Kỹ thuật hệ thống và mạng
+# Chương 6. Hạng mục đào sâu bắt buộc: kỹ thuật hệ thống và mạng
 Chương này tóm tắt sáu hạng mục M1 đến M6. Nội dung đầy đủ nằm trong phụ lục `BaoCaoKyThuatMang.pdf`.
 
 ## 6.1. M1. Sơ đồ luồng gói tin
@@ -324,7 +332,7 @@ Bảng 6.1. So sánh bốn phương án theo năm tiêu chí
 Nhóm chọn **DNS proxy cục bộ** vì chặn được trang HTTPS mà không giải mã nội dung của trẻ, nêu được lý do chặn, và làm được SafeSearch bằng bản ghi DNS. Windows Firewall là lớp phụ, chặn việc hỏi thẳng DNS bên ngoài.
 
 ## 6.3. M3. Phân tích đường vòng
-Đề yêu cầu tối thiểu 7 kỹ thuật. Nhóm phân tích 14 kỹ thuật và thử thật 11. Bảng 6.2 trình bày chín kỹ thuật đề nêu tên.
+Đề yêu cầu tối thiểu 7 kỹ thuật. Nhóm phân tích 14 kỹ thuật và thử thật 13. Bảng 6.2 trình bày chín kỹ thuật đề nêu tên.
 
 Bảng 6.2. Kết quả thử nghiệm các kỹ thuật vượt rào
 
@@ -333,17 +341,19 @@ Bảng 6.2. Kết quả thử nghiệm các kỹ thuật vượt rào
 | Đổi DNS thủ công | Bị chặn | Trẻ không có quyền quản trị; dịch vụ đặt lại DNS nếu bị đổi |
 | DNS-over-HTTPS | Bị chặn với Cloudflare, Google, Quad9 | Tường lửa chặn 26 địa chỉ, chặn tên miền DoH, tên canary |
 | DNS-over-TLS | Bị chặn | Tường lửa chặn cổng 853 |
-| Truy cập bằng địa chỉ IP | Kết nối được | Chấp nhận rủi ro: trình duyệt báo sai chứng chỉ, phần lớn trang không chạy; chặn theo IP sẽ chặn nhầm trang dùng chung địa chỉ |
+| Truy cập bằng địa chỉ IP | Lách được: kết nối được cổng 443 | Chấp nhận rủi ro: trình duyệt báo sai chứng chỉ, phần lớn trang không chạy; chặn theo IP sẽ chặn nhầm trang dùng chung địa chỉ |
 | Kết thúc tiến trình | Bị chặn | Dịch vụ chạy quyền SYSTEM; khay bị tắt thì mở lại sau 3,4 giây |
 | Tài khoản Windows khác | Không bị lọc | Chấp nhận rủi ro: OGK chỉ áp cho tài khoản của trẻ để không ghi dữ liệu của người lớn; phụ huynh đặt mật khẩu cho tài khoản khác |
-| VPN, proxy công cộng | Phân tích, chưa thử | Chặn ứng dụng VPN theo SHA-256 |
-| Safe Mode | Phân tích, chưa thử | Chấp nhận rủi ro: không can thiệp Safe Mode để còn đường sửa máy; DNS vẫn trỏ về máy nên khó vào mạng |
-| Khởi động từ USB | Phân tích, chưa thử | Mật khẩu BIOS, tắt khởi động từ USB, BitLocker |
+| VPN, proxy công cộng | Lách được: đi qua một proxy HTTP thì mở được trang bị chặn. VPN chưa đo riêng | Chấp nhận rủi ro: chặn ứng dụng VPN theo SHA-256, khóa cài đặt proxy bằng chính sách trình duyệt |
+| Safe Mode | Lách được: dịch vụ không chạy, mọi trang mở được | Chấp nhận rủi ro: không can thiệp Safe Mode để còn đường sửa máy; phụ huynh đặt chính sách Windows không cho tài khoản thường đăng nhập ở Safe Mode |
+| Khởi động từ USB | Chưa đo | Mật khẩu BIOS, tắt khởi động từ USB, BitLocker |
 
-Năm kỹ thuật thử thêm đều bị chặn: hỏi thẳng DNS ngoài, xóa luật tường lửa, sửa tệp hosts, chỉnh đồng hồ và đổi tên ứng dụng. Luật tường lửa do dịch vụ SYSTEM đặt và chỉ được gỡ khi chính dịch vụ dừng, nên tài khoản thường của trẻ không xóa được.
+Hình 6.3 là bốn phép thử bằng tài khoản của trẻ. Năm kỹ thuật thử thêm đều bị chặn: hỏi thẳng DNS ngoài, xóa luật tường lửa, sửa tệp hosts, chỉnh đồng hồ và đổi tên ứng dụng. Luật tường lửa do dịch vụ SYSTEM đặt và chỉ được gỡ khi chính dịch vụ dừng, nên tài khoản thường của trẻ không xóa được.
+
+![Hình 6.3. Thử đổi DNS, hỏi thẳng DNS ngoài, dừng dịch vụ và tắt tiến trình bằng tài khoản của trẻ.](../anh/man-vuot-rao.jpg "6.7")
 
 ## 6.4. M4. Đo hiệu năng
-Độ trễ DNS được đo bằng cách gửi cùng một truy vấn thẳng tới DNS của mạng và qua OGK. CPU và RAM đọc bằng `psutil` mỗi 0,5 giây. Độ trễ chính sách tính từ lúc gửi form trên web tới lúc DNS proxy trả lời theo luật mới. Kết quả ở Bảng 6.3, Bảng 6.4 và Hình 6.3.
+Độ trễ DNS được đo bằng cách gửi cùng một truy vấn thẳng tới DNS của mạng và qua OGK. CPU và RAM đọc bằng `psutil` mỗi 0,5 giây. Độ trễ chính sách tính từ lúc gửi form trên web tới lúc DNS proxy trả lời theo luật mới. Máy chủ và máy trẻ chạy trên cùng một máy tính khi đo. Kết quả ở Bảng 6.3, Bảng 6.4 và Hình 6.4.
 
 Bảng 6.3. Độ trễ DNS và độ trễ áp dụng chính sách
 
@@ -363,7 +373,7 @@ Bảng 6.4. CPU và RAM của tác tử, 60 mẫu mỗi trạng thái
 | Khay | Lúc rảnh | 0,31% | 0,81% | 60,7 MB |
 | Khay | Cao điểm | 2,09% | 11,86% | 77,8 MB |
 
-![Hình 6.3. Phân bố độ trễ DNS. Chấm mờ là từng mẫu, chấm đậm là p50, vạch đứng là p95.](../anh/bieu-do-dns.png "4.8")
+![Hình 6.4. Phân bố độ trễ DNS. Chấm mờ là từng mẫu, chấm đậm là p50, vạch đứng là p95.](../anh/bieu-do-dns.png "4.8")
 
 ## 6.5. M5. Khả năng chịu lỗi
 Bảng 6.5. Ba kịch bản lỗi
@@ -385,7 +395,7 @@ Kết quả thử lùi đồng hồ 3 giờ (22:00 thành 19:00): thời gian đ
 # Chương 7. Kiểm thử
 
 ## 7.1. Môi trường
-Máy ảo Windows 11 Enterprise LTSC (bản 26100), 4 nhân ảo của i7-8750H, 7,9 GB RAM. Máy chủ chạy trên máy vật lý chứa máy ảo. Các phép thử vượt rào chạy bằng tài khoản thường của trẻ; riêng phép thử "tài khoản Windows khác" chạy bằng tài khoản khác. Số liệu gốc nằm trong `docs/so-lieu/`.
+Windows 11 Enterprise LTSC (bản 26100), CPU Intel Core i7-8750H, RAM 8 GB, trình duyệt Microsoft Edge. Các phép thử vượt rào chạy bằng tài khoản thường của trẻ; riêng "tài khoản Windows khác" và Safe Mode chạy bằng tài khoản khác. Số liệu gốc nằm trong `docs/so-lieu/`.
 
 ## 7.2. Bộ dữ liệu kiểm thử
 Bảng 7.1. Bộ tên miền kiểm thử và kết quả
@@ -417,11 +427,11 @@ Bảng 7.2. Mười kịch bản tích hợp
 | Token hết hạn | Tác tử tự xin token mới |
 | Phụ huynh nhắn tin | Hiện đúng một lần trên máy trẻ |
 
-![Hình 7.1. Kết quả chạy test trên Windows 11.](../anh/ket-qua-test-windows.png "7")
+![Hình 7.1. Kết quả chạy test trên Windows 11.](../anh/man-ket-qua-test.jpg "6.7")
 
-# Chương 8. Sản phẩm, phân công và kết luận
+# Chương 8. Sản phẩm phải nộp
 
-## 8.1. Sản phẩm nộp
+## 8.1. Danh mục sản phẩm
 Bảng 8.1. Danh mục sản phẩm theo đề
 
 | Thư mục, tệp | Nội dung |
@@ -438,7 +448,7 @@ Bảng 8.1. Danh mục sản phẩm theo đề
 | `/demo/video.mp4` | Video demo, thời lượng [ĐIỀN] phút |
 | `/README.md` | Hướng dẫn cài đặt |
 
-## 8.2. Phân công và tự đánh giá đóng góp
+## 8.2. Hoạt động nhóm, phân công và tự đánh giá đóng góp
 Bảng 8.2. Phân công công việc và tỉ lệ đóng góp
 
 | Thành viên | Công việc | Đóng góp |
@@ -448,11 +458,19 @@ Bảng 8.2. Phân công công việc và tỉ lệ đóng góp
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN]% |
 
+Bảng 8.3. Hoạt động nhóm
+
+| Thời gian | Nội dung họp hoặc làm chung | Người tham gia |
+|---|---|---|
+| [ĐIỀN] | [ĐIỀN] | [ĐIỀN] |
+| [ĐIỀN] | [ĐIỀN] | [ĐIỀN] |
+| [ĐIỀN] | [ĐIỀN] | [ĐIỀN] |
+
 ## 8.3. Khai báo sử dụng AI
-Công cụ sử dụng là Claude Code. AI viết phần lớn mã nguồn, test và bản nháp tài liệu, gồm cả báo cáo này, và đề xuất nhiều lựa chọn kỹ thuật. Sinh viên chọn hướng làm, góp ý giao diện, báo lỗi và kiểm tra sản phẩm trên máy ảo. Tệp `AI_USAGE.md` ghi từng phần AI đã làm và cách kiểm chứng.
+Công cụ sử dụng là Claude Code. AI viết phần lớn mã nguồn, test và bản nháp tài liệu, gồm cả báo cáo này, và đề xuất nhiều lựa chọn kỹ thuật. Sinh viên chọn hướng làm, góp ý giao diện, báo lỗi và kiểm tra sản phẩm trên Windows 11. Tệp `AI_USAGE.md` ghi từng phần AI đã làm và cách kiểm chứng.
 
 ## 8.4. Kết luận
-Nhóm đã xây dựng hệ thống gồm tác tử Windows, máy chủ và bảng điều khiển web theo yêu cầu của đề. Hệ thống quản lý được thời gian, ứng dụng và trang web trên máy của trẻ mà vẫn giữ nguyên tắc minh bạch và tối thiểu dữ liệu. Hướng phát triển là bộ lọc WFP đọc tên miền trong gói mở đầu TLS để xử lý truy cập bằng địa chỉ IP, và mở rộng bảng phân loại tên miền.
+Nhóm đã xây dựng hệ thống gồm tác tử Windows, máy chủ và bảng điều khiển web theo yêu cầu của đề. Hệ thống quản lý được thời gian, ứng dụng và trang web trên máy của trẻ mà vẫn giữ nguyên tắc minh bạch và tối thiểu dữ liệu. Hướng phát triển là bộ lọc WFP đọc tên miền trong gói mở đầu TLS để xử lý truy cập bằng địa chỉ IP và proxy, và mở rộng bảng phân loại tên miền.
 
 # Tài liệu tham khảo
 1. P. Mockapetris, "Domain names - Concepts and facilities," RFC 1034, IETF, Nov. 1987.

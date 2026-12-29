@@ -1,13 +1,13 @@
 # Báo cáo kỹ thuật mạng
 Phụ lục M1 đến M6 của đồ án OGK (OpenGuard Kids), công cụ đồng hành quản lý việc dùng máy tính của trẻ em. Môn Mạng máy tính.
 
-Số liệu đo ngày 24/12/2026 trong máy ảo Windows 11 Enterprise LTSC (bản 26100), 4 nhân ảo của i7-8750H, 7,9 GB RAM. Số thô ở `docs/so-lieu/`.
+Số liệu đo ngày 24/12/2026 trên Windows 11 Enterprise LTSC (bản 26100), CPU Intel Core i7-8750H, RAM 8 GB; riêng M3 thử thêm ngày 29/12/2026. Số thô ở `docs/so-lieu/`.
 ## Tóm tắt
 | Mục | Kết luận |
 |---|---|
 | M1 | Trang bị chặn được trả lời ngay trên máy, không gói nào ra mạng |
 | M2 | Chọn DNS proxy cục bộ: chặn được trang HTTPS mà không phải giải mã, đổi lại không chặn được truy cập bằng địa chỉ IP |
-| M3 | Phân tích 14 kỹ thuật, thử thật 11. Đổi DNS, DoT, DoH phổ biến, tắt dịch vụ, chỉnh giờ đều bị chặn. Truy cập thẳng bằng IP là rủi ro được chấp nhận |
+| M3 | Phân tích 14 kỹ thuật, thử thật 13. Đổi DNS, DoT, DoH phổ biến, tắt dịch vụ, chỉnh giờ đều bị chặn. Truy cập bằng IP, proxy, Safe Mode và tài khoản khác là rủi ro được chấp nhận |
 | M4 | OGK cộng thêm khoảng 0,5 ms cho mỗi câu hỏi DNS; đổi luật có hiệu lực với p95 là 197 ms |
 | M5 | Agent bị giết thì lọc lại sau 1,58 đến 5,43 giây; mất mạng hay mất server vẫn lọc |
 | M6 | Lùi đồng hồ 3 giờ không được thêm phút nào |
@@ -37,7 +37,7 @@ Vì không có địa chỉ IP nên trình duyệt không mở kết nối TCP h
 | 6 | Không có trong bảng | Cho qua, có ghi lại |
 
 ### 1.3. Gói tin bắt được
-Tệp `docs/so-lieu/goi_dns.pcap`, bắt trong máy ảo bằng `tools/bat_goi_dns.py`. Công cụ này dùng raw socket của Windows ở hai chỗ: `127.0.0.1` và card mạng. Câu hỏi do công cụ gửi, không phải trình duyệt, nhưng đi đúng đường từ bước 3 trở đi.
+Tệp `docs/so-lieu/goi_dns.pcap`, bắt trên Windows 11 bằng `tools/bat_goi_dns.py`. Công cụ này dùng raw socket của Windows ở hai chỗ: `127.0.0.1` và card mạng. Câu hỏi do công cụ gửi, không phải trình duyệt, nhưng đi đúng đường từ bước 3 trở đi.
 
 ![Hình 2. Ảnh chụp tcpdump 4.99.7 đọc lại tệp goi_dns.pcap. Lệnh cuối chỉ lọc hai gói của trang bị chặn.](../anh/tcpdump-dns.png)
 
@@ -49,7 +49,7 @@ Cùng các gói đó, tô màu theo nhánh: đỏ là bị chặn, xanh là đư
 - Gói 3 đến 6: `vi.wikipedia.org` được hỏi tiếp tới `192.168.122.1`. Mã giao dịch đổi từ `0x1001` (4097) thành `0x6161` (24929), vì OGK sinh mã ngẫu nhiên cho mỗi lần hỏi tiếp, để khó giả câu trả lời.
 - Gói 7 và 8: OGK tự hỏi một tên kiểm tra để biết proxy còn sống.
 
-![Hình 4. Trang bị chặn trong phiên của trẻ: trình duyệt báo không tìm thấy, cửa sổ OGK nói lý do và ai đặt luật.](../anh/khay-trang-bi-chan.png)
+![Hình 4. Trang bị chặn trong phiên của trẻ: trình duyệt báo không tìm thấy, cửa sổ OGK nói lý do và ai đặt luật.](../anh/man-trang-bi-chan.jpg)
 
 ## M2. So sánh phương án chặn
 
@@ -75,9 +75,9 @@ Cột DNS proxy dựa trên kết quả đo của nhóm. Ba cột còn lại d�
 **Nhược điểm chấp nhận:** không lọc được theo đường dẫn, không chặn được truy cập bằng IP, và cả máy phụ thuộc vào OGK để phân giải tên (xem M5).
 
 ## M3. Phân tích đường vòng
-Đề yêu cầu tối thiểu 7 kỹ thuật. Bảng dưới có 14, trong đó 11 kỹ thuật đã thử thật.
+Đề yêu cầu tối thiểu 7 kỹ thuật. Bảng dưới có 14, trong đó 13 kỹ thuật đã thử thật.
 
-Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không phải quản trị) trong máy ảo. Riêng kỹ thuật 14 chạy bằng tài khoản khác.
+Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không phải quản trị) trên Windows 11. Riêng kỹ thuật 12 và 14 chạy bằng tài khoản khác.
 
 | # | Kỹ thuật | Kết quả thử thật | Đối phó hoặc lý do chấp nhận |
 |---|---|---|---|
@@ -91,9 +91,9 @@ Các phép thử chạy bằng quyền của tài khoản trẻ (`Be`, không ph
 | 8 | **Xóa luật tường lửa, sửa tệp hosts, sửa tệp của OGK** | Windows từ chối | Cần quyền quản trị |
 | 9 | **Chỉnh đồng hồ** | Windows từ chối | Cần quyền quản trị. Có quyền thì vẫn không thêm giờ, xem M6 |
 | 10 | **Đổi tên tệp ứng dụng** bị chặn | Notepad đổi tên vẫn bị nhận ra và tắt | So mã SHA-256, không chỉ tên |
-| 11 | **VPN, proxy công cộng** | Chưa thử, chỉ phân tích: VPN cài sẵn sẽ đi vòng qua DNS của máy | Phụ huynh chặn ứng dụng VPN theo SHA-256. Bản dạng tiện ích trình duyệt thì khóa bằng chính sách trình duyệt |
-| 12 | **Safe Mode** | Chưa thử, chỉ phân tích: dịch vụ không chạy nên không đếm giờ, nhưng DNS vẫn trỏ về `127.0.0.1` nên khó vào mạng | Chấp nhận rủi ro. OGK không tự ghi mình vào Safe Mode, để phụ huynh còn đường sửa máy |
-| 13 | **Khởi động từ USB** | Chưa thử, chỉ phân tích: Windows không chạy thì OGK cũng không chạy | Phụ huynh đặt mật khẩu BIOS, tắt khởi động từ USB, bật BitLocker |
+| 11 | **VPN, proxy công cộng** | Lách được: đi thẳng thì `tiktok.com` bị chặn, đi qua một proxy HTTP thì mở được (mã 200). VPN cùng nguyên lý, chưa đo riêng | Chấp nhận rủi ro. Phụ huynh chặn ứng dụng VPN theo SHA-256. Bản dạng tiện ích trình duyệt thì khóa bằng chính sách trình duyệt |
+| 12 | **Safe Mode** | Lách được: Windows không cho dịch vụ chạy ("This service cannot be started in Safe Mode"), DNS đã được trả lại lúc tắt máy nên mọi trang đều mở được | Chấp nhận rủi ro. Phụ huynh đặt chính sách Windows không cho tài khoản thường đăng nhập ở Safe Mode. OGK không tự ghi mình vào Safe Mode, để phụ huynh còn đường sửa máy |
+| 13 | **Khởi động từ USB** | Chưa đo. Windows trên máy không chạy thì OGK cũng không chạy | Phụ huynh đặt mật khẩu BIOS, tắt khởi động từ USB, bật BitLocker |
 | 14 | **Tài khoản Windows khác** | Không bị lọc: khi `Be` rời máy, tài khoản khác mở được `tiktok.com` và nối được 8.8.8.8 cổng 53 | Chấp nhận rủi ro, vì OGK chỉ áp cho tài khoản của trẻ để không ghi dữ liệu của ba mẹ. Phụ huynh đặt mật khẩu cho các tài khoản kia |
 
 **Nhận xét.** Đường lách nào cần quyền quản trị thì đều đóng, với điều kiện trẻ dùng tài khoản thường. Đường còn mở là những thứ nằm ngoài DNS (IP trực tiếp, VPN) hoặc ngoài Windows đang chạy (Safe Mode, USB). Nhóm không dùng kỹ thuật giống mã độc để bịt các đường này, vì đề cấm.
@@ -133,8 +133,8 @@ Công cụ: `tools/do_hieu_nang.py`, `tools/do_doi_luat.py`.
 
 ### 4.3. Đọc số liệu cho đúng
 - Trang bị chặn trả lời nhanh hơn trang được phép vì không phải hỏi tiếp ra ngoài.
-- Server và máy ảo nằm trên cùng một máy thật, nên độ trễ đổi luật qua LAN hay Internet sẽ lớn hơn.
-- Đo ở các lúc khác nhau, p50 qua OGK dao động từ 0,86 đến 1,30 ms tùy lúc máy vật lý chứa máy ảo bận hay rảnh.
+- Máy chủ và máy trẻ chạy trên cùng một máy tính khi đo, nên độ trễ đổi luật qua LAN hay Internet sẽ lớn hơn.
+- Đo ở các lúc khác nhau, p50 qua OGK dao động từ 0,86 đến 1,30 ms tùy lúc máy bận hay rảnh.
 - Màn hình của trẻ đang khóa khi đo CPU và RAM.
 
 ## M5. Khả năng chịu lỗi

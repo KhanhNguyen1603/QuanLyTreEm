@@ -50,8 +50,9 @@ Edge 159 chạy bằng tài khoản Be, ở chế độ không hiện cửa sổ
 | Xóa luật tường lửa, sửa tệp hosts, sửa tệp của OGK | Windows từ chối |
 | Chỉnh đồng hồ | Windows từ chối |
 | Vào trang cấm bằng địa chỉ IP | **LÁCH ĐƯỢC**: nối được máy chủ của Facebook qua cổng 443. Bộ lọc chỉ xem câu hỏi DNS. Trình duyệt sẽ báo sai chứng chỉ và phần lớn trang không chạy, nhưng chương trình tự viết thì vào được |
-| VPN, proxy công cộng | CHƯA THỬ |
-| Safe Mode, USB khởi động | CHƯA THỬ |
+| Proxy HTTP (29/12) | **LÁCH ĐƯỢC**. VPN chưa đo riêng |
+| Safe Mode (29/12) | **LÁCH ĐƯỢC** |
+| USB khởi động | CHƯA THỬ |
 | Tài khoản Windows khác (29/12, ngắt phiên của Be rồi thử bằng tài khoản quản trị qua SSH) | **Không bị lọc**, đúng thiết kế: `tiktok.com`, `facebook.com` phân giải được; nối được 8.8.8.8:53 và 1.1.1.1:853 |
 
 ## M4: Hiệu năng
@@ -97,13 +98,26 @@ Lệnh: `python -m tools.do_hieu_nang` (trong máy ảo) và `python -m tools.do
 - Chưa thử chỉnh đồng hồ trong lúc mất mạng.
 
 ## Sai số đếm giờ (F1), 29/12
-Lệnh: `python -m tools.do_dem_gio --phut 10 --ra dem_gio.csv`, chạy trên Windows 11. Bộ điều phối thật chạy theo đồng hồ thật, phiên của bé là giả lập. Giữa buổi có một đoạn khóa màn hình và một đoạn rời máy.
+Lệnh: `python -m tools.do_dem_gio --phut 60 --ra dem_gio.csv`, chạy trên Windows 11. Bộ điều phối thật chạy theo đồng hồ thật, phiên của bé là giả lập. Giữa buổi có một đoạn khóa màn hình và một đoạn rời máy.
 
 | Chạy | Dùng thật | OGK đếm | Lệch lớn nhất |
 | :-- | --: | --: | --: |
-| 10 phút | 480 giây | 479 giây | 1 giây |
+| 60 phút | 3420,0 giây | 3420 giây | dưới 0,1 giây |
+| 10 phút (chạy cùng lúc với bộ test) | 480 giây | 479 giây | 1 giây |
 
-Đối chiếu với đồng hồ hệ thống. Đo 60 phút bằng đồng hồ bấm tay thì CHƯA ĐO: chạy `ogk.bat trang-thai` lúc đầu và lúc cuối, so mục "Đã dùng (giây)".
+Đối chiếu với đồng hồ hệ thống. Đo bằng đồng hồ bấm tay: CHƯA ĐO.
+
+## Khóa khi vào máy lúc ngoài giờ (F1), 29/12
+Phiên thật của Be trên Windows 11: ngắt phiên rồi nối lại ra màn hình lúc ngoài giờ, đo từ lúc màn hình mở tới lúc khóa. Số thô: `so-lieu/khoa_ngoai_gio.csv`.
+
+- 20/20 lần dưới 5 giây, nhanh nhất 2,71, chậm nhất 4,28 giây.
+- Trước đó bản cũ đo được 5,48 giây, bản sửa lần một có 1 trong 10 lần 5,33 giây, nên đã siết hạn thêm một giây.
+
+## Thử thêm trên Windows thật, 29/12
+- Notepad đổi tên thành `game.exe` bị tắt sau 0,96 giây, có cửa sổ giải thích.
+- `nslookup`: `www.google.com` ra `forcesafesearch.google.com`, `www.bing.com` ra `strict.bing.com`, `tiktok.com` không có tên.
+- Proxy HTTP: Be đi thẳng thì `tiktok.com` bị chặn, đi qua proxy thì mã 200. **Lách được.**
+- Safe Mode with Networking: OGKAgent không chạy, DNS là của mạng nhà, mọi trang mở được. **Lách được.**
 
 ## Kết quả test tự động, 29/12
 - Windows 11: 508 đạt, gồm 396 phần chung và 112 phần cửa sổ chạy trong phiên của tài khoản Be. Bảng ở `so-lieu/ket_qua_test_windows.txt`, ảnh `anh/ket-qua-test-windows.png` dựng từ tệp đó.
