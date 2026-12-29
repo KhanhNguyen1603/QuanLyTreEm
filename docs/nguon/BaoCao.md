@@ -469,7 +469,7 @@ Bảng 8.3. Hoạt động nhóm
 | [ĐIỀN] | [ĐIỀN] | [ĐIỀN] |
 
 ## 8.3. Khai báo sử dụng AI
-Công cụ sử dụng là Claude Code. AI viết phần lớn mã nguồn, test và bản nháp tài liệu, gồm cả báo cáo này, và đề xuất nhiều lựa chọn kỹ thuật. Sinh viên chọn hướng làm, góp ý giao diện, báo lỗi và kiểm tra sản phẩm trên Windows 11. Tệp `AI_USAGE.md` ghi từng phần AI đã làm và cách kiểm chứng.
+Công cụ sử dụng là Claude Code. AI viết phần lớn mã nguồn, test và bản nháp tài liệu, gồm cả báo cáo này. Với các lựa chọn kỹ thuật, AI đưa ra phương án, nhóm đọc, cân nhắc ưu nhược điểm rồi chốt. Sinh viên cũng góp ý giao diện, báo lỗi và kiểm tra sản phẩm trên Windows 11. Tệp `AI_USAGE.md` ghi từng phần AI đã làm và cách kiểm chứng.
 
 ## 8.4. Kết luận
 Nhóm đã xây dựng hệ thống gồm tác tử Windows, máy chủ và bảng điều khiển web theo yêu cầu của đề. Hệ thống quản lý được thời gian, ứng dụng và trang web trên máy của trẻ mà vẫn giữ nguyên tắc minh bạch và tối thiểu dữ liệu. Hướng phát triển là bộ lọc WFP đọc tên miền trong gói mở đầu TLS để xử lý truy cập bằng địa chỉ IP và proxy, và mở rộng bảng phân loại tên miền.
